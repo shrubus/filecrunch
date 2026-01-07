@@ -1,0 +1,74 @@
+#################################################################################
+# GLOBALS                                                                       #
+#################################################################################
+
+PROJECT_NAME = billcruncher
+PYTHON_VERSION = 3.13
+PYTHON_INTERPRETER = python
+
+
+#################################################################################
+# COMMANDS                                                                      #
+#################################################################################
+
+## Install Python dependencies with Poetry 
+.PHONY: requirements
+requirements:
+	$ poetry install 
+
+
+## Delete all compiled Python files + other trash files 
+.PHONY: clean
+clean:
+	@find . -type f -name "*.py[co]" -delete
+	@find . -type d -name "__pycache__" -exec rm -r {} +
+	@find . -type d -name ".mypy_cache" -exec rm -r {} +
+	@find . -type d -name ".pytest_cache" -exec rm -r {} +
+	@find . -name "*:com.dropbox.attrs" -exec rm -r {} +
+	@find . -name "*:Zone.Identifier" -exec rm -r {} +
+
+
+## Linting using mypy and pylint
+.PHONY: lint
+lint:
+	mypy --strict src/ || exit 0
+	pylint src/ || exit 0
+
+
+## Format source code (not implemented)
+.PHONY: format
+format:
+	@echo "Not Implemented"
+#	ruff check --fix
+#	ruff format
+#	# other tools: black, autopep8, or YAPF
+
+
+## Run tests
+.PHONY: test
+test:
+	python -m pytest tests
+
+
+## Pre-commit procedure 
+.PHONY: precommit 
+precommit: lint test clean 
+
+
+#################################################################################
+# Self Documenting Commands                                                     #
+#################################################################################
+
+.DEFAULT_GOAL := help
+
+define PRINT_HELP_PYSCRIPT
+import re, sys; \
+lines = '\n'.join([line for line in sys.stdin]); \
+matches = re.findall(r'\n## (.*)\n[\s\S]+?\n([a-zA-Z_-]+):', lines); \
+print('Available rules:\n'); \
+print('\n'.join(['{:25}{}'.format(*reversed(match)) for match in matches]))
+endef
+export PRINT_HELP_PYSCRIPT
+
+help:
+	@$(PYTHON_INTERPRETER) -c "${PRINT_HELP_PYSCRIPT}" < $(MAKEFILE_LIST)
