@@ -1,0 +1,26 @@
+[project]
+name = "billcruncher"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Rubus",email = "rmpdasilva@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "pandas (>=2.3.3,<3.0.0)",
+    "numpy (>=2.4.0,<3.0.0)",
+    "pdfplumber (>=0.11.9,<0.12.0)",
+    "matplotlib (>=3.10.8,<4.0.0)"
+]
+
+[tool.poetry]
+packages = [{include = "billcruncher", from = "src"}]
+
+
+[tool.poetry.group.dev.dependencies]
+ipykernel = "^7.1.0"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
