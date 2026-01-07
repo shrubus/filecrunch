@@ -21,12 +21,12 @@ PATTERNS = {
 ###################################################################################################
 
 
-def extract_pdf_text(path) -> str:
+def extract_pdf_text(pdf_path: Path) -> str:
     """Extracts all text from bill pdf into a single string"""
 
-    if not path.is_file() or path.suffix != ".pdf":
+    if not pdf_path.is_file() or pdf_path.suffix != ".pdf":
         return ""
-    with pdfplumber.open(path) as pdf:
+    with pdfplumber.open(pdf_path) as pdf:
         text = [page.extract_text() or "" for page in pdf.pages]
     return "\n".join(text)
 
@@ -40,18 +40,18 @@ def parse_pattern(pattern: str, /, text: str) -> str | None:
 ###################################################################################################
 
 
-def is_valid_bill(pdf_text: str, filepath: Path, /, criteria: str) -> bool:
+def is_valid_bill(text: str, filepath: Path, /, criteria: str) -> bool:
     """Return True is criteria string is found in file (e.g. supplier name)"""
-    if criteria.lower() not in pdf_text.lower():
+    if criteria.lower() not in text.lower():
         print(f"{criteria} not in bill. SKIPPING FILE: {filepath}")
         return False
     return True
 
 
-def parse_bill(pdf_text: str, /, patterns: dict[str, str]) -> dict[str, str]:
+def parse_bill(text: str, /, patterns: dict[str, str]) -> dict[str, str | None]:
     """Parses bill to extract all relevant data encoded in the input patterns dictionary"""
     return {
-        feature: parse_pattern(pattern, text=pdf_text)
+        feature: parse_pattern(pattern, text=text)
         for feature, pattern in patterns.items()
     }
 
@@ -59,16 +59,16 @@ def parse_bill(pdf_text: str, /, patterns: dict[str, str]) -> dict[str, str]:
 ###################################################################################################
 
 
-def parse_bills(dirpath: Path) -> pd.DataFrame:
+def parse_bills(dir_path: Path) -> pd.DataFrame:
     """
     Parse all bills in input directory and subdirectories recursively,
     extracting data encoding in regex patterns dictionary
     """
-    if not dirpath.is_dir():
-        raise ValueError(f"Invalid directory: {dirpath.absolute()}")
+    if not dir_path.is_dir():
+        raise ValueError(f"Invalid directory: {dir_path.absolute()}")
 
     bills = []
-    for file in dirpath.rglob("*.pdf"):
+    for file in dir_path.rglob("*.pdf"):
         pdf_text = extract_pdf_text(file)
         if not is_valid_bill(pdf_text, file, "Indaqua"):
             continue
