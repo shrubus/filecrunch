@@ -10,17 +10,12 @@ src/billcruncher/
 │   ├── base.py                  # BaseBillParser (template method)
 │   ├── factory.py               # BillParserFactory: selects the right parser
 │   ├── registry.py              # Central registry of supplier parsers
-│   └── parsers/                 # Supplier-specific parsing strategies
-│       ├── company_1.py
-│       └── company_2.py
+│   └── layouts/                 # Supplier‑specific layout parsing strategies
+│       ├── supplier_1.py
+│       └── supplier_2.py
 │
-├── utils/
-│   └── pdf.py                   # PDF helpers: extract text, regex search, preview pages
-│
-└── config/
-    └── suppliers/               # Supplier identification rules (parallel to parsers/)
-        ├── company_1.yaml
-        └── company_2.yaml
+└── utils/
+    └── pdf.py                   # PDF helpers: extract text, regex search, preview pages
 ```
 </details>
 
