@@ -50,9 +50,15 @@ test:
 	python -m pytest tests
 
 
+## Run code redundancy check 
+.PHONY: symilar 
+symilar: 
+	@symilar $(shell find src/ -type f)
+
+
 ## Pre-commit procedure 
 .PHONY: precommit 
-precommit: lint test clean 
+precommit: clean lint test symilar 
 
 
 #################################################################################
