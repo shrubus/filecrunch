@@ -1,6 +1,6 @@
 """Module to define BillParserFactory"""
 
-from billcruncher.parse.layouts.indaqua import IndaquaParserV1, IndaquaParserV2
+from billcruncher.parse.registry import PARSER_REGISTRY
 from billcruncher.parse.base import BaseBillParser
 
 
@@ -11,8 +11,8 @@ class BillParserFactory:  # pylint: disable=R0903
     def get_parser(pdf_text: str) -> BaseBillParser:
         """Defines the rules to find the appropriate parser knowing the bill pdf text"""
 
-        for Parser in [IndaquaParserV1, IndaquaParserV2]:
-            parser: BaseBillParser = Parser()
-            if parser.is_layout(pdf_text):
-                return parser
+        for BillParser in PARSER_REGISTRY:  # pylint: disable=C0103
+            bill_parser: BaseBillParser = BillParser()
+            if bill_parser.is_layout_of(pdf_text):
+                return bill_parser
         raise ValueError("Unknown supplier/layout")

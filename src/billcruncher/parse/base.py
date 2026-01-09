@@ -25,7 +25,7 @@ class BaseBillParser(ABC):
 
     @property
     @abstractmethod
-    def PATTERNS(self) -> dict[str, str]:  # pylint: disable=C0103
+    def patterns(self) -> dict[str, str]:  # pylint: disable=C0103
         """Subclasses must define a dictionary that maps fields to regex patterns"""
 
     @staticmethod
@@ -40,14 +40,14 @@ class BaseBillParser(ABC):
             return self._data
 
         self._enforce_required_fields()
-        patterns = self.PATTERNS
+        patterns = self.patterns
         self._data = {
             field: self.extract_field(pattern, pdf_text)
             for field, pattern in patterns.items()
         }
         return self._data
 
-    def is_layout(self, pdf_text: str) -> bool:
+    def is_layout_of(self, pdf_text: str) -> bool:
         """Verifies the Parser is the correct layout for the bill PDF file"""
         if self.supplier.lower() not in pdf_text.lower():
             return False
@@ -56,7 +56,7 @@ class BaseBillParser(ABC):
 
     def _enforce_required_fields(self) -> None:
         """Ensure the strategy defines all required fields."""
-        patterns = self.PATTERNS
+        patterns = self.patterns
         missing = [f for f in self.REQUIRED_FIELDS if f not in patterns]
         if missing:
             raise ValueError(
