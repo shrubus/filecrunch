@@ -22,7 +22,7 @@ class IndaquaMixin:
     re_num = r"(?:\d{1,3}(?:[ .]\d{3})+|\d+),\d+"
     re_acc_id = r"\d+"
 
-    # date_format = "%d%m%Y"
+    time_format = "%d%m%Y"
 
 
 class IndaquaParserV1(IndaquaMixin, BaseBillParser):

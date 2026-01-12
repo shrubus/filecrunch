@@ -11,8 +11,8 @@ class BillParserFactory:  # pylint: disable=R0903
     def get_parser(pdf_text: str) -> BaseBillParser:
         """Defines the rules to find the appropriate parser knowing the bill pdf text"""
 
-        for BillParser in PARSER_REGISTRY:  # pylint: disable=C0103
-            bill_parser: BaseBillParser = BillParser()
+        for BillParserClass in PARSER_REGISTRY:  # pylint: disable=C0103
+            bill_parser: BaseBillParser = BillParserClass()
             if bill_parser.is_layout_of(pdf_text):
                 return bill_parser
         raise ValueError("Unknown supplier/layout")
