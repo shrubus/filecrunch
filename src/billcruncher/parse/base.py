@@ -34,6 +34,14 @@ class BaseBillParser(ABC):
         match = re.search(pattern.lower(), pdf_text.lower())
         return match.group(1) if match else None
 
+    def normalize(self, data: dict[str, str | None]) -> dict[str, str | None]:
+        """Template method: to normalize data"""
+        data["period_start"] = re.sub("[./]", "-", data["period_start"])
+        data["period_end"] = re.sub("[./]", "-", data["period_end"])
+        data["billing_total"] = data["billing_total"].replace(",", ".")
+        data["supplier"] = self.supplier
+        return data
+
     def parse(self, pdf_text: str) -> dict[str, str | None]:
         """Template method: extract all fields in PATTERNS."""
         if self._data is not None:
@@ -45,6 +53,8 @@ class BaseBillParser(ABC):
             field: self.extract_field(pattern, pdf_text)
             for field, pattern in patterns.items()
         }
+        if self.is_layout_of(pdf_text=pdf_text):
+            self._data = self.normalize(self._data)
         return self._data
 
     def is_layout_of(self, pdf_text: str) -> bool:
