@@ -7,7 +7,7 @@ from dataclasses import dataclass, fields
 from typing import get_origin, get_args
 import types
 
-# import pandas as pd
+import pandas as pd
 
 
 class MissingFieldException(BaseException):
@@ -19,9 +19,9 @@ class BaseFields:
     """Schema definition for extracted base fields. All fields are required"""
 
     account_number: str
-    period_start: str  # pd.Timestamp
-    period_end: str  # pd.Timestamp
-    billing_total: str  # float
+    period_start: pd.Timestamp
+    period_end: pd.Timestamp
+    billing_total: float
 
     def __post_init__(self):
         """
