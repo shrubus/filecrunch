@@ -3,7 +3,7 @@
 import re
 from abc import ABC, abstractmethod
 
-from billcruncher.parse.schema import BaseFields
+from billcruncher.parse.schema import BaseFields, MissingFieldException
 
 
 class BaseBillParser(ABC):
@@ -55,6 +55,6 @@ class BaseBillParser(ABC):
             return False
         try:
             self.parse(pdf_text)
-        except TypeError:
+        except MissingFieldException:
             return False
         return True
