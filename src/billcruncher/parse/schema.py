@@ -23,7 +23,7 @@ class BaseFields:
     period_end: pd.Timestamp
     billing_total: float
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """
         Enforce required fields based on type hints.
         A field is considered optional if its annotation includes None (T | None or Optional[T]).

@@ -24,12 +24,3 @@ def parse_bills(dir_path: Path) -> pd.DataFrame:
         bills.append(bill)
 
     return pd.DataFrame(bills)
-
-
-def clean_bill_data(bills: pd.DataFrame) -> pd.DataFrame:
-    """Transforms data extracted from bills into suitable formats"""
-    df = bills.copy()
-    for col in ["period_start", "period_end"]:
-        df[col] = pd.to_datetime(df[col].str.replace(".", "-"), dayfirst=True)
-    df["billing_total"] = df["billing_total"].str.replace(",", ".").astype(float)
-    return df.set_index(["period_start"]).sort_index()

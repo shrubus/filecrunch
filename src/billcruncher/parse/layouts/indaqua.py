@@ -2,7 +2,10 @@
 Supplier-LAYOUT dependent parsing STRATEGIES.
 """
 
-from billcruncher.parse.base import BaseBillParser
+import pandas as pd
+
+from billcruncher.parse.base import BaseBillParser, ConverterMap
+from billcruncher.parse.regex import pt
 
 
 ########################################################
@@ -13,33 +16,34 @@ from billcruncher.parse.base import BaseBillParser
 #### PARSING STRATEGIES
 
 
-class IndaquaParserV1(BaseBillParser):
-    """Parser for Indaqua water bills: 2019 - 2020"""
+class Indaqua:  # pylint: disable=R0903
+    """Supplier general configuration"""
 
     supplier = "Indaqua"
-    re_acc_num = r"\d+"
+    converters: ConverterMap = {float: pt.to_float, pd.Timestamp: pt.to_date}
+
+
+class IndaquaParserV1(Indaqua, BaseBillParser):
+    """Parser for Indaqua water bills: 2019 - 2020"""
 
     @property
-    def patterns(self):
+    def patterns(self) -> dict[str, str]:
         return {
             "account_number": r"n.º de conta contrato: (\d+)",
-            "period_start": rf"período de faturação: ({self.re_date})",
-            "period_end": rf"período de faturação: {self.re_date} a ({self.re_date})",
-            "billing_total": rf"valor total a pagar \(€\):\s*({self.re_float})",
+            "period_start": rf"período de faturação: ({pt.RE_DATE})",
+            "period_end": rf"período de faturação: {pt.RE_DATE} a ({pt.RE_DATE})",
+            "billing_total": rf"valor total a pagar \(€\):\s*({pt.RE_NUMBER})",
         }
 
 
-class IndaquaParserV2(BaseBillParser):
+class IndaquaParserV2(Indaqua, BaseBillParser):
     """Parser for Indaqua water bills: 2021 - present"""
 
-    supplier = "Indaqua"
-    re_acc_num = r"\d+"
-
     @property
-    def patterns(self):
+    def patterns(self) -> dict[str, str]:
         return {
             "account_number": r"n.º de conta contrato: (\d+)",
-            "period_start": rf"período de faturação: ({self.re_date})",
-            "period_end": rf"período de faturação: {self.re_date} a ({self.re_date})",
-            "billing_total": rf"conta: \d+ valor: ({self.re_float})€",
+            "period_start": rf"período de faturação: ({pt.RE_DATE})",
+            "period_end": rf"período de faturação: {pt.RE_DATE} a ({pt.RE_DATE})",
+            "billing_total": rf"conta: \d+ valor: ({pt.RE_NUMBER})€",
         }
