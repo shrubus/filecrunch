@@ -39,6 +39,32 @@ class BaseBillParser(ABC):
         """Change how datetime strings are parsed by pandas.to_datetime"""
         return False
 
+    @property
+    def re_date(self) -> str:
+        """
+        Return a date regex consistent with the parser's dayfirst/yearfirst settings.
+        Supports separators: -, /, .
+        """
+
+        sep = r"[-/.]"
+
+        # DD-MM-YYYY (European)
+        if self.dayfirst and not self.yearfirst:
+            return rf"\d{{1,2}}{sep}\d{{1,2}}{sep}\d{{2,4}}"
+
+        # YYYY-MM-DD (ISO-like)
+        if self.yearfirst and not self.dayfirst:
+            return rf"\d{{4}}{sep}\d{{1,2}}{sep}\d{{1,2}}"
+
+        raise ValueError(
+            "Date regex is not defined. Hint: problematic config for yearfirst/dayfirst"
+        )
+
+    @property
+    def re_float(self) -> str:
+        """TO BE REMOVE"""
+        return r"-?(?:\b|\s)(?:\d{1,3}(?:[ .]\d{3})+|\d+)?(?:[,.]\d+)?"
+
     @staticmethod
     def extract(pattern: dict[str, str], pdf_text: str) -> str | None:
         """Extract regex pattern from pdf text"""
