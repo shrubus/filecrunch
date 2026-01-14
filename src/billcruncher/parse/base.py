@@ -5,12 +5,18 @@ from abc import ABC, abstractmethod
 from typing import Callable, Any
 
 import pandas as pd
+from pydantic import validate_call
 
 from billcruncher.parse.schema import BaseFields, MissingFieldException
 
 
 type Converter = Callable[[str], Any]
 type ConverterMap = dict[type, Converter | None]
+
+
+@validate_call
+def _build_fields(data_model: type[BaseFields], **kwargs: Any) -> BaseFields:
+    return data_model(**kwargs)
 
 
 class BaseBillParser(ABC):
@@ -75,7 +81,7 @@ class BaseBillParser(ABC):
             for field, pat in self.patterns.items()
         }
 
-        self._data = self.data_model(**raw_data)
+        self._data = _build_fields(self.data_model, **raw_data)
         return self._data
 
     def is_layout_of(self, pdf_text: str) -> bool:
