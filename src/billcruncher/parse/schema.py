@@ -18,10 +18,10 @@ class MissingFieldException(BaseException):
 class BaseFields:
     """Schema definition for extracted base fields. All fields are required"""
 
-    account_number: str
-    period_start: pd.Timestamp
-    period_end: pd.Timestamp
-    billing_total: float
+    acc_id: str
+    start: pd.Timestamp
+    end: pd.Timestamp
+    total: float
 
     def __post_init__(self) -> None:
         """

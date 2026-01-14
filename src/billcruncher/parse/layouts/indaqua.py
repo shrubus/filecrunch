@@ -29,10 +29,10 @@ class IndaquaParserV1(Indaqua, BaseBillParser):
     @property
     def patterns(self) -> dict[str, str]:
         return {
-            "account_number": r"n.º de conta contrato: (\d+)",
-            "period_start": rf"período de faturação: ({pt.RE_DATE})",
-            "period_end": rf"período de faturação: {pt.RE_DATE} a ({pt.RE_DATE})",
-            "billing_total": rf"valor total a pagar \(€\):\s*({pt.RE_NUMBER})",
+            "acc_id": r"n.º de conta contrato: (\d+)",
+            "start": rf"período de faturação: ({pt.RE_DATE})",
+            "end": rf"período de faturação: {pt.RE_DATE} a ({pt.RE_DATE})",
+            "total": rf"valor total a pagar \(€\):\s*({pt.RE_NUMBER})",
         }
 
 
@@ -42,8 +42,8 @@ class IndaquaParserV2(Indaqua, BaseBillParser):
     @property
     def patterns(self) -> dict[str, str]:
         return {
-            "account_number": r"n.º de conta contrato: (\d+)",
-            "period_start": rf"período de faturação: ({pt.RE_DATE})",
-            "period_end": rf"período de faturação: {pt.RE_DATE} a ({pt.RE_DATE})",
-            "billing_total": rf"conta: \d+ valor: ({pt.RE_NUMBER})€",
+            "acc_id": r"n.º de conta contrato: (\d+)",
+            "start": rf"período de faturação: ({pt.RE_DATE})",
+            "end": rf"período de faturação: {pt.RE_DATE} a ({pt.RE_DATE})",
+            "total": rf"conta: \d+ valor: ({pt.RE_NUMBER})€",
         }
