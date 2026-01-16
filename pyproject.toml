@@ -23,6 +23,8 @@ packages = [{include = "billcruncher", from = "src"}]
 ipykernel = "^7.1.0"
 mypy = "^1.19.1"
 pylint = "^4.0.4"
+git-filter-repo = "^2.47.0"
+nbstripout = "^0.8.2"
 
 
 [tool.poetry.group.test.dependencies]
