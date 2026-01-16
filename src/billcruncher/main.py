@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from billcruncher.parse.factory import BillParserFactory
+from billcruncher.parse.factory import BillParserFactory, MissingLayoutException
 from billcruncher.utils.pdf import extract_pdf_text
 
 
@@ -19,7 +19,11 @@ def parse_bills(dir_path: Path) -> pd.DataFrame:
     bills = []
     for file in dir_path.rglob("*.pdf"):
         pdf_text = extract_pdf_text(file)
-        parser = BillParserFactory.get_parser(pdf_text)
+        try:
+            parser = BillParserFactory.get_parser(pdf_text)
+        except MissingLayoutException:
+            continue
+
         bill = parser.parse(pdf_text)
         bills.append(bill)
 

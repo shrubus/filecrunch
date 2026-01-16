@@ -4,6 +4,10 @@ from billcruncher.parse.registry import PARSER_REGISTRY
 from billcruncher.parse.base import BaseBillParser
 
 
+class MissingLayoutException(ValueError):
+    """Exception raised if required fields are None"""
+
+
 class BillParserFactory:  # pylint: disable=R0903
     """Defines the rules to find the appropriate parser for a given bill"""
 
@@ -15,4 +19,4 @@ class BillParserFactory:  # pylint: disable=R0903
             bill_parser: BaseBillParser = BillParserClass()
             if bill_parser.is_layout_of(pdf_text):
                 return bill_parser
-        raise ValueError("Unknown supplier/layout")
+        raise MissingLayoutException("Unknown supplier/layout")
