@@ -20,7 +20,7 @@ class Indaqua:  # pylint: disable=R0903
     """Supplier general configuration"""
 
     supplier = "indaqua"
-    converters: ConverterMap = {float: pt.to_float, pd.Timestamp: pt.to_date}
+    converters: ConverterMap = {float: pt.to_float, pd.Timestamp: pt.to_ddmmyyyy}
 
 
 class IndaquaParserV1(Indaqua, BaseBillParser):
