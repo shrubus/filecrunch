@@ -1,11 +1,19 @@
 """Functions to parse bills pdf files"""
 
 from pathlib import Path
+import logging
 
 import pandas as pd
 
 from billcruncher.parse.factory import BillParserFactory, MissingLayoutException
 from billcruncher.utils.pdf import extract_pdf_text
+
+PROJ_ROOT = Path(__file__).resolve().parents[2]
+
+logger = logging.getLogger(__name__)
+file_handler = logging.FileHandler(f"{PROJ_ROOT}/logs/parser.log")
+# file_handler.setLevel(logging.WARN)
+logger.addHandler(file_handler)
 
 
 def parse_bills(dir_path: Path) -> pd.DataFrame:
@@ -22,6 +30,7 @@ def parse_bills(dir_path: Path) -> pd.DataFrame:
         try:
             parser = BillParserFactory.get_parser(pdf_text)
         except MissingLayoutException:
+            logger.error("No layout for bill %s", file.absolute())
             continue
 
         bill = parser.parse(pdf_text)

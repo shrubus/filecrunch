@@ -1,5 +1,8 @@
-# Data directories 
+# Project specific data directories 
 bills/
+
+# Project specific files 
+*.log
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

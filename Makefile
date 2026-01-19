@@ -27,6 +27,9 @@ clean:
 	@find . -name "*:com.dropbox.attrs" -exec rm -r {} +
 	@find . -name "*:Zone.Identifier" -exec rm -r {} +
 
+.PHONY: log_clear
+log_clear:
+	@find . -type f -name "*.log" -delete
 
 ## Linting using mypy and pylint
 .PHONY: lint
