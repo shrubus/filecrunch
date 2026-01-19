@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Generator
 
-from billcruncher.utils.pdf import extract_pdf_text
+from billcruncher.io.pdf import extract_pdf_text
 from billcruncher.parse.factory import BillParserFactory, MissingLayoutException
 
 

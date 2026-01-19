@@ -54,10 +54,10 @@ test:
 
 
 ## Run code redundancy check 
+## Ignores directory: billcruncher/parse/layouts/, which, by its config nature, contains heavily repeated code. 
 .PHONY: symilar 
 symilar: 
-	@symilar $(shell find src/ -type f)
-
+	@symilar $(shell find src/ -type f ! -path '*billcruncher/parse/layouts/*')
 
 ## Pre-commit procedure 
 .PHONY: precommit 
