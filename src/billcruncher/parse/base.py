@@ -81,6 +81,8 @@ class BaseBillParser(ABC):
             for field, pat in self.patterns.items()
         }
 
+        raw_data["supplier"] = self.supplier
+
         self._data = _build_fields(self.data_model, **raw_data)
         return self._data
 

@@ -18,6 +18,7 @@ class MissingFieldException(BaseException):
 class BaseFields:
     """Schema definition for extracted base fields. All fields are required"""
 
+    supplier: str
     acc_id: str
     start: pd.Timestamp
     end: pd.Timestamp
