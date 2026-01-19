@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import subprocess
+import unicodedata
 
 import pdfplumber
 
@@ -15,9 +16,14 @@ def extract_pdf_text(pdf_path: str | Path) -> str:
     pdf_path = Path(pdf_path)
     if not pdf_path.is_file() or pdf_path.suffix != ".pdf":
         return ""
+
     with pdfplumber.open(pdf_path) as pdf:
-        text = [page.extract_text() or "" for page in pdf.pages]
-    return "\n".join(text).lower()
+        txt = "\n".join(page.extract_text() or "" for page in pdf.pages).lower()
+
+    normalized = "".join(
+        c for c in unicodedata.normalize("NFD", txt) if unicodedata.category(c) != "Mn"
+    )
+    return normalized
 
 
 def open_pdf(path: Path) -> None:

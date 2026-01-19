@@ -19,7 +19,7 @@ from billcruncher.parse.regex import pt
 class Indaqua:  # pylint: disable=R0903
     """Supplier general configuration"""
 
-    supplier = "Indaqua"
+    supplier = "indaqua"
     converters: ConverterMap = {float: pt.to_float, pd.Timestamp: pt.to_date}
 
 
@@ -30,8 +30,8 @@ class IndaquaParserV1(Indaqua, BaseBillParser):
     def patterns(self) -> dict[str, str]:
         return {
             "acc_id": r"n.º de conta contrato: (\d+)",
-            "start": rf"período de faturação: ({pt.RE_DATE})",
-            "end": rf"período de faturação: {pt.RE_DATE} a ({pt.RE_DATE})",
+            "start": rf"periodo de faturacao: ({pt.RE_DDMMYYYY}) a {pt.RE_DDMMYYYY}",
+            "end": rf"periodo de faturacao: {pt.RE_DDMMYYYY} a ({pt.RE_DDMMYYYY})",
             "total": rf"valor total a pagar \(€\):\s*({pt.RE_NUMBER})",
         }
 
@@ -43,7 +43,7 @@ class IndaquaParserV2(Indaqua, BaseBillParser):
     def patterns(self) -> dict[str, str]:
         return {
             "acc_id": r"n.º de conta contrato: (\d+)",
-            "start": rf"período de faturação: ({pt.RE_DATE})",
-            "end": rf"período de faturação: {pt.RE_DATE} a ({pt.RE_DATE})",
+            "start": rf"periodo de faturacao: ({pt.RE_DDMMYYYY}) a {pt.RE_DDMMYYYY}",
+            "end": rf"periodo de faturacao: {pt.RE_DDMMYYYY} a ({pt.RE_DDMMYYYY})",
             "total": rf"conta: \d+ valor: ({pt.RE_NUMBER})€",
         }

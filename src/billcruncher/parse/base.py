@@ -64,7 +64,7 @@ class BaseBillParser(ABC):
     @staticmethod
     def extract(pattern: str, pdf_text: str) -> str | None:
         """Extract regex pattern from pdf text"""
-        match = re.search(pattern, pdf_text)
+        match = re.search(pattern, pdf_text, re.IGNORECASE)
         return match.group(1) if match else None
 
     # ------------------------------------------------------------

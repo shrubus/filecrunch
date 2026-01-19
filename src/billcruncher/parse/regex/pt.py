@@ -11,7 +11,8 @@ import pandas as pd
 # ------------------------------------------------------------
 
 # Matches dates like: "01/02/2024" "1-2-24" "31.12.2020" "7/8/2021"
-RE_DATE = r"\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}"
+RE_DDMMYYYY = r"\d{2}[-/.]\d{2}[-/.]\d{4}"
+RE_YYYYMMDD = r"\d{4}[-/.]\d{2}[-/.]\d{2}"
 
 
 # Matches floats like: "1.234,56" "1234,56" "12,3" "-1.234,56" "0,00" "123"
@@ -63,7 +64,7 @@ if __name__ == "__main__":
     ]
 
     for d in date_tests:
-        matched = bool(re.fullmatch(RE_DATE, d))
+        matched = bool(re.fullmatch(RE_DDMMYYYY, d))
         print(f"{d:15} -> {matched}")
 
     print("\n=== Testing RE_NUMBER ===")
