@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import logging
+from dataclasses import asdict
 
 import pandas as pd
 
@@ -66,4 +67,4 @@ def process_bills(
         # organize files
         copy_bill_to_supplier_dir(file, dst, bill_info)
 
-    return pd.DataFrame(bills)
+    return pd.DataFrame([asdict(b) for b in bills])
