@@ -11,13 +11,13 @@ PYTHON_INTERPRETER = python
 # COMMANDS                                                                      #
 #################################################################################
 
-## Install Python dependencies with Poetry 
+## Install Python dependencies with Poetry
 .PHONY: requirements
 requirements:
-	$ poetry install 
+	$ poetry install
 
 
-## Delete all compiled Python files + other trash files 
+## Delete all compiled Python files + other trash files
 .PHONY: clean
 clean:
 	@find . -type f -name "*.py[co]" -delete
@@ -34,8 +34,8 @@ log_clear:
 ## Linting using mypy and pylint
 .PHONY: lint
 lint:
-	mypy --strict src/ || exit 0
-	pylint src/ || exit 0
+	mypy --strict src/
+	pylint src/
 
 
 ## Format source code (not implemented)
@@ -53,15 +53,26 @@ test:
 	python -m pytest tests
 
 
-## Run code redundancy check 
-## Ignores directory: billcruncher/parse/layouts/, which, by its config nature, contains heavily repeated code. 
-.PHONY: symilar 
-symilar: 
+## Run code redundancy check
+## Ignores directory: billcruncher/parse/layouts/, which, by its config nature, contains heavily repeated code.
+.PHONY: symilar
+symilar:
 	@symilar $(shell find src/ -type f ! -path '*billcruncher/parse/layouts/*')
 
-## Pre-commit procedure 
-.PHONY: precommit 
-precommit: clean lint test symilar 
+## Pre-commit procedures
+.PHONY: precommit
+precommit:
+	@$(MAKE) clean || true
+	@$(MAKE) lint || true
+	@$(MAKE) test || true
+	@$(MAKE) symilar || true
+
+.PHONY: precommit_hook
+precommit_hook:
+	@$(MAKE) clean
+	@$(MAKE) lint
+	@$(MAKE) test
+	@$(MAKE) symilar
 
 
 #################################################################################
