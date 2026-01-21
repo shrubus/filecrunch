@@ -1,9 +1,10 @@
-"""Utilities to extract and normalize text from bills' PDFs"""
+"""Utilities to extract text from bills' PDFs"""
 
 from pathlib import Path
-import unicodedata
 
 import pdfplumber
+
+from billcruncher.core.text import normalize_pdf_text
 
 
 class ExtractionError(Exception):
@@ -32,7 +33,4 @@ def extract_pdf_text(pdf_path: str | Path) -> str:
     if not text.strip():
         raise ExtractionError(f"No extractable text in: {pdf_path.absolute()}")
 
-    normalized_text = "".join(
-        c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn"
-    )
-    return normalized_text
+    return normalize_pdf_text(text)

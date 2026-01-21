@@ -54,8 +54,8 @@ def process_bills(
         except MissingLayoutException:
             logger.error("No layout for bill %s", file.absolute())
             continue
-        except ExtractionError as e:
-            logger.error("PDF extraction failed %s: %s", file.absolute(), e)
+        except ExtractionError as exc:
+            logger.error("PDF extraction failed %s: %s", file.absolute(), exc)
             continue
         except Exception as exc:  # pylint: disable=broad-except
             logger.exception("Unexpected error parsing %s: %s", file, exc)

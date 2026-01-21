@@ -1,0 +1,43 @@
+"""Utilities to normalize input text from: pdf, CLI user inputs, search queries, ..."""
+
+import unicodedata
+
+
+class TextNormalizationError(Exception):
+    """Raised when PDF text cannot be normalized."""
+
+
+def normalize_pdf_text(text: str) -> str:
+    """Normalize pdf text consistently across the system."""
+
+    normalized_text = strip_accents(text)
+    if not normalized_text:
+        raise TextNormalizationError("Not able to normalize text")
+    return normalized_text
+
+
+# ------------------------------------------------------------
+# Text normalization helpers
+# ------------------------------------------------------------
+
+
+def replace_non_breaking_spaces(text: str) -> str:
+    """Replace non-breaking spaces by a standard space"""
+    return text.replace("\u00a0", " ")
+
+
+def make_unicode_compatible(text: str) -> str:
+    """Unicode compatibility normalization"""
+    return unicodedata.normalize("NFKC", text)
+
+
+def strip_accents(text: str) -> str:
+    """Normalize characters with accents. Examples: á -> a; ã -> a; ç -> c"""
+    return "".join(
+        c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn"
+    )
+
+
+def collapse_whitespace(text: str) -> str:
+    """convert consecutive whitespace characters into a single space"""
+    return " ".join(text.split())
