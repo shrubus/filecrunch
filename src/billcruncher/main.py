@@ -30,7 +30,9 @@ def parse_bill(pdf_file: Path) -> BaseFields:
     return parser.parse(pdf_text)
 
 
-def process_bills(src: Path = DATA_RAW, dst: Path = DATA_PROCESSED) -> pd.DataFrame:
+def process_bills(
+    src: Path = DATA_RAW, dst: Path = DATA_PROCESSED, force: bool = False
+) -> pd.DataFrame:
     """
     Parse all bills in input directory and subdirectories recursively,
     extracting data encoded in regex patterns dictionary
@@ -39,8 +41,13 @@ def process_bills(src: Path = DATA_RAW, dst: Path = DATA_PROCESSED) -> pd.DataFr
         raise ValueError(f"Invalid directory: {src.absolute()}")
     dst.mkdir(parents=True, exist_ok=True)
 
+    processed_files = set(f.name for f in dst.rglob("*.pdf"))
     bills = []
     for file in src.rglob("*.pdf"):
+        if not force and file.name in processed_files:
+            continue
+
+        # parse bill
         try:
             bill_info = parse_bill(file)
         except MissingLayoutException:
