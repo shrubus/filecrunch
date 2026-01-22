@@ -62,10 +62,10 @@ symilar:
 ## Pre-commit procedures
 .PHONY: precommit
 precommit:
-	@$(MAKE) clean || true
-	@$(MAKE) lint || true
-	@$(MAKE) test || true
-	@$(MAKE) symilar || true
+	@$(MAKE) --no-print-directory clean || true
+	@$(MAKE) --no-print-directory lint || true
+	@$(MAKE) --no-print-directory test || true
+	@$(MAKE) --no-print-directory symilar || true
 
 .PHONY: precommit_hook
 precommit_hook:
