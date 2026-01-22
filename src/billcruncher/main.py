@@ -10,10 +10,7 @@ from billcruncher.parse.factory import BillParserFactory, MissingLayoutException
 from billcruncher.io.extract import extract_pdf_text, ExtractionError
 from billcruncher.io.organize import copy_bill_to_supplier_dir
 from billcruncher.parse.schema import BaseFields
-
-PROJ_ROOT = Path(__file__).resolve().parents[2]
-DATA_RAW = PROJ_ROOT / "bills" / "raw"
-DATA_PROCESSED = PROJ_ROOT / "bills" / "processed"
+from billcruncher.config import PROJ_ROOT, DATA_RAW, DATA_PROCESSED
 
 logger = logging.getLogger(__name__)
 file_handler = logging.FileHandler(f"{PROJ_ROOT}/logs/parser.log")
