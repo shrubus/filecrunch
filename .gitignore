@@ -1,6 +1,7 @@
 # Project specific data directories 
-bills/raw/
-bills/processed/
+bills/*
+!bills/samples/
+!bills/samples/**
 
 # Project specific files 
 *.log

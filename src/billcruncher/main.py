@@ -2,15 +2,18 @@
 
 from pathlib import Path
 import logging
+import json
 from dataclasses import asdict
 
 import pandas as pd
 
 from billcruncher.parse.factory import BillParserFactory, MissingLayoutException
+from billcruncher.core.hash import hash_pdf
 from billcruncher.io.extract import extract_pdf_text, ExtractionError
 from billcruncher.io.organize import copy_bill_to_supplier_dir
+from billcruncher.io.json import dump_to_json, load_from_json
 from billcruncher.parse.schema import BaseFields
-from billcruncher.config import PROJ_ROOT, DATA_RAW, DATA_PROCESSED
+from billcruncher.config import PROJ_ROOT, DATA_RAW, DATA_DB, DATA_PROCESSED
 
 logger = logging.getLogger(__name__)
 file_handler = logging.FileHandler(f"{PROJ_ROOT}/logs/parser.log")
@@ -18,36 +21,51 @@ file_handler = logging.FileHandler(f"{PROJ_ROOT}/logs/parser.log")
 logger.addHandler(file_handler)
 
 
-def parse_bill(pdf_file: Path) -> BaseFields:
+def parse_bill(pdf_path: Path, force: bool = False) -> BaseFields:
     """
-    Parse bill pdf file, extracting data encoded in regex patterns defined
-    in the supplier layout
+    Parse a bill PDF file using the supplier-specific layout parser.
+
+    If a cached JSON exists, it is loaded unless `force=True`, in which case
+    the PDF is re-parsed and the cache is overwritten.
     """
-    pdf_text = extract_pdf_text(pdf_file)
+    bill_hash = hash_pdf(pdf_path)
+    bill_json = DATA_DB / f"{bill_hash}.json"
+
+    if not force and bill_json.exists():
+        try:
+            return load_from_json(bill_json)
+        except json.JSONDecodeError:
+            logger.error("Corrupted JSON cache for %s, re-parsing", bill_json)
+
+    pdf_text = extract_pdf_text(pdf_path)
     parser = BillParserFactory.get_parser(pdf_text)
-    return parser.parse(pdf_text)
+    bill_info = parser.parse(pdf_text)
+
+    processed_path = copy_bill_to_supplier_dir(pdf_path, DATA_PROCESSED, bill_info)
+    dump_to_json(
+        bill_hash=bill_hash,
+        raw_pdf=pdf_path,
+        processed_pdf=processed_path,
+        bill_json=bill_json,
+        bill_info=bill_info,
+    )
+    return bill_info
 
 
-def process_bills(
-    src: Path = DATA_RAW, dst: Path = DATA_PROCESSED, force: bool = False
-) -> pd.DataFrame:
+def process_bills(src: Path = DATA_RAW, force: bool = False) -> pd.DataFrame:
     """
     Parse all bills in input directory and subdirectories recursively,
     extracting data encoded in regex patterns dictionary
     """
     if not src.is_dir():
         raise ValueError(f"Invalid directory: {src.absolute()}")
-    dst.mkdir(parents=True, exist_ok=True)
 
-    processed_files = set(f.name for f in dst.rglob("*.pdf"))
     bills = []
     for file in src.rglob("*.pdf"):
-        if not force and file.name in processed_files:
-            continue
 
-        # parse bill
+        # parse
         try:
-            bill_info = parse_bill(file)
+            bill_info = parse_bill(file, force)
         except MissingLayoutException:
             logger.error("No layout for bill %s", file.absolute())
             continue
@@ -60,8 +78,5 @@ def process_bills(
 
         # record info
         bills.append(bill_info)
-
-        # organize files
-        copy_bill_to_supplier_dir(file, dst, bill_info)
 
     return pd.DataFrame([asdict(b) for b in bills])
