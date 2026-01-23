@@ -5,10 +5,10 @@ import subprocess
 from pathlib import Path
 from collections.abc import Generator
 
-from billcruncher.main import process_bills, parse_bill
+from billcruncher.main import parse_bill
 from billcruncher.parse.factory import MissingLayoutException
 from billcruncher.io.extract import extract_pdf_text
-from billcruncher.config import LOG_PARSER_FILE
+from billcruncher.config import DATA_RAW
 
 
 def open_file_in_vscode(path: Path) -> None:
@@ -21,38 +21,24 @@ def open_file_in_vscode(path: Path) -> None:
 def search_field_context(field_value: str, text: str, n_char: int = 30) -> list[str]:
     """Return text snippets around occurrences of a field value."""
 
+    if not field_value or not text:
+        return []
+
     query_re = re.escape(field_value.lower())
     p = re.compile(rf".{{0,{n_char}}}{query_re}.{{0,{n_char}}}", re.DOTALL)
     return p.findall(text)
 
 
-def refresh_parser_log(force: bool = False) -> None:
-    """
-    Clear the parser log and re-run bill processing.
-    If `force=True`, all bills are re-parsed and cached data is overwritten.
-    """
-
-    if LOG_PARSER_FILE.exists():
-        open_file_in_vscode(LOG_PARSER_FILE)
-        with LOG_PARSER_FILE.open("w", encoding="utf8"):
-            pass
-
-    process_bills(force=force)
-
-
-def find_no_layout_bill(supplier: str | None = None) -> Generator[tuple[Path, str]]:
+def find_no_layout_bill(
+    supplier: str | None = None, reparse: bool = False
+) -> Generator[tuple[Path, str]]:
     """Yield bills missing a layout, optionally filtered by supplier."""
 
-    pat = re.compile(r"No layout for bill (.+?\.pdf)\n")
-    with LOG_PARSER_FILE.open("r", encoding="utf8") as f:
-        no_layout_bills = pat.findall(f.read())
-
-    for bill_str in no_layout_bills:
-        bill_path = Path(bill_str)
+    for pdf_path in DATA_RAW.rglob("*.pdf"):
         try:
-            parse_bill(bill_path)
+            parse_bill(pdf_path, force=reparse)
         except MissingLayoutException:
-            pdf_text = extract_pdf_text(bill_path)
+            pdf_text = extract_pdf_text(pdf_path)
             if supplier is None or supplier.lower() in pdf_text.lower():
-                open_file_in_vscode(bill_path)
-                yield bill_path, pdf_text
+                open_file_in_vscode(pdf_path)
+                yield pdf_path, pdf_text
