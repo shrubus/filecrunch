@@ -24,7 +24,7 @@ def extract_pdf_text(pdf_path: str | Path) -> str:
 
     try:
         with pdfplumber.open(pdf_path) as pdf:
-            text = "\n".join(page.extract_text() or "" for page in pdf.pages).lower()
+            text = "\n".join(page.extract_text() or "" for page in pdf.pages)
     except Exception as exc:
         raise ExtractionError(
             f"Failed to extract content from: {pdf_path.absolute()}"

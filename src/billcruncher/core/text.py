@@ -10,7 +10,7 @@ class TextNormalizationError(Exception):
 def normalize_pdf_text(text: str) -> str:
     """Normalize pdf text consistently across the system."""
 
-    normalized_text = strip_accents(text)
+    normalized_text = strip_accents(text).lower()
     if not normalized_text:
         raise TextNormalizationError("Not able to normalize text")
     return normalized_text
