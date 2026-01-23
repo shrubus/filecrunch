@@ -23,7 +23,7 @@ class Indaqua:  # pylint: disable=R0903
     converters: ConverterMap = {float: pt.to_float, pd.Timestamp: pt.to_ddmmyyyy}
 
 
-class IndaquaParserV1(Indaqua, BaseBillParser):
+class IndaquaInvoiceV1(Indaqua, BaseBillParser):
     """Parser for Indaqua water bills: 2019 - 2020"""
 
     @property
@@ -36,7 +36,7 @@ class IndaquaParserV1(Indaqua, BaseBillParser):
         }
 
 
-class IndaquaParserV2(Indaqua, BaseBillParser):
+class IndaquaInvoiceV2(Indaqua, BaseBillParser):
     """Parser for Indaqua water bills: 2021 - present"""
 
     @property

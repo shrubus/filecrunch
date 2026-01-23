@@ -23,8 +23,8 @@ class LusitaniaGas:  # pylint: disable=R0903
     converters: ConverterMap = {float: pt.to_float, pd.Timestamp: pt.to_yyyymmdd}
 
 
-class LusitaniaGasParserV1(LusitaniaGas, BaseBillParser):
-    """Parser for LusitaniaGas water bills: 2022? - ?"""
+class LusitaniagasInvoiceV1(LusitaniaGas, BaseBillParser):
+    """Parser for Lusitaniagas bills: 2022? - ?"""
 
     @property
     def patterns(self) -> dict[str, str]:
