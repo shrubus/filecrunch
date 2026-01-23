@@ -6,7 +6,7 @@ from pathlib import Path
 from collections.abc import Generator
 
 from billcruncher.main import parse_bill
-from billcruncher.parse.factory import MissingLayoutException
+from billcruncher.parse.layout_selector import MissingLayoutException
 from billcruncher.io.extract import extract_pdf_text
 from billcruncher.config import DATA_RAW
 

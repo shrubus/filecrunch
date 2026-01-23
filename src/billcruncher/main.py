@@ -7,7 +7,7 @@ from dataclasses import asdict
 
 import pandas as pd
 
-from billcruncher.parse.factory import BillParserFactory, MissingLayoutException
+from billcruncher.parse.layout_selector import BillParserFactory, MissingLayoutException
 from billcruncher.parse.schema import BaseFields
 from billcruncher.core.hash import hash_pdf
 from billcruncher.io.extract import extract_pdf_text, ExtractionError
