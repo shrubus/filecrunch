@@ -10,7 +10,7 @@ import types
 import pandas as pd
 
 
-class MissingFieldException(BaseException):
+class MissingFieldException(Exception):
     """Exception raised if required fields are None"""
 
 
