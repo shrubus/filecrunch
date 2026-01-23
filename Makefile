@@ -27,9 +27,20 @@ clean:
 	@find . -name "*:com.dropbox.attrs" -exec rm -r {} +
 	@find . -name "*:Zone.Identifier" -exec rm -r {} +
 
-.PHONY: log_clear
-log_clear:
+
+## Delete all log files 
+.PHONY: clean_log
+clean_log:
 	@find . -type f -name "*.log" -delete
+
+
+## Delete all data files created by processing raw data
+.PHONY: clean_processed_data
+clean_processed_data:
+	@rm -r bills/processed/
+	@rm -r bills/db/
+	@$(MAKE) --no-print-directory clean_log 
+
 
 ## Linting using mypy and pylint
 .PHONY: lint
