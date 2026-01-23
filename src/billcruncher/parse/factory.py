@@ -1,6 +1,6 @@
 """Module to define BillParserFactory"""
 
-from billcruncher.parse.registry import PARSER_REGISTRY
+from billcruncher.parse.registry import load_layouts
 from billcruncher.parse.base import BaseBillParser
 
 
@@ -14,8 +14,8 @@ class BillParserFactory:  # pylint: disable=R0903
     @staticmethod
     def get_parser(pdf_text: str) -> BaseBillParser:
         """Defines the rules to find the appropriate parser knowing the bill pdf text"""
-
-        for BillParserClass in PARSER_REGISTRY:  # pylint: disable=C0103
+        parser_registry = load_layouts()
+        for BillParserClass in parser_registry:  # pylint: disable=C0103
             bill_parser: BaseBillParser = BillParserClass()
             if bill_parser.is_layout_of(pdf_text):
                 return bill_parser

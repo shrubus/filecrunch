@@ -26,7 +26,3 @@ def load_layouts() -> list[type[BaseBillParser]]:
                 bill_parsers.append(attr)
 
     return bill_parsers
-
-
-# Load all parsers available for different bill layouts, when registry.py is imported
-PARSER_REGISTRY = load_layouts()
