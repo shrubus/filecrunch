@@ -8,15 +8,15 @@ from dataclasses import asdict
 import pandas as pd
 
 from billcruncher.parse.factory import BillParserFactory, MissingLayoutException
+from billcruncher.parse.schema import BaseFields
 from billcruncher.core.hash import hash_pdf
 from billcruncher.io.extract import extract_pdf_text, ExtractionError
 from billcruncher.io.organize import copy_bill_to_supplier_dir
 from billcruncher.io.json import dump_to_json, load_from_json
-from billcruncher.parse.schema import BaseFields
-from billcruncher.config import PROJ_ROOT, DATA_RAW, DATA_DB, DATA_PROCESSED
+from billcruncher.config import LOG_PARSER_FILE, DATA_RAW, DATA_DB, DATA_PROCESSED
 
 logger = logging.getLogger(__name__)
-file_handler = logging.FileHandler(f"{PROJ_ROOT}/logs/parser.log")
+file_handler = logging.FileHandler(LOG_PARSER_FILE)
 # file_handler.setLevel(logging.WARN)
 logger.addHandler(file_handler)
 

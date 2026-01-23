@@ -9,3 +9,4 @@ DATA_PROCESSED = PROJ_ROOT / "bills" / "processed"
 DATA_DB = PROJ_ROOT / "bills" / "db"
 
 LOG_DIR = PROJ_ROOT / "logs"
+LOG_PARSER_FILE = PROJ_ROOT / "logs" / "parser.log"
