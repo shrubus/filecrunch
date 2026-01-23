@@ -48,6 +48,11 @@ class BaseBillParser(ABC):
         """Subclasses must define a supplier name"""
 
     @property
+    def is_credit(self) -> bool:
+        """Subclasses may change field is_credit to True"""
+        return False
+
+    @property
     @abstractmethod
     def patterns(self) -> dict[str, str]:
         """Subclasses must define regex patterns for fields"""
@@ -82,6 +87,7 @@ class BaseBillParser(ABC):
         }
 
         raw_data["supplier"] = self.supplier
+        raw_data["is_credit"] = self.is_credit
 
         self._data = _build_fields(self.data_model, **raw_data)
         return self._data

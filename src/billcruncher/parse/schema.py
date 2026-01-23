@@ -23,13 +23,17 @@ class BaseFields:
     start: pd.Timestamp
     end: pd.Timestamp
     total: float
+    is_credit: bool
 
     def __post_init__(self) -> None:
         """
-        Enforce required fields based on type hints.
-        A field is considered optional if its annotation includes None (T | None or Optional[T]).
-        All non-optional fields must be populated; otherwise a MissingFieldException is raised.
+        Normalizes total for credit notes (should be negative).
+
+        Enforce required fields based on type hints. A field is considered optional if its
+        annotation includes None (T | None or Optional[T]). All non-optional fields must be
+        populated; otherwise a MissingFieldException is raised.
         """
+        self._normalize_credit_total()
 
         for f in fields(self):
             origin = get_origin(f.type)
@@ -41,3 +45,8 @@ class BaseFields:
             attr_value = getattr(self, f.name)
             if attr_value is None:
                 raise MissingFieldException(f.name)
+
+    def _normalize_credit_total(self) -> None:
+        """Normalize credit notes to always have negative totals."""
+        if self.is_credit:
+            self.total = -abs(self.total)
