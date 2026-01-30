@@ -45,4 +45,4 @@ def load_from_json(bill_json: Path) -> BaseFields:
     with bill_json.open("r", encoding="utf-8") as fp:
         load = json.load(fp)
 
-    return BaseFields(**load["data"])
+    return BaseFields.from_json(load["data"])
