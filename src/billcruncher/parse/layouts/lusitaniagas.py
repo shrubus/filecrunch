@@ -19,7 +19,7 @@ from billcruncher.parse.regex import pt
 class LusitaniaGas:  # pylint: disable=R0903
     """Supplier general configuration"""
 
-    supplier = "lusitaniagas"
+    supplier = "Lusitaniagas"
     converters: ConverterMap = {float: pt.to_float, pd.Timestamp: pt.to_yyyymmdd}
 
 

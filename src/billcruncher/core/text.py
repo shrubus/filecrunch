@@ -1,6 +1,7 @@
 """Utilities to normalize input text from: pdf, CLI user inputs, search queries, ..."""
 
 import unicodedata
+import re
 
 
 class TextNormalizationError(Exception):
@@ -14,6 +15,14 @@ def normalize_pdf_text(text: str) -> str:
     if not normalized_text:
         raise TextNormalizationError("Not able to normalize text")
     return normalized_text
+
+
+def is_word_in_text(word: str | None, text: str | None) -> bool:
+    """Return True if `word` appears as a standalone token in `text`."""
+    if not word or not text:
+        return False
+    pattern = re.compile(rf"\b{re.escape(word)}\b", flags=re.IGNORECASE)
+    return bool(pattern.search(text))
 
 
 # ------------------------------------------------------------

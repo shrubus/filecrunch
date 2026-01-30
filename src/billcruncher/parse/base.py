@@ -8,6 +8,7 @@ import pandas as pd
 from pydantic import validate_call
 
 from billcruncher.parse.schema import BaseFields, MissingFieldException
+from billcruncher.core.text import is_word_in_text
 
 
 type Converter = Callable[[str], Any]
@@ -94,7 +95,8 @@ class BaseBillParser(ABC):
 
     def is_layout_of(self, pdf_text: str) -> bool:
         """Check if this parser matches the PDF layout"""
-        if self.supplier.lower() not in pdf_text.lower():
+
+        if not is_word_in_text(self.supplier, pdf_text):
             return False
 
         try:
