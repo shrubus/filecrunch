@@ -49,4 +49,4 @@ class BaseFields:
     def _normalize_credit_total(self) -> None:
         """Normalize credit notes to always have negative totals."""
         if self.is_credit:
-            self.total = -abs(self.total)
+            self.total = -abs(self.total) if self.total is not None else None
