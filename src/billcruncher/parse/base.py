@@ -77,20 +77,32 @@ class BaseBillParser(ABC):
     # Main parsing workflow
     # ------------------------------------------------------------
 
+    def postprocess(self, raw_data: dict[str, Any]) -> dict[str, Any]:
+        """
+        Optional hook for supplier-specific adjustments after extraction and type conversion.
+        Override in subclasses when a field's value depends on other parsed fields.
+        """
+        return raw_data
+
     def parse(self, pdf_text: str) -> BaseFields:
         """Extract all fields and return a populated data model"""
         if self._data is not None:
             return self._data
 
-        raw_data = {
-            field: self.cast_value(field, self.extract(pat, pdf_text))
-            for field, pat in self.patterns.items()
+        raw_data: dict[str, Any] = {
+            field: self.extract(pat, pdf_text) for field, pat in self.patterns.items()
         }
 
         raw_data["supplier"] = self.supplier
         raw_data["is_credit"] = self.is_credit
 
-        self._data = _build_fields(self.data_model, **raw_data)
+        raw_data = self.postprocess(raw_data)
+
+        cast_data = {
+            field: self.cast_value(field, value) for field, value in raw_data.items()
+        }
+
+        self._data = _build_fields(self.data_model, **cast_data)
         return self._data
 
     def is_layout_of(self, pdf_text: str) -> bool:
