@@ -10,3 +10,5 @@ DATA_DB = PROJ_ROOT / "bills" / "db"
 
 LOG_DIR = PROJ_ROOT / "logs"
 LOG_PARSER_FILE = PROJ_ROOT / "logs" / "parser.log"
+
+NOT_BILLS = PROJ_ROOT / "bills" / ".state" / "not_bills.json"
