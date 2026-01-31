@@ -10,7 +10,7 @@ import pandas as pd
 from billcruncher.parse.layout_selector import BillParserFactory, MissingLayoutException
 from billcruncher.parse.schema import BaseFields
 from billcruncher.core.hash import hash_pdf
-from billcruncher.io.extract import extract_pdf_text, ExtractionError
+from billcruncher.io.extract import extract_pdf_text, PdfReadingError
 from billcruncher.io.organize import copy_bill_to_supplier_dir
 from billcruncher.io.json import dump_to_json, load_from_json
 from billcruncher.config import LOG_PARSER_FILE, DATA_RAW, DATA_DB, DATA_PROCESSED
@@ -69,7 +69,7 @@ def process_bills(src: Path = DATA_RAW, force: bool = False) -> pd.DataFrame:
         except MissingLayoutException:
             logger.error("No layout for bill %s", file.absolute())
             continue
-        except ExtractionError as exc:
+        except PdfReadingError as exc:
             logger.error("PDF extraction failed %s: %s", file.absolute(), exc)
             continue
         except Exception as exc:  # pylint: disable=broad-except
