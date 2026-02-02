@@ -76,7 +76,7 @@ def find_no_layout_bill(
     if skip_suppliers is None:
         skip_suppliers = set()
 
-    for pdf_path in DATA_RAW.rglob("*.pdf"):
+    for pdf_path in DATA_RAW.rglob("*.pdf", case_sensitive=False):
 
         if str(pdf_path) in not_bills:
             continue

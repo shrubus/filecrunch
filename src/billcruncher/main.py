@@ -61,7 +61,7 @@ def process_bills(src: Path = DATA_RAW, force: bool = False) -> pd.DataFrame:
         raise ValueError(f"Invalid directory: {src.absolute()}")
 
     bills = []
-    for file in src.rglob("*.pdf"):
+    for file in src.rglob("*.pdf", case_sensitive=False):
 
         # parse
         try:
