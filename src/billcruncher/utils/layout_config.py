@@ -90,7 +90,10 @@ def find_no_layout_bill(
         # load pdf content
         try:
             pdf_text = extract_pdf_text(pdf_path)
-        except PdfReadingError:
+        except PdfReadingError as exc:
+            print(f"{exc.__class__.__name__}: {pdf_path.relative_to(DATA_RAW)}")
+            open_file_in_vscode(pdf_path)
+            prompt_is_bill(not_bills, pdf_path)
             continue
 
         # read only bills that belong to the passed supplier, if any
