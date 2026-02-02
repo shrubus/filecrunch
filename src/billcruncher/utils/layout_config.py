@@ -37,14 +37,14 @@ def load_not_bills() -> set[str]:
     """Load the set of file paths previously marked as not utility bills."""
     NOT_BILLS.parent.mkdir(parents=True, exist_ok=True)
     if not NOT_BILLS.exists():
-        NOT_BILLS.touch()
+        NOT_BILLS.write_text("[]", encoding="utf8")
         return set()
     return set(json.loads(NOT_BILLS.read_text(encoding="utf8")))
 
 
-def save_not_bills(not_a_bill: set[str]) -> None:
+def save_not_bills(not_bills: set[str]) -> None:
     """Persist the set of file paths marked as not utility bills."""
-    NOT_BILLS.write_text(json.dumps(sorted(not_a_bill), indent=2), encoding="utf8")
+    NOT_BILLS.write_text(json.dumps(sorted(not_bills), indent=2), encoding="utf8")
 
 
 def prompt_is_bill(not_bills: set[str], pdf_path: Path) -> bool:
