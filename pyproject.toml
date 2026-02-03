@@ -3,7 +3,7 @@ name = "billcruncher"
 version = "0.1.0"
 description = ""
 authors = [
-    {name = "Rubus",email = "rmpdasilva@gmail.com"}
+    {name = "Rubus", email = "rmpdasilva@gmail.com"}
 ]
 readme = "README.md"
 requires-python = ">=3.13"
@@ -12,7 +12,7 @@ dependencies = [
     "numpy (>=2.4.0,<3.0.0)",
     "pdfplumber (>=0.11.9,<0.12.0)",
     "matplotlib (>=3.10.8,<4.0.0)",
-    "pydantic (>=2.12.5,<3.0.0)"
+    "pydantic (>=2.12.5,<3.0.0)",
 ]
 
 [tool.poetry]
@@ -24,9 +24,9 @@ ipykernel = "^7.1.0"
 mypy = "^1.19.1"
 pylint = "^4.0.4"
 git-filter-repo = "^2.47.0"
-nbstripout = "^0.8.2"
 pandas-stubs = "^2.3.3.260113"
-
+jupyterlab = "^4.5.3"
+jupytext = "^1.19.1"
 
 [tool.poetry.group.test.dependencies]
 pytest = "^9.0.2"

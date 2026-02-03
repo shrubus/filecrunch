@@ -22,6 +22,7 @@ requirements:
 clean:
 	@find . -type f -name "*.py[co]" -delete
 	@find . -type d -name "__pycache__" -exec rm -r {} +
+	@find . -type d -name ".ipynb_checkpoints" -exec rm -r {} +
 	@find . -type d -name ".mypy_cache" -exec rm -r {} +
 	@find . -type d -name ".pytest_cache" -exec rm -r {} +
 	@find . -name "*:com.dropbox.attrs" -exec rm -r {} +

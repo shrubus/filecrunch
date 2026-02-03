@@ -3,6 +3,9 @@ bills/*
 !bills/samples/
 !bills/samples/**
 
+# Jupyter notebooks (VC only the jupytext paired .py file)
+*.ipynb
+
 # Project specific files 
 *.log
 
