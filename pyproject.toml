@@ -16,8 +16,13 @@ dependencies = [
 ]
 
 [tool.poetry]
-packages = [{include = "billcruncher", from = "src"}]
+packages = [
+    {include = "billcruncher", from = "src"},
+    {include = "vc_tools", from = "scripts"}
+]
 
+[tool.poetry.scripts]
+nb-uuid = "vc_tools.nb_uuid:main"
 
 [tool.poetry.group.dev.dependencies]
 ipykernel = "^7.1.0"

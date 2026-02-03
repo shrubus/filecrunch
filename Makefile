@@ -43,6 +43,20 @@ clean_processed_data:
 	@$(MAKE) --no-print-directory clean_log 
 
 
+## Inspect notebooks for malformed cell ids (created by VS Code or nbstripout)
+.PHONY: nb_inspect_cell_id
+nb_inspect_cell_id:
+	@find . -type d -name ".ipynb_checkpoints" -prune -o \
+			-type f -name "*.ipynb" -exec nb-uuid inspect {} +
+
+
+## Fix notebooks malformed cell ids (created by VS Code or nbstripout)
+.PHONY: nb_fix_cell_id
+nb_fix_cell_id:
+	@find . -type d -name ".ipynb_checkpoints" -prune -o \
+			-type f -name "*.ipynb" -exec nb-uuid fix {} +
+
+
 ## Linting using mypy and pylint
 .PHONY: lint
 lint:

@@ -47,7 +47,7 @@ try:
             nb,
             keep_output=False,
             keep_count=False,
-            keep_id=False,
+            keep_id=True,
             extra_keys=[
                 "metadata.signature",
                 "metadata.widgets",
