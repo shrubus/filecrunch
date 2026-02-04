@@ -22,7 +22,7 @@ from billcruncher.utils.layout_config import find_no_layout_bill, search_field_c
 # ### Create generator of bills without layout
 
 # %%
-complete = {
+suppliers = {
     "Indaqua",
     "Fidelidade",
     "Vodafone",
@@ -30,12 +30,12 @@ complete = {
     "EDP",
     "Lusitaniagas",
     "Nowo",
+    "Repsol",
 }
-postponed = set()
 
 bill_gen = find_no_layout_bill(
     supplier=None,
-    reparse=True,
+    reparse=False,
     skip_suppliers=None,
 )
 
@@ -53,10 +53,10 @@ except StopIteration:
 if bill_content: 
     try: 
 
-        from billcruncher.parse.layouts import vodafone
+        from billcruncher.parse.layouts import repsol
         from pprint import pp 
 
-        bill_parser = vodafone.VodafoneInvoiceV3()
+        bill_parser = repsol.RepsolInvoiceV1()
         pp(bill_parser.parse(bill_content))
 
     except ImportError: 
@@ -70,5 +70,5 @@ if bill_content:
     period = ""
     total = ""
     display(search_field_context(acc_id, text=bill_content, n_char=70))
-    display(search_field_context(period, text=bill_content, n_char=50))
+    display(search_field_context(period, text=bill_content, n_char=20))
     display(search_field_context(total, text=bill_content, n_char=60))

@@ -46,6 +46,9 @@ class EDP:  # pylint: disable=R0903
             if end_dt is not None:
                 start_dt = pt.to_dd_month_yyyy(f"{start} {end_dt.year}")
 
+        if start_dt and end_dt and start_dt > end_dt:
+            start_dt = start_dt - pd.DateOffset(years=1)
+
         return start_dt, end_dt
 
 
