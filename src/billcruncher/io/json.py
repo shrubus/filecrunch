@@ -6,7 +6,7 @@ from dataclasses import asdict
 
 import pandas as pd
 
-from billcruncher.parse.schema import BaseFields
+from billcruncher.parse import BaseFields
 
 
 def dump_to_json(

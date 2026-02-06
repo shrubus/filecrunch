@@ -7,12 +7,12 @@ from typing import Any
 from pathlib import Path
 from collections.abc import Generator
 
-from billcruncher.main import parse_bill
-from billcruncher.parse.layout_selector import MissingLayoutException
-from billcruncher.io.extract import extract_pdf_text, PdfReadingError
-from billcruncher.core.hash import hash_pdf
-from billcruncher.core.text import is_word_in_text
 from billcruncher.config import DATA_RAW, NOT_BILLS, DATA_DB
+from billcruncher.main import parse_bill
+from billcruncher.parse import MissingLayoutException
+from billcruncher.io import extract_pdf_text, PdfReadingError
+from billcruncher.core import hash_pdf
+from billcruncher.core.text import is_word_in_text
 
 
 def search_field_context(field_value: str, text: str, n_char: int = 30) -> list[str]:

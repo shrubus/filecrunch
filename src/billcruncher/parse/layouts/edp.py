@@ -5,9 +5,9 @@ Supplier-LAYOUT dependent parsing STRATEGIES.
 from typing import Any
 import pandas as pd
 
-from billcruncher.parse.base import BaseBillParser, ConverterMap
-from billcruncher.parse.exceptions import DateConverterException
-from billcruncher.parse.regex import pt
+from ..base import BaseBillParser, ConverterMap
+from ..exceptions import DateConverterException
+from ..regex import pt
 
 ########################################################
 #### STANDARD REGEX PATTERNS

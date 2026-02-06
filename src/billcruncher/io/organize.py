@@ -3,7 +3,7 @@
 import shutil
 from pathlib import Path
 
-from billcruncher.parse.schema import BaseFields
+from billcruncher.parse import BaseFields
 
 
 def copy_bill_to_supplier_dir(file: Path, dst: Path, bill_info: BaseFields) -> Path:

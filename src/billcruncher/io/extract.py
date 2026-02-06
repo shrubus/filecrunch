@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pdfplumber
 
-from billcruncher.core.text import normalize_pdf_text
+from billcruncher.core import normalize_pdf_text
 
 
 class PdfReadingError(Exception):

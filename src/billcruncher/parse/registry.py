@@ -3,8 +3,8 @@
 import importlib
 import pkgutil
 
-from billcruncher.parse.base import BaseBillParser
-from billcruncher.parse import layouts
+from .base import BaseBillParser
+from . import layouts
 
 
 def load_layouts() -> list[type[BaseBillParser]]:

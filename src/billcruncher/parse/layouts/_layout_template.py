@@ -11,8 +11,8 @@ Supplier-LAYOUT dependent parsing STRATEGIES.
 
 import pandas as pd
 
-from billcruncher.parse.base import ConverterMap  # ,BaseBillParser
-from billcruncher.parse.regex import pt
+from ..base import ConverterMap  # ,BaseBillParser
+from ..regex import pt
 
 
 ########################################################

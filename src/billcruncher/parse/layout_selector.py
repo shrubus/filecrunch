@@ -1,7 +1,7 @@
 """Module to define BillParserFactory"""
 
-from billcruncher.parse.registry import load_layouts
-from billcruncher.parse.base import BaseBillParser
+from .registry import load_layouts
+from .base import BaseBillParser
 
 
 class MissingLayoutException(ValueError):
