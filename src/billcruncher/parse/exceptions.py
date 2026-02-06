@@ -18,6 +18,8 @@ class ConverterException(Exception):
 
     def __init__(self, value: str, target_type: type):
         super().__init__(f"Failed to convert {value} to {target_type}")
+        self.value = value
+        self.target_type = target_type
 
 
 class DateConverterException(ConverterException):
