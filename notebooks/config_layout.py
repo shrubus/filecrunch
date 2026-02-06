@@ -17,6 +17,13 @@
 # %autoreload 2
 
 from billcruncher.utils.layout_config import find_no_layout_bill, search_field_context
+from billcruncher.parse.registry import load_layouts
+
+# %% [markdown]
+# ### Layouts available
+
+# %%
+load_layouts()
 
 # %% [markdown]
 # ### Create generator of bills without layout
@@ -56,8 +63,9 @@ if bill_content:
         from billcruncher.parse.layouts import repsol
         from pprint import pp 
 
-        bill_parser = repsol.RepsolInvoiceV1()
-        pp(bill_parser.parse(bill_content))
+        bill_parser = repsol.RepsolInvoiceV1(bill_content, bill_path)
+        pp(bill_parser.parse())
+        print(f"Parser is the correct bill layout: ({bill_parser.is_layout_of()}")
 
     except ImportError: 
         print("Create new layout")
