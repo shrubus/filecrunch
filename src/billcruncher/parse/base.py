@@ -11,7 +11,7 @@ from pydantic import validate_call
 from billcruncher.core.text import is_word_in_text
 
 from .schema import BaseFields, MissingFieldException
-from .exceptions import FieldParsingException, ConverterException
+from .exceptions import FieldParsingException, ConverterException, PostprocessException
 
 
 type Converter = Callable[[str], Any]
@@ -103,7 +103,10 @@ class BaseBillParser(ABC):
         raw_data["supplier"] = self.supplier
         raw_data["is_credit"] = self.is_credit
 
-        raw_data = self.postprocess(raw_data)
+        try:
+            raw_data = self.postprocess(raw_data)
+        except PostprocessException as exc:
+            raise FieldParsingException("Failed postprocessing raw data") from exc
 
         cast_data = {
             field: self.cast_value(field, value) for field, value in raw_data.items()
@@ -159,5 +162,5 @@ class BaseBillParser(ABC):
             except Exception as exc:
                 raise FieldParsingException(field) from exc
 
-        # Explicit fallback: silent pylint
+        # Explicit fallback to silence pylint
         return value

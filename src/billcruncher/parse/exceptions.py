@@ -32,3 +32,7 @@ class NumberConverterException(ConverterException):
 
     def __init__(self, value: str):
         super().__init__(value, float)
+
+
+class PostprocessException(Exception):
+    """Raised when values cannot postprocessed into suitable fields from extracted raw data."""
