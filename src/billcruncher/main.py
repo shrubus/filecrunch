@@ -16,7 +16,8 @@ from billcruncher.config import (
 )
 
 from billcruncher.parse import BaseFields, BillParserFactory, MissingLayoutException
-from billcruncher.core import hash_pdf
+from billcruncher.core import hash_pdf, TextNormalizationError
+
 from billcruncher.io import extract_pdf_text, PdfReadingError
 from billcruncher.io import dump_to_json, load_from_json
 from billcruncher.io import copy_bill_to_supplier_dir
@@ -72,18 +73,21 @@ def process_bills(src: Path = DATA_RAW, force: bool = False) -> pd.DataFrame:
 
     bills = []
     for file in src.rglob("*.pdf", case_sensitive=False):
-
+        relative_path = str(file.relative_to(PROJ_ROOT))
         # parse
         try:
             bill_info = parse_bill(file, force)
         except MissingLayoutException:
-            logger.error("No layout for bill %s", file.absolute())
+            logger.error("No layout for bill %s", relative_path)
             continue
         except PdfReadingError as exc:
-            logger.error("PDF extraction failed %s: %s", file.absolute(), exc)
+            logger.error("PDF extraction failed %s: %s", relative_path, exc)
+            continue
+        except TextNormalizationError as exc:
+            logger.error("Text normalization failed %s: %s", relative_path, exc)
             continue
         except Exception as exc:  # pylint: disable=broad-except
-            logger.exception("Unexpected error parsing %s: %s", file, exc)
+            logger.exception("Unexpected error parsing %s: %s", relative_path, exc)
             continue
 
         # record info
