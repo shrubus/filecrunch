@@ -13,7 +13,13 @@ from billcruncher.core.hash import hash_pdf
 from billcruncher.io.extract import extract_pdf_text, PdfReadingError
 from billcruncher.io.organize import copy_bill_to_supplier_dir
 from billcruncher.io.json import dump_to_json, load_from_json
-from billcruncher.config import LOG_PARSER_FILE, DATA_RAW, DATA_DB, DATA_PROCESSED
+from billcruncher.config import (
+    PROJ_ROOT,
+    LOG_PARSER_FILE,
+    DATA_RAW,
+    DATA_DB,
+    DATA_PROCESSED,
+)
 
 logger = logging.getLogger(__name__)
 file_handler = logging.FileHandler(LOG_PARSER_FILE)
@@ -38,8 +44,11 @@ def parse_bill(pdf_path: Path, force: bool = False) -> BaseFields:
             logger.error("Corrupted JSON cache for %s, re-parsing", bill_json)
 
     pdf_text = extract_pdf_text(pdf_path)
-    parser = BillParserFactory.get_parser(pdf_text)
-    bill_info = parser.parse(pdf_text)
+    parser = BillParserFactory.get_parser(
+        pdf_text, str(pdf_path.relative_to(PROJ_ROOT))
+    )
+
+    bill_info = parser.parse()
 
     processed_path = copy_bill_to_supplier_dir(pdf_path, DATA_PROCESSED, bill_info)
     dump_to_json(

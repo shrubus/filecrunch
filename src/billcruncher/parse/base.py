@@ -29,7 +29,9 @@ class BaseBillParser(ABC):
         pd.Timestamp: None,
     }
 
-    def __init__(self) -> None:
+    def __init__(self, pdf_text: str, pdf_path: str) -> None:
+        self.pdf_text = pdf_text
+        self.pdf_path = pdf_path
         self._data: BaseFields | None = None
 
         # Enforce float and datetime converters in subclasses:
@@ -67,10 +69,9 @@ class BaseBillParser(ABC):
     # Extraction helpers
     # ------------------------------------------------------------
 
-    @staticmethod
-    def extract(pattern: str, pdf_text: str) -> str | None:
+    def extract(self, pattern: str) -> str | None:
         """Extract regex pattern from pdf text"""
-        match = re.search(pattern, pdf_text, re.IGNORECASE)
+        match = re.search(pattern, self.pdf_text, re.IGNORECASE)
         return match.group(1) if match else None
 
     # ------------------------------------------------------------
@@ -84,13 +85,13 @@ class BaseBillParser(ABC):
         """
         return raw_data
 
-    def parse(self, pdf_text: str) -> BaseFields:
+    def parse(self) -> BaseFields:
         """Extract all fields and return a populated data model"""
         if self._data is not None:
             return self._data
 
         raw_data: dict[str, Any] = {
-            field: self.extract(pat, pdf_text) for field, pat in self.patterns.items()
+            field: self.extract(pattern) for field, pattern in self.patterns.items()
         }
 
         raw_data["supplier"] = self.supplier
@@ -105,14 +106,14 @@ class BaseBillParser(ABC):
         self._data = _build_fields(self.data_model, **cast_data)
         return self._data
 
-    def is_layout_of(self, pdf_text: str) -> bool:
+    def is_layout_of(self) -> bool:
         """Check if this parser matches the PDF layout"""
 
-        if not is_word_in_text(self.supplier, pdf_text):
+        if not is_word_in_text(self.supplier, self.pdf_text):
             return False
 
         try:
-            self.parse(pdf_text)
+            self.parse()
         except MissingFieldException:
             return False
 
