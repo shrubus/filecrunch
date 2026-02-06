@@ -3,16 +3,22 @@
 import re
 from abc import ABC, abstractmethod
 from typing import Callable, Any
+import logging
 
 import pandas as pd
 from pydantic import validate_call
 
-from billcruncher.parse.schema import BaseFields, MissingFieldException
 from billcruncher.core.text import is_word_in_text
+
+from .schema import BaseFields, MissingFieldException
+from .exceptions import FieldParsingException, ConverterException
 
 
 type Converter = Callable[[str], Any]
 type ConverterMap = dict[type, Converter | None]
+
+
+logger = logging.getLogger(__name__)
 
 
 @validate_call
@@ -114,6 +120,9 @@ class BaseBillParser(ABC):
 
         try:
             self.parse()
+        except FieldParsingException as exc:
+            logger.debug("Layout mismatch for %s: %s", self.pdf_path, exc)
+            return False
         except MissingFieldException:
             return False
 
@@ -138,12 +147,17 @@ class BaseBillParser(ABC):
         if target_type in self.converters:
             fn = self.converters[target_type]
             if fn is not None:  # silence mypy
-                return fn(value)
+                try:
+                    return fn(value)
+                except ConverterException as exc:
+                    raise FieldParsingException(field) from exc
 
         # Generic fallback
         if isinstance(target_type, type):  # silence mypy
             try:
                 return target_type(value)
-            except Exception:  # pylint: disable=W0718
-                pass
+            except Exception as exc:
+                raise FieldParsingException(field) from exc
+
+        # Explicit fallback: silent pylint
         return value

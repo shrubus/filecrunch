@@ -21,9 +21,9 @@ from billcruncher.config import (
     DATA_PROCESSED,
 )
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("billcruncher")
 file_handler = logging.FileHandler(LOG_PARSER_FILE)
-# file_handler.setLevel(logging.WARN)
+file_handler.setLevel(logging.DEBUG)
 logger.addHandler(file_handler)
 
 

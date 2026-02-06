@@ -6,8 +6,8 @@ from typing import Any
 import pandas as pd
 
 from billcruncher.parse.base import BaseBillParser, ConverterMap
+from billcruncher.parse.exceptions import DateConverterException
 from billcruncher.parse.regex import pt
-
 
 ########################################################
 #### STANDARD REGEX PATTERNS
@@ -42,7 +42,7 @@ class EDP:  # pylint: disable=R0903
 
         try:
             start_dt = pt.to_dd_month_yyyy(start)
-        except pt.DateConverterException:
+        except DateConverterException:
             if end_dt is not None:
                 start_dt = pt.to_dd_month_yyyy(f"{start} {end_dt.year}")
 

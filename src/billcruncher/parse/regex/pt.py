@@ -6,6 +6,8 @@ These are low-level building blocks used by parsing strategies.
 import re
 import pandas as pd
 
+from ..exceptions import DateConverterException, NumberConverterException
+
 PT_MONTH = {
     "jan": "01",
     "fev": "02",
@@ -66,16 +68,15 @@ RE_NUMBER_DOT = (
 # ------------------------------------------------------------
 
 
-class DateConverterException(Exception):
-    """Exception raised if date cannot be converted to pd.Timestamp"""
-
-
 def to_float(value: str) -> float:
     """
     Convert Portuguese-formatted float strings into Python floats.
     """
     cleaned = value.replace(" ", "").replace(".", "").replace(",", ".").strip()
-    return float(cleaned)
+    try:
+        return float(cleaned)
+    except Exception as exc:
+        raise NumberConverterException(value) from exc
 
 
 def to_float_dot(value: str) -> float:
@@ -89,7 +90,10 @@ def to_float_dot(value: str) -> float:
         "- 1,234"  -> -1234.0
     """
     cleaned = value.replace(" ", "").replace(",", "").strip()
-    return float(cleaned)
+    try:
+        return float(cleaned)
+    except Exception as exc:
+        raise NumberConverterException(value) from exc
 
 
 def to_ddmmyyyy(value: str | None) -> pd.Timestamp | None:
@@ -99,7 +103,10 @@ def to_ddmmyyyy(value: str | None) -> pd.Timestamp | None:
     """
     if value is None:
         return None
-    return pd.to_datetime(value, dayfirst=True, yearfirst=False)
+    try:
+        return pd.to_datetime(value, dayfirst=True, yearfirst=False)
+    except Exception as exc:
+        raise DateConverterException(value) from exc
 
 
 def to_yyyymmdd(value: str | None) -> pd.Timestamp | None:
@@ -109,7 +116,10 @@ def to_yyyymmdd(value: str | None) -> pd.Timestamp | None:
     """
     if value is None:
         return None
-    return pd.to_datetime(value, dayfirst=False, yearfirst=True)
+    try:
+        return pd.to_datetime(value, dayfirst=False, yearfirst=True)
+    except Exception as exc:
+        raise DateConverterException(value) from exc
 
 
 def to_dd_month_yyyy(value: str | None) -> pd.Timestamp | None:
@@ -120,8 +130,10 @@ def to_dd_month_yyyy(value: str | None) -> pd.Timestamp | None:
       - '02-Fevereirp-2024'
     into a pandas Timestamp.
     """
+
     if value is None:
         return None
+
     pattern = re.compile(
         r"(\d{1,2})\s*"
         r"[-/.\s]\s*"
@@ -132,14 +144,19 @@ def to_dd_month_yyyy(value: str | None) -> pd.Timestamp | None:
         r"(\d{2,4})",
         re.IGNORECASE,
     )
+
     m = pattern.search(value)
     if m is None:
-        raise DateConverterException(f"Could not parse date: {value}")
+        raise DateConverterException(value)
 
     day, mon_pt, year = m.groups()
 
     try:
         mon = PT_MONTH[mon_pt[:3].lower()]
     except KeyError as exc:
-        raise DateConverterException(f"Could not parse date: {value}") from exc
-    return pd.to_datetime(f"{day}-{mon}-{year}", format="%d-%m-%Y")
+        raise DateConverterException(value) from exc
+
+    try:
+        return pd.to_datetime(f"{day}-{mon}-{year}", format="%d-%m-%Y")
+    except Exception as exc:
+        raise DateConverterException(value) from exc
