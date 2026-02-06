@@ -4,7 +4,7 @@ from .registry import load_layouts
 from .base import BaseBillParser
 
 
-class MissingLayoutException(ValueError):
+class MissingLayoutException(Exception):
     """Exception raised if required fields are None"""
 
 
