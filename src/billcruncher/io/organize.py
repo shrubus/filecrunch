@@ -4,17 +4,25 @@ import shutil
 from pathlib import Path
 
 from billcruncher.parse import BaseFields
+from billcruncher.core.path import sanitize_filesystem_names
+from billcruncher.core.hash import hash_pdf
 
 
 def copy_bill_to_supplier_dir(file: Path, dst: Path, bill_info: BaseFields) -> Path:
-    """Copy a bill into a supplier‑specific subdirectory inside the processed bills directory."""
+    """Copy a bill into a supplier-specific subdirectory inside the processed bills directory."""
 
-    supplier_dirname = "_".join(bill_info.supplier.strip().split())
+    supplier = sanitize_filesystem_names(bill_info.supplier, replace_spaces=True)
+    acc_id = sanitize_filesystem_names(bill_info.acc_id, remove_spaces=True)
+    year = bill_info.start.date().strftime("%Y")
 
-    supplier_dirpath = dst / supplier_dirname
-    supplier_dirpath.mkdir(parents=True, exist_ok=True)
+    dirpath = dst / supplier / f"acc_{acc_id}" / year
+    dirpath.mkdir(parents=True, exist_ok=True)
 
-    target = supplier_dirpath / file.name
+    date_start = bill_info.start.date().strftime("%Y%m%d")
+    date_end = bill_info.end.date().strftime("%Y%m%d")
+    file_id = hash_pdf(file)[:8]
+
+    target = dirpath / f"{date_start}_{date_end}_{file_id}.pdf"
     shutil.copy2(file, target)
 
     return target
