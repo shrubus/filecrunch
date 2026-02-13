@@ -3,16 +3,19 @@
 import re
 import unicodedata
 
+from billcruncher import BillCruncherError
+
+
 # Windows forbidden characters + null byte
 _INVALID_CHARS = r'<>:"/\\|?*\0'
 _INVALID_RE = re.compile(f"[{re.escape(_INVALID_CHARS)}]")
 
 
-class FilesystemNameError(Exception):
+class FilesystemNameError(BillCruncherError):
     """Raised when a name cannot be sanitized into a valid filesystem-safe string."""
 
 
-def sanitize_filesystem_names(
+def sanitize_filesystem_name(
     text: str, replace_spaces: bool = False, remove_spaces: bool = False
 ) -> str:
     """Return a filesystem-safe version of `text` or raise if impossible."""

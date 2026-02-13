@@ -93,18 +93,3 @@ class RepsolInvoiceV1(Repsol, BaseBillParser):
             dt = dt - pd.DateOffset(years=1)
 
         return dt
-
-
-# class RepsolCreditNoteV1(Repsol, BaseBillParser):
-#     """Parser for Repsol credit notes"""
-
-#     is_credit = True
-
-#     @property
-#     def patterns(self) -> dict[str, str]:
-#         return {
-#             "acc_id": r"",
-#             "start": rf"({pt.RE_DDMMYYYY}) a {pt.RE_DDMMYYYY}",
-#             "end": rf"{pt.RE_DDMMYYYY} a ({pt.RE_DDMMYYYY})",
-#             "total": rf"({pt.RE_NUMBER})",
-#         }

@@ -4,22 +4,36 @@ Semantic exceptions raised during field interpretation in the parsing layer.
 
 import pandas as pd
 
+from billcruncher import BillCruncherError
 
-class FieldParsingException(Exception):
+
+class ParsingException(BillCruncherError):
+    """Raised when a bill cannot be parsed"""
+
+
+class FieldParsingException(ParsingException):
     """Raised when a field value cannot be parsed."""
 
-    def __init__(self, field: str):
+    def __init__(self, field: str | None = None):
+        super().__init__()
         self.field = field
-        super().__init__(f"Failed to parse field: '{field}'")
+
+    def __str__(self) -> str:
+        if self.field:
+            return f"Failed to parse field: '{self.field}'"
+        return "Failed to parse field"
 
 
-class ConverterException(Exception):
+class ConverterException(FieldParsingException):
     """Raised when a string value cannot be converted to a suitable type."""
 
     def __init__(self, value: str, target_type: type):
-        super().__init__(f"Failed to convert {value} to {target_type}")
+        super().__init__()
         self.value = value
         self.target_type = target_type
+
+    def __str__(self) -> str:
+        return f"Failed to convert {self.value} to {self.target_type}"
 
 
 class DateConverterException(ConverterException):
@@ -36,5 +50,12 @@ class NumberConverterException(ConverterException):
         super().__init__(value, float)
 
 
-class PostprocessException(Exception):
+class PostprocessException(FieldParsingException):
     """Raised when values cannot postprocessed into suitable fields from extracted raw data."""
+
+    def __init__(self, msg: str):
+        super().__init__()
+        self.msg = msg
+
+    def __str__(self) -> str:
+        return self.msg

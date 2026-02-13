@@ -8,9 +8,9 @@ import logging
 import pandas as pd
 from pydantic import validate_call
 
-from billcruncher.core.text import is_word_in_text
+from billcruncher.core.utils import is_word_in_text
+from billcruncher.core.models import BaseFields, MissingFieldException
 
-from .schema import BaseFields, MissingFieldException
 from .exceptions import FieldParsingException, ConverterException, PostprocessException
 
 
@@ -35,9 +35,9 @@ class BaseBillParser(ABC):
         pd.Timestamp: None,
     }
 
-    def __init__(self, pdf_text: str, pdf_path: str) -> None:
+    def __init__(self, pdf_text: str, pdf_path_str: str) -> None:
         self.pdf_text = pdf_text
-        self.pdf_path = pdf_path
+        self.pdf_path_str = pdf_path_str
         self._data: BaseFields | None = None
 
         # Enforce float and datetime converters in subclasses:
@@ -124,7 +124,7 @@ class BaseBillParser(ABC):
         try:
             self.parse()
         except FieldParsingException as exc:
-            logger.debug("Layout mismatch for %s: %s", self.pdf_path, exc)
+            logger.debug("Layout mismatch for %s: %s", self.pdf_path_str, exc)
             return False
         except MissingFieldException:
             return False

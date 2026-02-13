@@ -13,18 +13,18 @@
 # ---
 
 # %%
-# %load_ext autoreload 
+# %load_ext autoreload
 # %autoreload 2
 
-import pandas as pd 
-from matplotlib import pyplot as plt 
+import pandas as pd
+from matplotlib import pyplot as plt
 
-from billcruncher.main import process_bills
+from billcruncher.app.ingestion_pipeline import process_bills
 
 
 # %%
-# To re-parse all bills set force=True
-bills: pd.DataFrame = process_bills(force=False)
+# To re-parse all bills set reparse=True
+bills: pd.DataFrame = process_bills(reparse=False)
 
 print("SUPPLIERS:")
 print(*(f"\t{s}\n" for s in bills.supplier.unique()))
@@ -40,7 +40,7 @@ bills.head()
 bills.dtypes
 
 # %%
-bills.nunique() 
+bills.nunique()
 
 # %%
 
@@ -54,6 +54,8 @@ bills.groupby("supplier").size()
 
 # %%
 if not bills.empty:
-    for (supplier, acc_id), data in bills.set_index(["supplier", "acc_id"]).groupby(level=["supplier", "acc_id"]): 
+    for (supplier, acc_id), data in bills.set_index(["supplier", "acc_id"]).groupby(
+        level=["supplier", "acc_id"]
+    ):
         data.sort_values(by="start").plot("start", "total")
         plt.suptitle(f"{supplier}: {acc_id}")

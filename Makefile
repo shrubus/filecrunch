@@ -38,9 +38,13 @@ clean_log:
 ## Delete all data files created by processing raw data
 .PHONY: clean_processed_data
 clean_processed_data:
-	@rm -r bills/processed/
-	@rm -r bills/db/
-	@$(MAKE) --no-print-directory clean_log 
+	@find .state/ -type d -name "files" -exec chmod +w {} +
+	@rm -rf .state/files/
+	@find .state/ -type d -name "*db" -exec chmod +w {} +
+	@find .state/ -type d -name "*db" -exec rm -rf {} +
+	@find data/ -type d -name "*crunched" -exec chmod +w {} +
+	@find data/ -type d -name "*crunched" -exec rm -rf {} +
+	@$(MAKE) --no-print-directory clean_log
 
 
 ## Inspect notebooks for malformed cell ids (created by VS Code or nbstripout)

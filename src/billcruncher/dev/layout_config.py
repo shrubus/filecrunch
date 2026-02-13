@@ -7,12 +7,11 @@ from typing import Any
 from pathlib import Path
 from collections.abc import Generator
 
-from billcruncher.config import DATA_RAW, NOT_BILLS, DATA_DB
-from billcruncher.main import parse_bill
-from billcruncher.parse import MissingLayoutException
-from billcruncher.io import extract_pdf_text, PdfReadingError
+from billcruncher.app.ingestion_pipeline import _process_bill
+from billcruncher.parse.parser import MissingLayoutException
+from billcruncher.parse.pdf_extract import extract_pdf_text, PdfReadingError
 from billcruncher.core import hash_pdf
-from billcruncher.core.text import is_word_in_text
+from billcruncher.core.utils.text import is_word_in_text
 
 
 def search_field_context(field_value: str, text: str, n_char: int = 30) -> list[str]:
@@ -33,26 +32,26 @@ def open_file_in_vscode(path: Path) -> None:
         pass
 
 
-def load_not_bills() -> set[str]:
+def load_not_bills(state_root: Path) -> set[str]:
     """Load the set of file paths previously marked as not utility bills."""
-    NOT_BILLS.parent.mkdir(parents=True, exist_ok=True)
-    if not NOT_BILLS.exists():
-        NOT_BILLS.write_text("[]", encoding="utf8")
+    state_root.parent.mkdir(parents=True, exist_ok=True)
+    if not state_root.exists():
+        state_root.write_text("[]", encoding="utf8")
         return set()
-    return set(json.loads(NOT_BILLS.read_text(encoding="utf8")))
+    return set(json.loads(state_root.read_text(encoding="utf8")))
 
 
-def save_not_bills(not_bills: set[str]) -> None:
+def save_not_bills(not_bills: set[str], state_root: Path) -> None:
     """Persist the set of file paths marked as not utility bills."""
-    NOT_BILLS.write_text(json.dumps(sorted(not_bills), indent=2), encoding="utf8")
+    state_root.write_text(json.dumps(sorted(not_bills), indent=2), encoding="utf8")
 
 
-def prompt_is_bill(not_bills: set[str], pdf_path: Path) -> bool:
+def prompt_is_bill(not_bills: set[str], pdf_path: Path, state_root: Path) -> bool:
     """Prompting user if bill should be saved in a list of PDF's that are not bills"""
     prompt = input("Is this PDF file a utility bill? (y/n)")
     if prompt.lower().startswith("n"):
         not_bills.add(str(pdf_path))
-        save_not_bills(not_bills)
+        save_not_bills(not_bills, state_root)
         print("Marked as not a bill")
         return False
     print()
@@ -65,35 +64,38 @@ def pprint_raw_data(raw_data: dict[str, Any]) -> None:
 
 
 def find_no_layout_bill(
+    src: Path,
+    state_root: Path,
     supplier: str | None = None,
-    reparse: bool = False,
     skip_suppliers: set[str] | None = None,
+    reparse: bool = False,
 ) -> Generator[tuple[Path, str]]:
     """Yield bills missing a layout, optionally filtered by supplier."""
 
-    not_bills = load_not_bills()
+    not_bills = load_not_bills(state_root)
 
     if skip_suppliers is None:
         skip_suppliers = set()
 
-    for pdf_path in DATA_RAW.rglob("*.pdf", case_sensitive=False):
+    for pdf_path in src.rglob("*.pdf", case_sensitive=False):
 
         if str(pdf_path) in not_bills:
             continue
 
         # pass if already parsed
         bill_hash = hash_pdf(pdf_path)
-        bill_json = DATA_DB / f"{bill_hash}.json"
+        bill_json = state_root / f"{bill_hash}.json"
         if not reparse and bill_json.exists():
             continue
 
         # load pdf content
         try:
-            pdf_text = extract_pdf_text(pdf_path)
+            pdf_path_str = str(pdf_path.relative_to(src))
+            pdf_text = extract_pdf_text(pdf_path, pdf_path_str)
         except PdfReadingError as exc:
-            print(f"{exc.__class__.__name__}: {pdf_path.relative_to(DATA_RAW)}")
+            print(f"{exc.__class__.__name__}: {pdf_path.relative_to(src)}")
             open_file_in_vscode(pdf_path)
-            prompt_is_bill(not_bills, pdf_path)
+            prompt_is_bill(not_bills, pdf_path, state_root)
             continue
 
         # read only bills that belong to the passed supplier, if any
@@ -105,19 +107,19 @@ def find_no_layout_bill(
             continue
 
         try:
-            parse_bill(pdf_path, force=reparse)
+            _process_bill(pdf_path, src, state_root, reparse=reparse)
 
         except MissingLayoutException:
 
             open_file_in_vscode(pdf_path)
-            if not prompt_is_bill(not_bills, pdf_path):
+            if not prompt_is_bill(not_bills, pdf_path, state_root):
                 continue
             yield pdf_path, pdf_text
 
         except Exception as exc:  # pylint: disable=broad-exception-caught
             print(f"{exc.__class__.__name__}: {exc} ({str(pdf_path)})")
             open_file_in_vscode(pdf_path)
-            if not prompt_is_bill(not_bills, pdf_path):
+            if not prompt_is_bill(not_bills, pdf_path, state_root):
                 continue
             yield pdf_path, pdf_text
             continue

@@ -3,8 +3,10 @@
 import unicodedata
 import re
 
+from billcruncher import BillCruncherError
 
-class TextNormalizationError(Exception):
+
+class TextNormalizationError(BillCruncherError):
     """Raised when PDF text cannot be normalized."""
 
 

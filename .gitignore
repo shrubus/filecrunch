@@ -1,7 +1,8 @@
 # Project specific data directories 
-bills/*
-!bills/samples/
-!bills/samples/**
+data/*
+!data/samples/
+!data/samples/**
+.state/*
 
 # Jupyter notebooks (VC only the jupytext paired .py file)
 *.ipynb

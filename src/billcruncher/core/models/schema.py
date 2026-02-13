@@ -4,13 +4,15 @@ common across all suppliers. The supplier specific schemas should extend the bas
 """
 
 from dataclasses import dataclass, fields
-from typing import get_origin, get_args, Any
+from typing import get_origin, get_args, Any, Self
 import types
 
 import pandas as pd
 
+from billcruncher import BillCruncherError
 
-class MissingFieldException(Exception):
+
+class MissingFieldException(BillCruncherError):
     """Exception raised if required fields are None"""
 
 
@@ -52,7 +54,7 @@ class BaseFields:
             self.total = -abs(self.total) if self.total is not None else None
 
     @classmethod
-    def from_json(cls, data: dict[str, Any]) -> "BaseFields":
+    def from_json(cls, data: dict[str, Any]) -> Self:
         """Construct a BaseFields object from raw JSON field values."""
         return cls(
             supplier=data["supplier"],

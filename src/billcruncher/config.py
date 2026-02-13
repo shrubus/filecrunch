@@ -4,11 +4,11 @@ from pathlib import Path
 
 PROJ_ROOT = Path(__file__).resolve().parents[2]
 
-DATA_RAW = PROJ_ROOT / "bills" / "raw"
-DATA_PROCESSED = PROJ_ROOT / "bills" / "processed"
-DATA_DB = PROJ_ROOT / "bills" / "db"
+# billcruncher persistent internal state
+STATE_ROOT = PROJ_ROOT / ".state"
 
-LOG_DIR = PROJ_ROOT / "logs"
-LOG_PARSER_FILE = PROJ_ROOT / "logs" / "parser.log"
-
-NOT_BILLS = PROJ_ROOT / "bills" / ".state" / "not_bills.json"
+# user-visible data files
+DATA_DIR = PROJ_ROOT / "data"
+DATA_SRC = DATA_DIR / "raw"
+USER_DIR = DATA_DIR / "bills"
+SAMPLE_DIR = DATA_DIR / "samples"
