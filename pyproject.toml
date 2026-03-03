@@ -1,6 +1,6 @@
 [project]
 name = "billcruncher"
-version = "0.1.0"
+dynamic = ["version"] 
 description = "Pipeline for parsing, analyzing and organize utility bills"
 authors = [
     {name = "Rubus", email = "rmpdasilva@gmail.com"}
@@ -20,10 +20,14 @@ billcruncher = "billcruncher.cli:main"
 nb-uuid = "nb_uuid:main"
 
 [tool.poetry]
+version = "0.0.0"
 packages = [
     {include = "billcruncher", from = "src"},
     {include = "nb_uuid.py", from = "scripts"}
 ]
+
+[tool.poetry-dynamic-versioning]
+enable = true
 
 [tool.poetry.group.dev.dependencies]
 ipykernel = "^7.1.0"
@@ -42,3 +46,6 @@ pytest = "^9.0.2"
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+
+
