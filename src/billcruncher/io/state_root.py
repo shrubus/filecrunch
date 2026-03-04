@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import os
 import shutil
 
-from .fs_permissions import PathMode, initialize_dir
+from .fs_permissions import PathMode, initialize_dir, NotExistDirectoryError
 
 
 @dataclass(frozen=True)
@@ -28,6 +28,12 @@ def initialize_state_root_paths(state_root: Path, mode: PathMode) -> StateRootPa
       • state_root/ and persistent/ are locked down according to `mode`
       • persistent/logs/ is always writable for logging
     """
+
+    if not state_root.parent.is_dir():
+        raise NotExistDirectoryError(
+            f"State root parent should be an existing directory: {state_root}"
+        )
+
     root = initialize_dir(state_root, mode)
     persistent = initialize_dir(state_root / "persistent", mode)
     logs = initialize_dir(persistent / "logs", PathMode.WRITE)

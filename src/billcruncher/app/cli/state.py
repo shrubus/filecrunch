@@ -27,6 +27,8 @@ def resolve_cli_state_root_paths(mode: PathMode = PathMode.READ) -> StateRootPat
         else Path.home() / ".local" / "share" / "billcruncher"
     )
 
+    root.mkdir(parents=True, exist_ok=True)
+
     return initialize_state_root_paths(root, mode)
 
 

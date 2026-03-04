@@ -7,7 +7,7 @@ from typing import Any
 from pathlib import Path
 from collections.abc import Generator
 
-from billcruncher.app.ingestion_pipeline import _process_bill
+from billcruncher.app.ingest_pipeline import _process_bill
 from billcruncher.parse.parser import MissingLayoutException
 from billcruncher.parse.pdf_extract import extract_pdf_text, PdfReadingError
 from billcruncher.core import hash_pdf

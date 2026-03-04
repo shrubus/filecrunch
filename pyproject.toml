@@ -20,11 +20,11 @@ billcruncher = "billcruncher.cli:main"
 nb-uuid = "nb_uuid:main"
 
 [tool.poetry]
-version = "0.0.0"
 packages = [
     {include = "billcruncher", from = "src"},
     {include = "nb_uuid.py", from = "scripts"}
 ]
+version = "0.0.0"
 
 [tool.poetry-dynamic-versioning]
 enable = true

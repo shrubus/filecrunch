@@ -77,6 +77,11 @@ format:
 #	# other tools: black, autopep8, or YAPF
 
 
+## Run cli app tests 
+.PHONY: test_cli 
+test_cli:
+	@./scripts/test_cli_home.sh
+
 ## Run tests
 .PHONY: test
 test:

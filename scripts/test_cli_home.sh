@@ -1,0 +1,44 @@
+#!/bin/sh
+set -e
+set -x 
+
+# Isolated test environment
+rm -rf .test-cli 
+mkdir -p .test-cli
+
+export HOME=.test-cli
+
+# Create home directory
+billcruncher home create 
+billcruncher home show
+
+# Idempotency check (should fail cleanly)
+billcruncher home create || true
+
+# Rename home directory
+billcruncher home rename bill_deranged
+billcruncher home show
+
+# Move home directory
+mkdir -p $HOME/alt
+billcruncher home move --into $HOME/alt
+billcruncher home show
+
+# Projection update (expected no-op with empty state)
+billcruncher home update
+
+
+# Explicitly create bypassing HOME defaults
+billcruncher home remove
+billcruncher home create --into $HOME/alt --name bill_deranged
+billcruncher home show
+
+# Remove home directory
+billcruncher home remove
+billcruncher home show
+
+# Remove again (should fail cleanly)
+billcruncher home remove
+
+# Best-effort cleanup until `home reset` exists
+rm -rf .test-cli || true

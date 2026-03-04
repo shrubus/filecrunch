@@ -18,8 +18,8 @@ These functions are intended for use by the CLI and other application
 entry points.
 """
 
-from .ingestion_pipeline import process_bills
-from .user_home_pipeline import build_user_home_dir
+from .ingest_pipeline import process_bills
+from .home_projection import build_user_home_dir
 
 __all__ = [
     "process_bills",

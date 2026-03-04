@@ -26,7 +26,7 @@ type ProgressReport = Callable[[int], Callable[[int], None]] | None
 def build_user_home_dir(
     db_repo: BaseBillRepo[BaseFields],
     pdf_repo: PdfBillRepo,
-    dst: Path,
+    home_root: Path,
     on_progress: ProgressReport = None,
 ) -> Path:
     """
@@ -50,7 +50,7 @@ def build_user_home_dir(
             bill_info = db_repo.load(bill_id)
             if file is None or bill_info is None:
                 continue
-            write_bill_to_user_home_dir(file, dst, bill_info)
+            write_bill_to_user_home_dir(file, home_root, bill_info)
 
         except FilesystemNameError as exc:
             logger.error("Skipping bill %s: %s", bill_id, exc)
@@ -61,4 +61,4 @@ def build_user_home_dir(
             )
             continue
 
-    return dst
+    return home_root

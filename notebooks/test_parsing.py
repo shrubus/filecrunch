@@ -19,7 +19,7 @@
 import pandas as pd
 from matplotlib import pyplot as plt
 
-from billcruncher.app.ingestion_pipeline import process_bills
+from billcruncher.app.ingest_pipeline import process_bills
 
 
 # %%

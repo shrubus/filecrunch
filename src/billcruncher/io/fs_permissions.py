@@ -21,6 +21,10 @@ class FilesystemPermissionError(FilesystemError):
     """Raise if user as not the required authorization to make filesystem changes"""
 
 
+class NotExistDirectoryError(FilesystemError):
+    """Raise if path is not an existing directory"""
+
+
 class PathMode(Enum):
     """
     Permission modes for internal directories. Each value encodes the octal
@@ -63,6 +67,27 @@ def initialize_dir(path: Path, mode: PathMode = PathMode.READ) -> Path:
     os.chmod(path, mode=mode.value)
 
     return path
+
+
+def remove_io_tree(path: Path) -> None:
+    """
+    Recursively remove a BillCruncher-managed directory tree. Each directory is
+    made temporarily writable while its contents are removed.
+    """
+
+    if not path.is_dir():
+        return
+
+    with temporarily_writable(path):
+        for subpath in path.iterdir():
+            if subpath.is_dir():
+                remove_io_tree(subpath)
+                continue
+            try:
+                os.remove(subpath)
+            except FileNotFoundError:
+                continue
+        path.rmdir()
 
 
 @contextmanager

@@ -25,7 +25,7 @@ from .db.json import JsonBillRepo
 from .db.pdf import PdfBillRepo
 
 # User directory management
-from .user_home_dir import UserHomeDir, write_bill_to_user_home_dir
+from .user_home_dir import UserHomeService, write_bill_to_user_home_dir
 
 
 __all__ = [
@@ -54,6 +54,6 @@ __all__ = [
     "PdfBillRepo",
     #
     # User directory management
-    "UserHomeDir",
+    "UserHomeService",
     "write_bill_to_user_home_dir",
 ]
