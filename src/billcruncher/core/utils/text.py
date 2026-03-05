@@ -44,9 +44,7 @@ def make_unicode_compatible(text: str) -> str:
 
 def strip_accents(text: str) -> str:
     """Normalize characters with accents. Examples: á -> a; ã -> a; ç -> c"""
-    return "".join(
-        c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn"
-    )
+    return "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn")
 
 
 def collapse_whitespace(text: str) -> str:

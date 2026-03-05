@@ -27,7 +27,6 @@ from .db.pdf import PdfBillRepo
 # User directory management
 from .user_home_dir import UserHomeService, write_bill_to_user_home_dir
 
-
 __all__ = [
     #
     # Exceptions (public)

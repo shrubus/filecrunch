@@ -28,9 +28,7 @@ def extract_pdf_text(pdf_path: str | Path, pdf_path_str: str) -> str:
         with pdfplumber.open(pdf_path) as pdf:
             text = "\n".join(page.extract_text() or "" for page in pdf.pages)
     except Exception as exc:
-        raise PdfReadingError(
-            f"Failed to extract content from: {pdf_path_str}"
-        ) from exc
+        raise PdfReadingError(f"Failed to extract content from: {pdf_path_str}") from exc
 
     if not text.strip():
         raise PdfReadingError(f"No extractable text in: {pdf_path_str}")

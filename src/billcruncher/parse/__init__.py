@@ -9,7 +9,6 @@ implementation details.
 from .parser import parse_bill
 from .exceptions import ParsingException
 
-
 __all__ = [
     "parse_bill",
     "ParsingException",

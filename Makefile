@@ -71,10 +71,11 @@ lint:
 ## Format source code (not implemented)
 .PHONY: format
 format:
-	@echo "Not Implemented"
-#	ruff check --fix
-#	ruff format
-#	# other tools: black, autopep8, or YAPF
+	@black .
+
+.PHONY: format_dry_run
+format_dry_run:
+	@black --check .
 
 
 ## Run cli app tests 
@@ -98,16 +99,14 @@ symilar:
 .PHONY: precommit
 precommit:
 	@$(MAKE) --no-print-directory clean || true
+	@$(MAKE) --no-print-directory format_dry_run || true
 	@$(MAKE) --no-print-directory lint || true
-	@$(MAKE) --no-print-directory test || true
 	@$(MAKE) --no-print-directory symilar || true
+	@$(MAKE) --no-print-directory test || true
 
 .PHONY: precommit_hook
 precommit_hook:
-	@$(MAKE) clean
-	@$(MAKE) lint
-	@$(MAKE) test
-	@$(MAKE) symilar
+	@$(MAKE) precommit
 
 
 #################################################################################

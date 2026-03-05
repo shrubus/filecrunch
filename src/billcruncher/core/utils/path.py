@@ -5,7 +5,6 @@ import unicodedata
 
 from billcruncher import BillCruncherError
 
-
 # Windows forbidden characters + null byte
 _INVALID_CHARS = r'<>:"/\\|?*\0'
 _INVALID_RE = re.compile(f"[{re.escape(_INVALID_CHARS)}]")

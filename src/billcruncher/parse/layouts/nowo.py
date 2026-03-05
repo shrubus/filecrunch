@@ -11,7 +11,6 @@ from ..base import BaseBillParser, ConverterMap
 from ..regex import pt
 from ..exceptions import PostprocessException
 
-
 ########################################################
 #### STANDARD REGEX PATTERNS
 

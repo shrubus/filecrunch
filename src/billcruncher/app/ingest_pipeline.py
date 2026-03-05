@@ -12,13 +12,10 @@ from billcruncher.core.utils import hash_pdf, TextNormalizationError
 from billcruncher.core.models import BaseFields
 from billcruncher.parse import parse_bill, ParsingException
 
-
 logger = logging.getLogger(__name__)
 
 
-def _process_bill(
-    pdf_path: Path, src: Path, state_root: Path, reparse: bool = False
-) -> BaseFields:
+def _process_bill(pdf_path: Path, src: Path, state_root: Path, reparse: bool = False) -> BaseFields:
     """
     Parse a bill PDF file using the supplier-specific layout parser.
 

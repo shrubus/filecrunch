@@ -17,7 +17,6 @@ from billcruncher.io.db import PdfBillRepo, BaseBillRepo
 from billcruncher.core.models.schema import BaseFields
 from billcruncher.core.utils import FilesystemNameError
 
-
 logger = logging.getLogger(__name__)
 
 type ProgressReport = Callable[[int], Callable[[int], None]] | None
@@ -56,9 +55,7 @@ def build_user_home_dir(
             logger.error("Skipping bill %s: %s", bill_id, exc)
             continue
         except Exception as exc:  # pylint: disable=broad-except
-            logger.exception(
-                "Unexpected error building the user home directory: %s", exc
-            )
+            logger.exception("Unexpected error building the user home directory: %s", exc)
             continue
 
     return home_root

@@ -8,7 +8,6 @@ import pandas as pd
 from ..base import BaseBillParser, ConverterMap
 from ..regex import pt
 
-
 ########################################################
 #### STANDARD REGEX PATTERNS
 

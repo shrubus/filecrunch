@@ -52,19 +52,13 @@ class RepsolInvoiceV1(Repsol, BaseBillParser):
         end: str = raw_data["end"]
         period_end_dt = pt.to_yyyymmdd(end)
         try:
-            start_dt = min(
-                {dt for d in start_dates if (dt := self._infer_year(d, end))}
-            )
+            start_dt = min({dt for d in start_dates if (dt := self._infer_year(d, end))})
             end_dt = max({dt for d in end_dates if (dt := self._infer_year(d, end))})
         except DateConverterException as exc:
-            raise PostprocessException(
-                "Unable to infer year from 'bill_breakdown'"
-            ) from exc
+            raise PostprocessException("Unable to infer year from 'bill_breakdown'") from exc
 
         if end_dt != period_end_dt:
-            raise PostprocessException(
-                f"Conflicting end dates ({str(end_dt.date())} != {end})"
-            )
+            raise PostprocessException(f"Conflicting end dates ({str(end_dt.date())} != {end})")
 
         raw_data["start"] = start_dt
         raw_data["end"] = end_dt

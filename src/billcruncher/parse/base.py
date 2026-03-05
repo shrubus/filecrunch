@@ -13,7 +13,6 @@ from billcruncher.core.models import BaseFields, MissingFieldException
 
 from .exceptions import FieldParsingException, ConverterException, PostprocessException
 
-
 type Converter = Callable[[str], Any]
 type ConverterMap = dict[type, Converter | None]
 
@@ -108,9 +107,7 @@ class BaseBillParser(ABC):
         except PostprocessException as exc:
             raise FieldParsingException("Failed postprocessing raw data") from exc
 
-        cast_data = {
-            field: self.cast_value(field, value) for field, value in raw_data.items()
-        }
+        cast_data = {field: self.cast_value(field, value) for field, value in raw_data.items()}
 
         self._data = _build_fields(self.data_model, **cast_data)
         return self._data

@@ -22,9 +22,7 @@ def build_cli_argparser() -> argparse.ArgumentParser:
     """Construct the top-level CLI parser and register all command groups."""
 
     argparser = argparse.ArgumentParser()
-    argparser.add_argument(
-        "-v", "--version", action="version", version=version("billcruncher")
-    )
+    argparser.add_argument("-v", "--version", action="version", version=version("billcruncher"))
     argparser.add_argument("--debug", action="store_true", help="Debug mode")
     domains = argparser.add_subparsers(dest="domain", required=True, metavar="")
 

@@ -39,9 +39,13 @@ jupyterlab = "^4.5.3"
 jupytext = "^1.19.1"
 matplotlib = "^3.10.8"
 types-tqdm = "^4.67.3.20260205"
+black = "^26.1.0"
 
 [tool.poetry.group.test.dependencies]
 pytest = "^9.0.2"
+
+[tool.black]
+line-length = 100
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

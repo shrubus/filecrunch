@@ -27,7 +27,6 @@ from ..home_projection import build_user_home_dir
 from .state import resolve_cli_state_root_paths
 from .common import make_progress_bar
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -66,9 +65,7 @@ def init_user_home_service(
 
 
 @init_user_home_service
-def create_home(
-    args: argparse.Namespace, home_service: UserHomeService, **_: Any
-) -> None:
+def create_home(args: argparse.Namespace, home_service: UserHomeService, **_: Any) -> None:
     """Create the user home directory."""
 
     home_path = home_service.create(args.into, args.name)
@@ -84,9 +81,7 @@ def remove_home(home_service: UserHomeService, **_: Any) -> None:
 
 
 @init_user_home_service
-def rename_home(
-    args: argparse.Namespace, home_service: UserHomeService, **_: Any
-) -> None:
+def rename_home(args: argparse.Namespace, home_service: UserHomeService, **_: Any) -> None:
     """Rename the user home directory."""
 
     default = home_service.default_name if args.default else None
@@ -95,9 +90,7 @@ def rename_home(
 
 
 @init_user_home_service
-def move_home(
-    args: argparse.Namespace, home_service: UserHomeService, **_: Any
-) -> None:
+def move_home(args: argparse.Namespace, home_service: UserHomeService, **_: Any) -> None:
     """Move the user home directory to a new parent directory."""
 
     default = home_service.default_dst if args.to_default else None
@@ -106,9 +99,7 @@ def move_home(
 
 
 @init_user_home_service
-def update_home(
-    home_service: UserHomeService, state_paths: StateRootPaths, **_: Any
-) -> None:
+def update_home(home_service: UserHomeService, state_paths: StateRootPaths, **_: Any) -> None:
     """Rebuild the contents of the home directory."""
 
     build_user_home_dir(

@@ -21,7 +21,6 @@ from matplotlib import pyplot as plt
 
 from billcruncher.app.ingest_pipeline import process_bills
 
-
 # %%
 # To re-parse all bills set reparse=True
 bills: pd.DataFrame = process_bills(reparse=False)

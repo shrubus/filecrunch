@@ -6,7 +6,6 @@ This package exposes a stable public API at the top level.
 
 from .exceptions import BillCruncherError
 
-
 __all__ = [
     "BillCruncherError",
 ]

@@ -14,7 +14,6 @@ import pandas as pd
 from ..base import ConverterMap  # ,BaseBillParser
 from ..regex import pt
 
-
 ########################################################
 #### STANDARD REGEX PATTERNS
 
