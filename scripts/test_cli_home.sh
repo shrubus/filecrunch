@@ -8,6 +8,9 @@ mkdir -p .test-cli
 
 export HOME=.test-cli
 
+# Show current version
+billcruncher --version 
+
 # Create home directory
 billcruncher home create 
 billcruncher home show

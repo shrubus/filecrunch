@@ -7,14 +7,14 @@ from logging.handlers import RotatingFileHandler
 logger = logging.getLogger("billcruncher")
 
 
-def setup_logging(log_dir: Path, filename: str, debug: bool = False) -> None:
+def setup_logging(log_dir: Path, file: str, debug: bool = False) -> None:
     """Attach a rotating file handler under <state_root>/logs and configure log levels."""
 
     # Avoid duplicate handlers if setup_logging is called multiple times
     if logger.handlers:
         return
 
-    log_file = log_dir / filename
+    log_file = log_dir / file
 
     formatter = logging.Formatter("%(asctime)s %(name)s %(levelname)s %(message)s")
 

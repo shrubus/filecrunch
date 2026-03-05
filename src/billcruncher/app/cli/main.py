@@ -8,8 +8,8 @@ services and pipelines.
 """
 
 import logging
-from argparse import ArgumentParser
-
+import argparse
+from importlib.metadata import version
 from billcruncher.logging import setup_logging
 
 from .state import resolve_cli_state_root_paths
@@ -18,10 +18,13 @@ from . import home
 logger = logging.getLogger(__name__)
 
 
-def build_cli_argparser() -> ArgumentParser:
+def build_cli_argparser() -> argparse.ArgumentParser:
     """Construct the top-level CLI parser and register all command groups."""
 
-    argparser = ArgumentParser()
+    argparser = argparse.ArgumentParser()
+    argparser.add_argument(
+        "-v", "--version", action="version", version=version("billcruncher")
+    )
     argparser.add_argument("--debug", action="store_true", help="Debug mode")
     domains = argparser.add_subparsers(dest="domain", required=True, metavar="")
 
@@ -41,9 +44,7 @@ def main() -> None:
     except FileExistsError as err:
         cli_argparser.error(str(err))
 
-    setup_logging(
-        log_dir=state_paths.logs, filename="billcruncher.log", debug=args.debug
-    )
+    setup_logging(log_dir=state_paths.logs, file="billcruncher.log", debug=args.debug)
 
     try:
         args.func(args)  # dispatch
