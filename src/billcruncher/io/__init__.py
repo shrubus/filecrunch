@@ -7,14 +7,16 @@ internal implementation details.
 """
 
 # Exceptions (public)
-from .exceptions import FilesystemError
+from .state_root import StateRootError
 from .user_home_dir import UserHomeDirException
+from .exceptions import FilesystemError
 
-# State root directory management
-from .state_root import StateRootPaths, initialize_state_root_paths, reset_state_root
+# Core services
+from .state_root import StateRootPaths, StateRootService
+from .user_home_dir import UserHomeService, write_bill_to_user_home_dir
 
-# Filesystem permissions
-from .fs_permissions import PathMode, temporarily_writable, initialize_dir
+# Filesystem primitives
+from .fs_permissions import PathMode, initialize_dir, remove_io_tree, temporarily_writable
 
 # Configuration
 from .config import read_config, write_config
@@ -24,35 +26,26 @@ from .db.base import BaseBillRepo
 from .db.json import JsonBillRepo
 from .db.pdf import PdfBillRepo
 
-# User directory management
-from .user_home_dir import UserHomeService, write_bill_to_user_home_dir
-
 __all__ = [
-    #
     # Exceptions (public)
-    "FilesystemError",
+    "StateRootError",
     "UserHomeDirException",
-    #
-    # State root directory management
+    "FilesystemError",
+    # Core services
     "StateRootPaths",
-    "initialize_state_root_paths",
-    "reset_state_root",
-    #
-    # # Filesystem permissions management
-    "PathMode",  # enums
+    "StateRootService",
+    "UserHomeService",
+    "write_bill_to_user_home_dir",
+    # Filesystem primitives
+    "PathMode",
     "initialize_dir",
-    "temporarily_writable",  # context manager
-    #
+    "remove_io_tree",
+    "temporarily_writable",
     # Configuration
     "read_config",
     "write_config",
-    #
     # Repositories
-    "BaseBillRepo",  # typing
+    "BaseBillRepo",
     "JsonBillRepo",
     "PdfBillRepo",
-    #
-    # User directory management
-    "UserHomeService",
-    "write_bill_to_user_home_dir",
 ]

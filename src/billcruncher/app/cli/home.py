@@ -7,8 +7,8 @@ updating of the user-facing BillCruncher home directory.
 
 Structural and configuration operations are delegated to `UserHomeService`.
 Content population and synchronization are handled by the home projection
-pipeline (`build_user_home_dir`), which materializes bill data from the
-application state into the canonical workspace layout.
+pipeline, which materializes bill data from the application state into the
+canonical workspace layout.
 """
 
 import sys
@@ -17,44 +17,32 @@ import logging
 
 from pathlib import Path
 from functools import wraps
-from typing import Callable, Any
+from typing import Callable
 
-from billcruncher.io import UserHomeService, UserHomeDirException
-from billcruncher.io import JsonBillRepo, PdfBillRepo
-from billcruncher.io import StateRootPaths
+from billcruncher.io import UserHomeDirException
 
 from ..home_projection import build_user_home_dir
-from .state import resolve_cli_state_root_paths
 from .common import make_progress_bar
 
 logger = logging.getLogger(__name__)
 
 
-def init_user_home_service(
-    home_action: Callable[..., Any],
-) -> Callable[[argparse.Namespace], None]:
-    """
-    Decorator that prepares the execution environment for a user-home CLI command.
+type HomeAction = Callable[[argparse.Namespace], None]
 
-    The decorator resolves the application's state-root paths, constructs a
-    `UserHomeService` with the configured defaults, and invokes the wrapped
-    command handler with the initialized service and state paths. Any domain
-    errors raised during execution are converted into user-facing termination
-    messages.
+
+def exception_handler(home_action: HomeAction) -> HomeAction:
+    """
+    Decorator that handles domain-level exceptions for user-home CLI commands.
+
+    Domain errors are converted into user-facing messages, while
+    unexpected failures terminate the process.
     """
 
     @wraps(home_action)
     def inner(args: argparse.Namespace) -> None:
 
-        state_paths = resolve_cli_state_root_paths()
-        home_service = UserHomeService(
-            config_file=state_paths.config_file,
-            default_dst=Path.home(),
-            default_name="billcrunched",
-        )
-
         try:
-            home_action(args=args, home_service=home_service, state_paths=state_paths)
+            home_action(args)
         except UserHomeDirException as exc:
             print(exc, file=sys.stderr)
         except Exception as exc:
@@ -64,57 +52,57 @@ def init_user_home_service(
     return inner
 
 
-@init_user_home_service
-def create_home(args: argparse.Namespace, home_service: UserHomeService, **_: Any) -> None:
+@exception_handler
+def create_home(args: argparse.Namespace) -> None:
     """Create the user home directory."""
 
-    home_path = home_service.create(args.into, args.name)
+    home_path = args.home_service.create(args.into, args.name)
     print(f"Successfully created home directory: {home_path}")
 
 
-@init_user_home_service
-def remove_home(home_service: UserHomeService, **_: Any) -> None:
+@exception_handler
+def remove_home(args: argparse.Namespace) -> None:
     """Remove the user home directory."""
 
-    home_service.remove()
+    args.home_service.remove()
     print("Successfully removed home directory")
 
 
-@init_user_home_service
-def rename_home(args: argparse.Namespace, home_service: UserHomeService, **_: Any) -> None:
+@exception_handler
+def rename_home(args: argparse.Namespace) -> None:
     """Rename the user home directory."""
 
-    default = home_service.default_name if args.default else None
-    home_path = home_service.rename(name=args.name or default)
+    default = args.home_service.default_name if args.default else None
+    home_path = args.home_service.rename(name=args.name or default)
     print(f"Successfully renamed the home directory: {home_path}")
 
 
-@init_user_home_service
-def move_home(args: argparse.Namespace, home_service: UserHomeService, **_: Any) -> None:
+@exception_handler
+def move_home(args: argparse.Namespace) -> None:
     """Move the user home directory to a new parent directory."""
 
-    default = home_service.default_dst if args.to_default else None
-    home_path = home_service.move(into=args.into or default)
+    default = args.home_service.default_dst if args.to_default else None
+    home_path = args.home_service.move(into=args.into or default)
     print(f"Successfully moved the home directory: {home_path}")
 
 
-@init_user_home_service
-def update_home(home_service: UserHomeService, state_paths: StateRootPaths, **_: Any) -> None:
+@exception_handler
+def update_home(args: argparse.Namespace) -> None:
     """Rebuild the contents of the home directory."""
 
     build_user_home_dir(
-        db_repo=JsonBillRepo(state_root=state_paths.root),
-        pdf_repo=PdfBillRepo(state_root=state_paths.root),
-        home_root=home_service.get_path(),
+        data_repo=args.repo.data,
+        bill_repo=args.repo.bill,
+        home_root=args.home_service.get_path(),
         on_progress=make_progress_bar,
     )
 
 
-@init_user_home_service
-def show_home(home_service: UserHomeService, **_: Any) -> None:
+@exception_handler
+def show_home(args: argparse.Namespace) -> None:
     """Show the path of the user home directory."""
 
-    home_path = home_service.get_path()
+    home_path = args.home_service.get_path()
     sys.stdout.write(f"{home_path}\n")
 
 

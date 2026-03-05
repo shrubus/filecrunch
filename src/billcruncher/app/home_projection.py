@@ -2,9 +2,9 @@
 User home directory projection pipeline.
 
 This module orchestrates the construction or refresh of a user-facing workspace
-derived from canonical bill data stored in the state root directory. It resolves
-the appropriate user home directory location, initializes the required repositories,
-and materializes all known bills into a clean, human-readable directory structure.
+derived from canonical bill data stored in the state root directory. It consumes
+pre-initialized repositories and materializes all known bills into a clean,
+human-readable directory structure.
 """
 
 from pathlib import Path
@@ -23,8 +23,8 @@ type ProgressReport = Callable[[int], Callable[[int], None]] | None
 
 
 def build_user_home_dir(
-    db_repo: BaseBillRepo[BaseFields],
-    pdf_repo: PdfBillRepo,
+    data_repo: BaseBillRepo[BaseFields],
+    bill_repo: PdfBillRepo,
     home_root: Path,
     on_progress: ProgressReport = None,
 ) -> Path:
@@ -34,7 +34,7 @@ def build_user_home_dir(
     reconstructible. Returns the resolved user home directory path.
     """
 
-    bill_ids = db_repo.list_ids()
+    bill_ids = data_repo.list_ids()
 
     progress_bar = None
     if on_progress:
@@ -45,11 +45,11 @@ def build_user_home_dir(
             if progress_bar:
                 progress_bar(i)
 
-            file = pdf_repo.load(bill_id)
-            bill_info = db_repo.load(bill_id)
-            if file is None or bill_info is None:
+            file = bill_repo.load(bill_id)
+            info = data_repo.load(bill_id)
+            if file is None or info is None:
                 continue
-            write_bill_to_user_home_dir(file, home_root, bill_info)
+            write_bill_to_user_home_dir(file, home_root, info)
 
         except FilesystemNameError as exc:
             logger.error("Skipping bill %s: %s", bill_id, exc)

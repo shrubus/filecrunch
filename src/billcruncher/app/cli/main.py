@@ -12,7 +12,7 @@ import argparse
 from importlib.metadata import version
 from billcruncher.logging import setup_logging
 
-from .state import resolve_cli_state_root_paths
+from .rc import build_state_root, build_user_home_service, build_bill_repositories
 from . import home
 
 logger = logging.getLogger(__name__)
@@ -37,12 +37,11 @@ def main() -> None:
     cli_argparser = build_cli_argparser()
     args = cli_argparser.parse_args()
 
-    try:
-        state_paths = resolve_cli_state_root_paths()
-    except FileExistsError as err:
-        cli_argparser.error(str(err))
+    args.state_root = build_state_root()
+    setup_logging(log_dir=args.state_root.path.logs, file="billcruncher.log", debug=args.debug)
 
-    setup_logging(log_dir=state_paths.logs, file="billcruncher.log", debug=args.debug)
+    args.home_service = build_user_home_service(args.state_root)
+    args.repo = build_bill_repositories(args.state_root)
 
     try:
         args.func(args)  # dispatch

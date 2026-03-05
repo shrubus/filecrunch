@@ -18,8 +18,8 @@ class BaseBillRepo[T](ABC):
     Concrete backends (JSON, PDF, SQLite, etc.) implement the details.
     """
 
-    def __init__(self, state_root: Path, mode: PathMode) -> None:
-        self.state_root = initialize_dir(state_root, mode)
+    def __init__(self, path: Path, mode: PathMode) -> None:
+        self.path = initialize_dir(path, mode)
         self.mode = mode
 
     @abstractmethod

@@ -1,11 +1,10 @@
 """
-Utilities for managing temporary write access to otherwise locked-down
-filesystem locations.
+Create, remove, and modify BillCruncher-managed directories.
 
-These helpers are used to protect internal BillCruncher directories
-(e.g., workspace directories, state_root/files/) from unintended user
-modification while still allowing controlled writes during ingestion or
-pipeline operations.
+This module defines the filesystem permission policy for internal
+BillCruncher directories (via canonical READ/WRITE PathMode values) and
+provides helper utilities for safely manipulating those directories,
+including temporary write access and recursive removal.
 """
 
 import os
@@ -18,16 +17,12 @@ from .exceptions import FilesystemError
 
 
 class FilesystemPermissionError(FilesystemError):
-    """Raise if user as not the required authorization to make filesystem changes"""
-
-
-class NotExistDirectoryError(FilesystemError):
-    """Raise if path is not an existing directory"""
+    """Raised when the user does not have authorization to modify the filesystem."""
 
 
 class PathMode(Enum):
     """
-    Permission modes for internal directories. Each value encodes the octal
+    Cannonical permission modes for internal directories. Each value encodes the octal
     permission bits to apply.
 
     READ mode prevents accidental edits, critical in user-facing directories.
@@ -72,7 +67,8 @@ def initialize_dir(path: Path, mode: PathMode = PathMode.READ) -> Path:
 def remove_io_tree(path: Path) -> None:
     """
     Recursively remove a BillCruncher-managed directory tree. Each directory is
-    made temporarily writable while its contents are removed.
+    made temporarily writable while its contents are removed, and its original
+    POSIX mode is restored afterward.
     """
 
     if not path.is_dir():
@@ -93,10 +89,12 @@ def remove_io_tree(path: Path) -> None:
 @contextmanager
 def temporarily_writable(path: Path) -> Generator[None]:
     """
-    Temporarily set directory permissions to writable (0o700) and restore the
-    original mode afterward. Only accepts existing directories (raises
-    ValueError otherwise); callers must pass the directory whose permissions
-    control the intended operation.
+    Temporarily set directory permissions to writable (0o700) and restore
+    its original POSIX mode afterward.
+
+    This helper operates purely at the filesystem level: it does not interpret
+    or enforce BillCruncher's canonical PathMode values. The caller must pass
+    an existing directory whose permissions govern the intended operation.
     """
 
     if not path.is_dir():

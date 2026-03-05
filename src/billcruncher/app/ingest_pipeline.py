@@ -34,7 +34,7 @@ def _process_bill(pdf_path: Path, src: Path, state_root: Path, reparse: bool = F
         json_repo.dump(bill_id, data=bill_info)
 
     if not pdf_repo.exists(bill_id):
-        pdf_repo.dump(bill_id, path=pdf_path)
+        pdf_repo.dump(bill_id, data=pdf_path)
 
     return bill_info
 

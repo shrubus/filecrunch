@@ -1,7 +1,8 @@
 """
 JSON-backed bill storage backend.
 
-Stores and retrieves parsed bill artifacts as JSON files under a state root.
+Stores and retrieves bill metadata and parsed fields as JSON files under the
+designated state root data directory.
 """
 
 from pathlib import Path
@@ -21,18 +22,18 @@ class JsonBillRepo[T: BaseFields](BaseBillRepo[T]):
     """
     JSON-based implementation of BaseBillRepo.
 
-    Each bill is stored as a single JSON file named "<bill_id>.json" under
-    the `<state_root>/json_db` directory.
+    Each bill data is stored as a single JSON file named "<bill_id>.json" under
+    the designated state_root data directory.
     """
 
     def __init__(
         self,
-        state_root: Path,
+        path: Path,
         mode: PathMode = PathMode.READ,
         fields_type: type[T] | None = None,
     ):
-        super().__init__(state_root, mode)
-        self.db_root = initialize_dir(state_root / "json_db", mode)
+        super().__init__(path, mode)
+        self.db_root = initialize_dir(path / "json_db", mode)
 
         if fields_type is None:  # mypy ugliness
             fields_type = cast(type[T], BaseFields)

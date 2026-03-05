@@ -1,7 +1,7 @@
 """
 PDF-backed bill storage backend.
 
-Stores and retrieves raw PDF files under a state root.
+Stores and retrieves raw PDF files under the designated state root data directory.
 """
 
 from pathlib import Path
@@ -17,23 +17,23 @@ class PdfBillRepo(BaseBillRepo[Path]):
     PDF-based implementation of BaseBillRepo.
 
     Each bill is stored as a single PDF file named "<bill_id>.pdf" under
-    the `<state_root>/files/` directory.
+    the designated state_root data directory.
     """
 
-    def __init__(self, state_root: Path, mode: PathMode = PathMode.READ):
-        super().__init__(state_root, mode)
-        self.db_root = initialize_dir(state_root / "files", mode)
+    def __init__(self, path: Path, mode: PathMode = PathMode.READ):
+        super().__init__(path, mode)
+        self.db_root = initialize_dir(path / "bills", mode)
 
     def _path_for(self, bill_id: str) -> Path:
         """Return the filesystem path for the bill's PDF file."""
         return self.db_root / f"{bill_id}.pdf"
 
-    def dump(self, bill_id: str, path: Path) -> None:  # pylint: disable=W0237
+    def dump(self, bill_id: str, data: Path) -> None:
         """Store a PDF file under the canonical repo location."""
         target = self._path_for(bill_id)
         tmp = target.with_suffix(".tmp")
         with temporarily_writable(self.db_root):
-            shutil.copy2(path, tmp)
+            shutil.copy2(data, tmp)
             os.replace(tmp, target)
 
     def load(self, bill_id: str) -> Path | None:
