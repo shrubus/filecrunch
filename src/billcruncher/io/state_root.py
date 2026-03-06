@@ -20,9 +20,10 @@ class StateRootPaths:
     """Canonical paths that make up the state directory."""
 
     root: Path
-    data: Path
-    logs: Path
     config_file: Path
+    logs: Path
+    repo: Path
+    interim: Path
 
 
 class StateRootService:
@@ -37,13 +38,26 @@ class StateRootService:
         self._paths = self._initialize()
 
     def _initialize(self) -> StateRootPaths:
-        """Create or reconcile the canonical state root layout."""
-        root = initialize_dir(self.root, self.mode)
-        data = initialize_dir(self.root / "data", self.mode)
-        logs = initialize_dir(self.root / "logs", PathMode.WRITE)
-        config_file = self.root / "config.json"
+        """
+        Create or reconcile the canonical state root layout:
 
-        return StateRootPaths(root, data, logs, config_file)
+            state_root/
+                config.json
+                logs/
+                data/
+                    repo/
+                    interim/
+
+        """
+        root = initialize_dir(self.root, self.mode)
+        config_file = self.root / "config.json"
+        logs = initialize_dir(self.root / "logs", PathMode.WRITE)
+        _data = initialize_dir(self.root / "data", self.mode)
+        repo = initialize_dir(_data / "repo", self.mode)
+        interim = initialize_dir(_data / "interim", self.mode)
+
+        self._data = _data
+        return StateRootPaths(root, config_file, logs, repo, interim)
 
     @property
     def path(self) -> StateRootPaths:
@@ -59,9 +73,9 @@ class StateRootService:
 
     def reset_data(self) -> None:
         """Remove all contents from the data directory only."""
-        data_dir = self._paths.data
+        data_dir = self._data
 
-        if data_dir.is_dir():
+        if data_dir and data_dir.is_dir():
             remove_io_tree(data_dir)
 
         initialize_dir(data_dir, self.mode)
