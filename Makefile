@@ -96,17 +96,23 @@ symilar:
 	@symilar $(shell find src/ -type f ! -path '*billcruncher/parse/layouts/*')
 
 ## Pre-commit procedures
+# Soft diagnostics: run everything, never block
 .PHONY: precommit
 precommit:
 	@$(MAKE) --no-print-directory clean || true
-	@$(MAKE) --no-print-directory format_dry_run || true
+	@$(MAKE) --no-print-directory format || true
 	@$(MAKE) --no-print-directory lint || true
 	@$(MAKE) --no-print-directory symilar || true
 	@$(MAKE) --no-print-directory test || true
 
-.PHONY: precommit_hook
-precommit_hook:
-	@$(MAKE) precommit
+# Strict hook: block commits on any failure
+.PHONY: git_precommit_hook
+git_precommit_hook:
+	@$(MAKE) clean 
+	@$(MAKE) format_dry_run 
+	@$(MAKE) lint 
+	@$(MAKE) symilar 
+	@$(MAKE) test 
 
 
 #################################################################################
