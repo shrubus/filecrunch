@@ -44,6 +44,12 @@ billcruncher home show
 # Remove again (should fail cleanly)
 billcruncher home remove
 
+# Reset database and repositories 
+billcruncher admin reset --data --force 
+
+# Reset state-root   
+billcruncher admin reset --all --force
+
 # Best-effort cleanup of test environment
 chmod -R u+w .test-cli
 rm -rf .test-cli || true

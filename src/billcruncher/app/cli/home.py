@@ -22,7 +22,7 @@ from typing import Callable
 from billcruncher.io import UserHomeDirException
 
 from ..home_projection import build_user_home_dir
-from .common import make_progress_bar
+from .common import make_progress_bar, DomainType
 
 logger = logging.getLogger(__name__)
 
@@ -106,7 +106,7 @@ def show_home(args: argparse.Namespace) -> None:
     sys.stdout.write(f"{home_path}\n")
 
 
-def register(domains: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:
+def register(domains: DomainType) -> None:
     """Register the `home` command group and its subcommands."""
 
     home = domains.add_parser("home", help="Manage the home directory")

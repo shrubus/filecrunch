@@ -13,7 +13,7 @@ from importlib.metadata import version
 from billcruncher.logging import setup_logging
 
 from .rc import build_state_root, build_user_home_service, build_bill_repositories
-from . import home
+from . import admin, home
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +26,7 @@ def build_cli_argparser() -> argparse.ArgumentParser:
     argparser.add_argument("--debug", action="store_true", help="Debug mode")
     domains = argparser.add_subparsers(dest="domain", required=True, metavar="")
 
+    admin.register(domains)
     home.register(domains)
 
     return argparser
