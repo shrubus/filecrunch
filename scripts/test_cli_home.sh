@@ -43,5 +43,6 @@ billcruncher home show
 # Remove again (should fail cleanly)
 billcruncher home remove
 
-# Best-effort cleanup until `home reset` exists
+# Best-effort cleanup of test environment
+chmod -R u+w .test-cli
 rm -rf .test-cli || true
