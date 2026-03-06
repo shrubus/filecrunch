@@ -64,18 +64,34 @@ class StateRootService:
         """Read-only view of the canonical filesystem layout for this state-root."""
         return self._paths
 
-    def reset(self) -> None:
-        """Remove all contents from the state root and rebuild it."""
+    def _confirm_operation(self) -> None:
+        """Prompt the user for explicit confirmation before destructive operations."""
+        confirm_msg = (
+            "DANGER: this command deletes internal databases and repositories. "
+            "Type 'yes' to continue: "
+        )
+        is_safe = input(confirm_msg)
+        if is_safe.lower().strip() != "yes":
+            raise SystemExit("State-root operation aborted")
+
+    def reset(self, force: bool = False) -> None:
+        """Remove all contents from the state-root and rebuild it."""
+        if not force:
+            self._confirm_operation()
+
         if self.root.is_dir():
             remove_io_tree(self.root)
 
         self._paths = self._initialize()
 
-    def reset_data(self) -> None:
+    def reset_data(self, force: bool = False) -> None:
         """Remove all contents from the data directory only."""
-        data_dir = self._data
+        if not force:
+            self._confirm_operation()
 
+        data_dir = self._data
         if data_dir and data_dir.is_dir():
             remove_io_tree(data_dir, parent_scope=DirScope.INTERNAL)
 
         initialize_dir(data_dir, self.mode)
+        self._paths = self._initialize()
