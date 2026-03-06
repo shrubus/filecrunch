@@ -20,6 +20,16 @@ class FilesystemPermissionError(FilesystemError):
     """Raised when the user does not have authorization to modify the filesystem."""
 
 
+class DirScope(Enum):
+    """
+    Classification of directories as BillCruncher-managed ('INTERNAL')
+    or external to the managed boundary ('EXTERNAL').
+    """
+
+    INTERNAL = "internal"
+    EXTERNAL = "external"
+
+
 class PathMode(Enum):
     """
     Cannonical permission modes for internal directories. Each value encodes the octal
@@ -64,23 +74,29 @@ def initialize_dir(path: Path, mode: PathMode = PathMode.READ) -> Path:
     return path
 
 
-def remove_io_tree(path: Path) -> None:
+def remove_io_tree(path: Path, parent_scope: DirScope = DirScope.EXTERNAL) -> None:
     """
-    Recursively remove a BillCruncher-managed directory tree. Each directory is
-    made temporarily writable while its contents are removed, and its original
-    POSIX mode is restored afterward.
+    Recursively remove a managed directory tree with controlled permission
+    relaxation.
+
+    By default, only the target directory is made temporarily writable. When
+    `parent_scope` is `DirScope.INTERNAL`, the parent directory is treated as
+    part of the managed boundary and may also be made temporarily writable to
+    allow full internal teardown.
     """
 
     if not path.is_dir():
         return
 
-    with temporarily_writable(path):
+    permit_target = path if parent_scope is DirScope.EXTERNAL else path.parent
+    with temporarily_writable(permit_target):
         for subpath in path.iterdir():
             if subpath.is_dir():
-                remove_io_tree(subpath)
+                remove_io_tree(subpath, parent_scope)
                 continue
             try:
-                os.remove(subpath)
+                with temporarily_writable(path):
+                    os.remove(subpath)
             except FileNotFoundError:
                 continue
         path.rmdir()

@@ -3,6 +3,7 @@ set -e
 set -x 
 
 # Isolated test environment
+chmod -R u+w .test-cli || true
 rm -rf .test-cli 
 mkdir -p .test-cli
 
