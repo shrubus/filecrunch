@@ -44,6 +44,13 @@ billcruncher home show
 # Remove again (should fail cleanly)
 billcruncher home remove
 
+
+# DEV SMOKE TEST — intentionally coarse, non-assertive, disposable
+billcruncher home create
+billcruncher file process ./data/raw # slow
+billcruncher file process ./data/raw # fast
+billcruncher home remove
+
 # Reset database and repositories 
 billcruncher admin reset --data --force 
 

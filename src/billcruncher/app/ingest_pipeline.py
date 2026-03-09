@@ -15,16 +15,19 @@ from billcruncher.parse import parse_bill, ParsingException
 logger = logging.getLogger(__name__)
 
 
-def _process_bill(pdf_path: Path, src: Path, state_root: Path, reparse: bool = False) -> BaseFields:
+def _process_bill(
+    pdf_path: Path,
+    src: Path,
+    json_repo: JsonBillRepo[BaseFields],
+    pdf_repo: PdfBillRepo,
+    reparse: bool = False,
+) -> BaseFields:
     """
     Parse a bill PDF file using the supplier-specific layout parser.
 
     If a cached JSON exists, it is loaded unless `reparse=True`, in which case
     the PDF is re-parsed and the cache is overwritten.
     """
-
-    json_repo: JsonBillRepo[BaseFields] = JsonBillRepo(state_root)
-    pdf_repo = PdfBillRepo(state_root)
 
     bill_id = hash_pdf(pdf_path)
 
@@ -41,7 +44,8 @@ def _process_bill(pdf_path: Path, src: Path, state_root: Path, reparse: bool = F
 
 def process_bills(
     src: Path,
-    state_root: Path,
+    json_repo: JsonBillRepo[BaseFields],
+    pdf_repo: PdfBillRepo,
     reparse: bool = False,
     on_progress: Callable[[int], Callable[[int], None]] | None = None,
 ) -> pd.DataFrame:
@@ -64,7 +68,7 @@ def process_bills(
         try:
             if progress_bar:
                 progress_bar(i)
-            bill_info = _process_bill(file, src, state_root, reparse)
+            bill_info = _process_bill(file, src, json_repo, pdf_repo, reparse)
         except ParsingException as exc:
             logger.error("Failed parsing pdf %s", exc)
             continue

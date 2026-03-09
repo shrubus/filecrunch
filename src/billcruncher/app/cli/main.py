@@ -13,7 +13,7 @@ from importlib.metadata import version
 from billcruncher.logging import setup_logging
 
 from .rc import build_state_root, build_user_home_service, build_bill_repositories
-from . import admin, home
+from . import admin, file, home
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +28,7 @@ def build_cli_argparser() -> argparse.ArgumentParser:
 
     admin.register(domains)
     home.register(domains)
+    file.register(domains)
 
     return argparser
 

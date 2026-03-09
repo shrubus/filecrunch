@@ -12,6 +12,8 @@ from billcruncher.parse.parser import MissingLayoutException
 from billcruncher.parse.pdf_extract import extract_pdf_text, PdfReadingError
 from billcruncher.core import hash_pdf
 from billcruncher.core.utils.text import is_word_in_text
+from billcruncher.io import PdfBillRepo, JsonBillRepo
+from billcruncher.core import BaseFields
 
 
 def search_field_context(field_value: str, text: str, n_char: int = 30) -> list[str]:
@@ -77,6 +79,9 @@ def find_no_layout_bill(
     if skip_suppliers is None:
         skip_suppliers = set()
 
+    pdf_repo = PdfBillRepo(state_root)
+    json_repo: JsonBillRepo[BaseFields] = JsonBillRepo(state_root)
+
     for pdf_path in src.rglob("*.pdf", case_sensitive=False):
 
         if str(pdf_path) in not_bills:
@@ -107,7 +112,13 @@ def find_no_layout_bill(
             continue
 
         try:
-            _process_bill(pdf_path, src, state_root, reparse=reparse)
+            _process_bill(
+                pdf_path=pdf_path,
+                src=src,
+                pdf_repo=pdf_repo,
+                json_repo=json_repo,
+                reparse=reparse,
+            )
 
         except MissingLayoutException:
 
