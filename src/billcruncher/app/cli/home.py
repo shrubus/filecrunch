@@ -17,20 +17,16 @@ import logging
 
 from pathlib import Path
 from functools import wraps
-from typing import Callable
 
 from billcruncher.io import UserHomeDirException
 
 from ..home_projection import build_user_home_dir
-from .common import make_progress_bar, DomainType
+from .common import make_progress_bar, DomainType, BillCruncherAction
 
 logger = logging.getLogger(__name__)
 
 
-type HomeAction = Callable[[argparse.Namespace], None]
-
-
-def exception_handler(home_action: HomeAction) -> HomeAction:
+def exception_handler(home_action: BillCruncherAction) -> BillCruncherAction:
     """
     Decorator that handles domain-level exceptions for user-home CLI commands.
 
