@@ -22,8 +22,8 @@ class StateRootPaths:
     root: Path
     config_file: Path
     logs: Path
-    repo: Path
-    interim: Path
+    data: Path
+    files: Path
 
 
 class StateRootService:
@@ -45,19 +45,23 @@ class StateRootService:
                 config.json
                 logs/
                 data/
-                    repo/
-                    interim/
+                    sqlite.db
+                    files/
 
         """
         root = initialize_dir(self.root, self.mode)
         config_file = root / "config.json"
         logs = initialize_dir(root / "logs", PathMode.WRITE)
-        _data = initialize_dir(root / "data", self.mode)
-        repo = initialize_dir(_data / "repo", self.mode)
-        interim = initialize_dir(_data / "interim", self.mode)
+        data = initialize_dir(root / "data", self.mode)
+        files = initialize_dir(data / "files", self.mode)
 
-        self._data = _data
-        return StateRootPaths(root, config_file, logs, repo, interim)
+        return StateRootPaths(
+            root=root,
+            config_file=config_file,
+            logs=logs,
+            data=data,
+            files=files,
+        )
 
     @property
     def path(self) -> StateRootPaths:
@@ -89,7 +93,7 @@ class StateRootService:
         if not force:
             self._confirm_operation()
 
-        data_dir = self._data
+        data_dir = self.path.data
         if data_dir and data_dir.is_dir():
             remove_io_tree(data_dir, parent_scope=DirScope.INTERNAL)
 

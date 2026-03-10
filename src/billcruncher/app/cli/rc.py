@@ -72,6 +72,6 @@ def build_user_home_service(state_root_service: StateRootService) -> UserHomeSer
 def build_bill_repositories(state_root_service: StateRootService) -> BillRepositories:
     """Initialize bill persistence repositories."""
     return BillRepositories(
-        bill=PdfBillRepo(path=state_root_service.path.repo),
-        data=JsonBillRepo(path=state_root_service.path.repo),
+        bill=PdfBillRepo(path=state_root_service.path.files),
+        data=JsonBillRepo(path=state_root_service.path.data),
     )

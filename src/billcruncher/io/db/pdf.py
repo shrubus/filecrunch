@@ -22,7 +22,7 @@ class PdfBillRepo(BaseBillRepo[Path]):
 
     def __init__(self, path: Path, mode: PathMode = PathMode.READ):
         super().__init__(path, mode)
-        self.db_root = initialize_dir(path / "bills", mode)
+        self.db_root = initialize_dir(path / "repo", mode)
 
     def _path_for(self, bill_id: str) -> Path:
         """Return the filesystem path for the bill's PDF file."""
