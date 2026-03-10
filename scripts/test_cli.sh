@@ -58,7 +58,7 @@ billcruncher admin reset --data --force
 billcruncher admin reset --all --force
 
 # Remove state-root
-# billcruncher admin remove --force
+billcruncher admin remove --force
 
 # Best-effort cleanup of test environment
 chmod -R u+w .test-cli

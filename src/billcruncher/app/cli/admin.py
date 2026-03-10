@@ -59,17 +59,31 @@ def reset_state_root(args: argparse.Namespace) -> None:
         return
 
 
+@state_root_exception_handler
+def remove_state_root(args: argparse.Namespace) -> None:
+    """Remove the internal state-root directory."""
+    state_root = args.state_root
+    state_root.remove(force=args.force)
+    print("Successfully removed the internal state")
+
+
 def register(domains: DomainType) -> None:
     """Register the `admin` command group and its subcommands."""
 
     admin = domains.add_parser("admin", help="Administrative tools: use carefully")
     verbs = admin.add_subparsers(dest="verb", required=True, metavar="command")
 
-    msg_reset = "Reset internal state."
-    msg_danger = "DANGER: delete all data internal repositories."
-    reset = verbs.add_parser("reset", help="Reset internal state, partially or totally")
+    msg_danger = "DANGER: deletes all data internal repositories."
+
+    reset_msg = "Reset internal state."
+    reset = verbs.add_parser("reset", help=f"{reset_msg}, partially or totally")
     reset_excl_group = reset.add_mutually_exclusive_group(required=True)
     reset_excl_group.add_argument("--data", action="store_true", help=msg_danger)
-    reset_excl_group.add_argument("--all", action="store_true", help=f"{msg_reset} {msg_danger}")
+    reset_excl_group.add_argument("--all", action="store_true", help=f"{reset_msg} {msg_danger}")
     reset.add_argument("--force", action="store_true", help=f"Skip prompt. {msg_danger}")
     reset.set_defaults(func=reset_state_root)
+
+    remove_msg = "Remove the internal state directory"
+    remove = verbs.add_parser("remove", help=remove_msg)
+    remove.add_argument("--force", action="store_true", help=f"Skip prompt. {msg_danger}")
+    remove.set_defaults(func=remove_state_root)
