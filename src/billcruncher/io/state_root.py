@@ -78,14 +78,17 @@ class StateRootService:
         if is_safe.lower().strip() != "yes":
             raise SystemExit("State-root operation aborted")
 
-    def reset(self, force: bool = False) -> None:
-        """Remove all contents from the state-root and rebuild it."""
+    def remove(self, force: bool = False) -> None:
+        """Remove the state-root directory."""
         if not force:
             self._confirm_operation()
 
         if self.root.is_dir():
             remove_io_tree(self.root)
 
+    def reset(self, force: bool = False) -> None:
+        """Remove all contents from the state-root and rebuild it."""
+        self.remove(force=force)
         self._paths = self._initialize()
 
     def reset_data(self, force: bool = False) -> None:
