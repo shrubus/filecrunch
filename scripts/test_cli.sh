@@ -47,8 +47,8 @@ billcruncher home remove
 
 # DEV SMOKE TEST — intentionally coarse, non-assertive, disposable
 billcruncher home create
-billcruncher file process ./data/raw # slow
-billcruncher file process ./data/raw # fast
+billcruncher file process ./data/raw/sample # slow
+billcruncher file process ./data/raw/sample # fast
 billcruncher home remove
 
 # Reset database and repositories 
@@ -56,6 +56,9 @@ billcruncher admin reset --data --force
 
 # Reset state-root   
 billcruncher admin reset --all --force
+
+# Remove state-root
+# billcruncher admin remove --force
 
 # Best-effort cleanup of test environment
 chmod -R u+w .test-cli

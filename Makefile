@@ -81,7 +81,7 @@ format_dry_run:
 ## Run cli app tests 
 .PHONY: test_cli 
 test_cli:
-	@./scripts/test_cli_home.sh
+	@./scripts/test_cli.sh
 
 ## Run tests
 .PHONY: test
@@ -104,15 +104,19 @@ precommit:
 	@$(MAKE) --no-print-directory lint || true
 	@$(MAKE) --no-print-directory symilar || true
 	@$(MAKE) --no-print-directory test || true
+	@$(MAKE) --no-print-directory test_cli || true
 
 # Strict hook: block commits on any failure
 .PHONY: git_precommit_hook
 git_precommit_hook:
+	@./scripts/git_enforce_staged.sh
+	@$(MAKE) test_cli
 	@$(MAKE) clean 
 	@$(MAKE) format_dry_run 
 	@$(MAKE) lint 
 	@$(MAKE) symilar 
 	@$(MAKE) test 
+	@./scripts/git_enforce_staged.sh
 
 
 #################################################################################
