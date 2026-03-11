@@ -7,7 +7,7 @@ from typing import Callable
 
 import pandas as pd
 
-from billcruncher.io import PdfBillRepo, JsonBillRepo
+from billcruncher.io.storage import PdfFileRepo, JsonDataRepo
 from billcruncher.core.utils import hash_pdf, TextNormalizationError
 from billcruncher.core.models import BaseFields
 from billcruncher.parse import parse_bill, ParsingException
@@ -18,8 +18,8 @@ logger = logging.getLogger(__name__)
 def _process_bill(
     pdf_path: Path,
     src: Path,
-    json_repo: JsonBillRepo[BaseFields],
-    pdf_repo: PdfBillRepo,
+    json_repo: JsonDataRepo,
+    pdf_repo: PdfFileRepo,
     reparse: bool = False,
 ) -> BaseFields:
     """
@@ -44,8 +44,8 @@ def _process_bill(
 
 def process_bills(
     src: Path,
-    json_repo: JsonBillRepo[BaseFields],
-    pdf_repo: PdfBillRepo,
+    json_repo: JsonDataRepo,
+    pdf_repo: PdfFileRepo,
     reparse: bool = False,
     on_progress: Callable[[int], Callable[[int], None]] | None = None,
 ) -> pd.DataFrame:

@@ -4,7 +4,7 @@ common across all suppliers. The supplier specific schemas should extend the bas
 """
 
 from dataclasses import dataclass, fields
-from typing import get_origin, get_args, Any, Self
+from typing import get_origin, get_args
 import types
 
 import pandas as pd
@@ -52,15 +52,3 @@ class BaseFields:
         """Normalize credit notes to always have negative totals."""
         if self.is_credit:
             self.total = -abs(self.total) if self.total is not None else None
-
-    @classmethod
-    def from_json(cls, data: dict[str, Any]) -> Self:
-        """Construct a BaseFields object from raw JSON field values."""
-        return cls(
-            supplier=data["supplier"],
-            acc_id=data["acc_id"],
-            start=pd.Timestamp(data["start"]),
-            end=pd.Timestamp(data["end"]),
-            total=float(data["total"]),
-            is_credit=bool(data["is_credit"]),
-        )

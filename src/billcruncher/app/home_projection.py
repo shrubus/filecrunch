@@ -12,9 +12,7 @@ import logging
 from typing import Callable
 
 from billcruncher.io import write_bill_to_user_home_dir
-from billcruncher.io.db import PdfBillRepo, BaseBillRepo
-
-from billcruncher.core.models.schema import BaseFields
+from billcruncher.io.storage import BaseDataRepo, BaseFileRepo
 from billcruncher.core.utils import FilesystemNameError
 
 logger = logging.getLogger(__name__)
@@ -23,8 +21,8 @@ type ProgressReport = Callable[[int], Callable[[int], None]] | None
 
 
 def build_user_home_dir(
-    data_repo: BaseBillRepo[BaseFields],
-    bill_repo: PdfBillRepo,
+    data_repo: BaseDataRepo,
+    bill_repo: BaseFileRepo,
     home_root: Path,
     on_progress: ProgressReport = None,
 ) -> Path:

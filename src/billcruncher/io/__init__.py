@@ -1,9 +1,8 @@
 """
 Public API surface for IO utilities.
 
-This module exposes the stable, high-level IO functions and exceptions
-used by the rest of the application. All other modules under `io` are
-internal implementation details.
+This module exposes the stable IO services, filesystem primitives,
+and storage abstractions used by application composition roots.
 """
 
 # Exceptions (public)
@@ -20,11 +19,6 @@ from .fs_permissions import PathMode, initialize_dir, remove_io_tree, temporaril
 
 # Configuration
 from .config import read_config, write_config
-
-# Repositories
-from .db.base import BaseBillRepo
-from .db.json import JsonBillRepo
-from .db.pdf import PdfBillRepo
 
 __all__ = [
     # Exceptions (public)
@@ -44,8 +38,4 @@ __all__ = [
     # Configuration
     "read_config",
     "write_config",
-    # Repositories
-    "BaseBillRepo",
-    "JsonBillRepo",
-    "PdfBillRepo",
 ]

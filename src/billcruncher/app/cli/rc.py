@@ -13,8 +13,7 @@ from dataclasses import dataclass
 
 from billcruncher.io import PathMode, StateRootService, StateRootError
 from billcruncher.io import UserHomeService
-from billcruncher.io import PdfBillRepo, JsonBillRepo
-from billcruncher.core import BaseFields
+from billcruncher.io.storage import PdfFileRepo, JsonDataRepo
 
 from .state import resolve_state_root
 
@@ -25,8 +24,8 @@ logger = logging.getLogger(__name__)
 class BillRepositories:
     """Runtime-scoped aggregate providing access to bill PDF and data repositories."""
 
-    bill: PdfBillRepo
-    data: JsonBillRepo[BaseFields]
+    bill: PdfFileRepo
+    data: JsonDataRepo
 
 
 def build_state_root() -> StateRootService:
@@ -72,6 +71,6 @@ def build_user_home_service(state_root_service: StateRootService) -> UserHomeSer
 def build_bill_repositories(state_root_service: StateRootService) -> BillRepositories:
     """Initialize bill persistence repositories."""
     return BillRepositories(
-        bill=PdfBillRepo(path=state_root_service.path.files),
-        data=JsonBillRepo(path=state_root_service.path.data),
+        bill=PdfFileRepo(dst=state_root_service.path.files),
+        data=JsonDataRepo(dst=state_root_service.path.data),
     )
