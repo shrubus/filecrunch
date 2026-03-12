@@ -9,8 +9,6 @@ import os
 from pathlib import Path
 from abc import ABC, abstractmethod
 
-from billcruncher.core import BaseFields
-
 from ..fs_permissions import PathMode, initialize_dir, temporarily_writable
 
 
@@ -89,5 +87,5 @@ class BaseFileRepo(BaseRepo[Path]):
         return [p.stem for p in self.path.glob(f"*.{self.extension}")]
 
 
-class BaseDataRepo(BaseRepo[BaseFields]):
+class BaseDataRepo[T](BaseRepo[T]):
     """Base class for repositories that store structured parsed data."""

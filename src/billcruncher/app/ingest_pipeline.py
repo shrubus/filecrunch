@@ -1,85 +1,93 @@
-"""Bill parsing pipeline functions."""
+"""File parsing pipeline functions."""
 
 from pathlib import Path
 import logging
-from dataclasses import asdict
 from typing import Callable
 
-import pandas as pd
-
-from billcruncher.io.storage import PdfFileRepo, JsonDataRepo
-from billcruncher.core.utils import hash_pdf, TextNormalizationError
-from billcruncher.core.models import BaseFields
-from billcruncher.parse import parse_bill, ParsingException
+from billcruncher.core.utils import TextNormalizationError
+from billcruncher.io.storage import BaseFileRepo, BaseDataRepo
+from billcruncher.parse import ParsingException
 
 logger = logging.getLogger(__name__)
 
 
-def _process_bill(
-    pdf_path: Path,
+def _process_file[T](  # pylint: disable=R0913, R0914, R0917
+    file_path: Path,
     src: Path,
-    json_repo: JsonDataRepo,
-    pdf_repo: PdfFileRepo,
+    data_repo: BaseDataRepo[T],
+    file_repo: BaseFileRepo,
+    build_id: Callable[[Path], str],
+    parse_file: Callable[[Path, Path], T],
     reparse: bool = False,
-) -> BaseFields:
+) -> T:
     """
-    Parse a bill PDF file using the supplier-specific layout parser.
+    Parse a file using and injected parser.
 
-    If a cached JSON exists, it is loaded unless `reparse=True`, in which case
-    the PDF is re-parsed and the cache is overwritten.
+    If a data record exists, it is loaded unless `reparse=True`, in which case
+    the file is re-parsed and the cache is overwritten.
     """
 
-    bill_id = hash_pdf(pdf_path)
+    file_id = build_id(file_path)
 
-    bill_info = json_repo.load(bill_id)
-    if bill_info is None or reparse:
-        bill_info = parse_bill(pdf_path, src)
-        json_repo.dump(bill_id, data=bill_info)
+    record = data_repo.load(file_id)
+    if record is None or reparse:
+        record = parse_file(file_path, src)
+        data_repo.dump(file_id, data=record)
 
-    if not pdf_repo.exists(bill_id):
-        pdf_repo.dump(bill_id, data=pdf_path)
+    if not file_repo.exists(file_id):
+        file_repo.dump(file_id, data=file_path)
 
-    return bill_info
+    return record
 
 
-def process_bills(
+def process_files[T](  # pylint: disable=R0913, R0914, R0917
     src: Path,
-    json_repo: JsonDataRepo,
-    pdf_repo: PdfFileRepo,
+    data_repo: BaseDataRepo[T],
+    file_repo: BaseFileRepo,
+    build_id: Callable[[Path], str],
+    parse_file: Callable[[Path, Path], T],
     reparse: bool = False,
     on_progress: Callable[[int], Callable[[int], None]] | None = None,
-) -> pd.DataFrame:
+) -> list[T]:
     """
-    Parse all bills in input directory and subdirectories recursively,
+    Parse all files in input directory and subdirectories recursively,
     extracting data encoded in regex patterns dictionary
     """
     if not src.is_dir():
         raise ValueError(f"Invalid directory: {src.absolute()}")
 
-    bills = []
-    files = list(src.rglob("*.pdf", case_sensitive=False))
+    records = []
+    files = list(src.rglob(f"*.{file_repo.extension}", case_sensitive=False))
 
     progress_bar = None
     if on_progress:
         progress_bar = on_progress(len(files))
 
-    for i, file in enumerate(files, 1):
-        relative_path = str(file.relative_to(src))
+    for i, file_path in enumerate(files, 1):
+        relative_path = str(file_path.relative_to(src))
         try:
             if progress_bar:
                 progress_bar(i)
-            bill_info = _process_bill(file, src, json_repo, pdf_repo, reparse)
+            record = _process_file(
+                file_path=file_path,
+                src=src,
+                data_repo=data_repo,
+                file_repo=file_repo,
+                build_id=build_id,
+                parse_file=parse_file,
+                reparse=reparse,
+            )
         except ParsingException as exc:
-            logger.error("Failed parsing pdf %s", exc)
+            logger.error("Failed parsing file %s", exc)
             continue
         except TextNormalizationError as exc:
             logger.error("Text normalization failed %s: %s", relative_path, exc)
             continue
-        except Exception as exc:  # pylint: disable=broad-except
+        except Exception as exc:  # pylint: disable=broad-exception-caught
             logger.exception("Unexpected error parsing %s: %s", relative_path, exc)
             continue
 
         # record info
-        bills.append(bill_info)
+        records.append(record)
 
-    return pd.DataFrame([asdict(b) for b in bills])
+    return records

@@ -61,6 +61,7 @@ def build_user_home_service(state_root_service: StateRootService) -> UserHomeSer
     """
     home_service = UserHomeService(
         config_file=state_root_service.path.config_file,
+        mode=PathMode.READ,
         default_dst=Path.home(),
         default_name="billcrunched",
     )

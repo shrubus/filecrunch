@@ -18,10 +18,10 @@ These functions are intended for use by the CLI and other application
 entry points.
 """
 
-from .ingest_pipeline import process_bills
-from .home_projection import build_user_home_dir
+from .ingest_pipeline import process_files
+from .home_projection import build_home_dir
 
 __all__ = [
-    "process_bills",
-    "build_user_home_dir",
+    "process_files",
+    "build_home_dir",
 ]

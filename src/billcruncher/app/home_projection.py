@@ -1,35 +1,32 @@
 """
-User home directory projection pipeline.
-
-This module orchestrates the construction or refresh of a user-facing workspace
-derived from canonical bill data stored in the state root directory. It consumes
-pre-initialized repositories and materializes all known bills into a clean,
-human-readable directory structure.
+Generic user home directory projection pipeline.
 """
 
-from pathlib import Path
 import logging
 from typing import Callable
 
-from billcruncher.io import write_bill_to_user_home_dir
+from billcruncher.io import UserHomeService
 from billcruncher.io.storage import BaseDataRepo, BaseFileRepo
 from billcruncher.core.utils import FilesystemNameError
+
+from .protocols import ProjectFile
 
 logger = logging.getLogger(__name__)
 
 type ProgressReport = Callable[[int], Callable[[int], None]] | None
 
 
-def build_user_home_dir(
-    data_repo: BaseDataRepo,
+def build_home_dir[T](
+    home_service: UserHomeService,
+    data_repo: BaseDataRepo[T],
     bill_repo: BaseFileRepo,
-    home_root: Path,
+    project_file: ProjectFile[T],
     on_progress: ProgressReport = None,
-) -> Path:
+) -> None:
     """
     Build or refresh a user-facing home directory from canonical bill data provided
     by the injected repositories. The user home directory is disposable and fully
-    reconstructible. Returns the resolved user home directory path.
+    reconstructible.
     """
 
     bill_ids = data_repo.list_ids()
@@ -43,17 +40,20 @@ def build_user_home_dir(
             if progress_bar:
                 progress_bar(i)
 
-            file = bill_repo.load(bill_id)
-            info = data_repo.load(bill_id)
-            if file is None or info is None:
+            file_path = bill_repo.load(bill_id)
+            record = data_repo.load(bill_id)
+            if file_path is None or record is None:
                 continue
-            write_bill_to_user_home_dir(file, home_root, info)
+            project_file(
+                file_path=file_path,
+                home_root=home_service.get_path(),
+                record=record,
+                mode=home_service.mode,
+            )
 
         except FilesystemNameError as exc:
-            logger.error("Skipping bill %s: %s", bill_id, exc)
+            logger.error("Skipping file %s: %s", bill_id, exc)
             continue
         except Exception as exc:  # pylint: disable=broad-except
             logger.exception("Unexpected error building the user home directory: %s", exc)
             continue
-
-    return home_root

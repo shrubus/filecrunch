@@ -7,8 +7,8 @@ from typing import Any
 from pathlib import Path
 from collections.abc import Generator
 
-from billcruncher.app.ingest_pipeline import _process_bill
-from billcruncher.parse.parser import MissingLayoutException
+from billcruncher.app.ingest_pipeline import _process_file
+from billcruncher.parse.parser import parse_bill, MissingLayoutException
 from billcruncher.parse.pdf_extract import extract_pdf_text, PdfReadingError
 from billcruncher.core import hash_pdf
 from billcruncher.core.utils.text import is_word_in_text
@@ -111,11 +111,13 @@ def find_no_layout_bill(
             continue
 
         try:
-            _process_bill(
-                pdf_path=pdf_path,
+            _process_file(
+                file_path=pdf_path,
                 src=src,
-                pdf_repo=pdf_repo,
-                json_repo=json_repo,
+                file_repo=pdf_repo,
+                data_repo=json_repo,
+                build_id=hash_pdf,
+                parse_file=parse_bill,
                 reparse=reparse,
             )
 

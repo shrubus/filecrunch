@@ -1,20 +1,14 @@
 """
-Manage the user home directory and bill storage.
+Manage the user home directory.
 
 This module handles creation, removal, relocation, and configuration of the
-user-specific home directory, as well as writing processed bills into the
-canonical workspace structure under that directory.
+user-specific home directory.
 """
 
 from pathlib import Path
-import shutil
 import os
 
 from billcruncher import BillCruncherError
-from billcruncher.core.models import BaseFields
-from billcruncher.core.utils import hash_pdf
-from billcruncher.core.utils import sanitize_filesystem_name, FilesystemNameError
-
 
 from .fs_permissions import (
     initialize_dir,
@@ -29,10 +23,6 @@ class UserHomeDirException(BillCruncherError):
     """Raised when user home directory operations fail."""
 
 
-class ProjectionError(BillCruncherError):
-    """Raised when a path cannot be materialized in the user home directory."""
-
-
 class UserHomeService:
     """
     Manage resolution, creation, removal, renaming, and relocation of the user-specific
@@ -43,9 +33,9 @@ class UserHomeService:
     def __init__(
         self,
         config_file: Path,
+        mode: PathMode,
         default_dst: Path | None = None,
         default_name: str | None = None,
-        mode: PathMode = PathMode.READ,
     ):
         self.config_file = config_file
         self.default_dst = default_dst
@@ -248,42 +238,3 @@ class UserHomeService:
         new_home = self._safe_rename(cfg_home, new_home)
         self._set_config(cfg_dst, name)
         return new_home
-
-
-def write_bill_to_user_home_dir(
-    file: Path, dst: Path, bill_info: BaseFields, mode: PathMode = PathMode.READ
-) -> Path:
-    """
-    Store a processed bill inside the user home directory.
-
-    A supplier-, account-, and year-specific subdirectory is created under `dst`
-    based on fields in `bill_info`. The bill is written into that subdirectory
-    using the standard filename format: <start>_<end>_<hash>.pdf.
-
-    Return the full path to the stored bill.
-    """
-    try:
-        supplier = sanitize_filesystem_name(bill_info.supplier, replace_spaces=True)
-        acc_id = sanitize_filesystem_name(bill_info.acc_id, remove_spaces=True)
-    except FilesystemNameError as err:
-        msg = "Invalid supplier or account name for filesystem storage"
-        raise FilesystemNameError(msg) from err
-    year = bill_info.start.date().strftime("%Y")
-
-    date_start = bill_info.start.date().strftime("%Y%m%d")
-    date_end = bill_info.end.date().strftime("%Y%m%d")
-    file_id = hash_pdf(file)[:8]
-
-    with temporarily_writable(dst):
-        dirpath = initialize_dir(dst / supplier / f"acc_{acc_id}" / year, mode)
-
-    target = dirpath / f"{date_start}_{date_end}_{file_id}.pdf"
-    if target.exists():
-        return target
-
-    tmp = target.with_suffix(".tmp")
-    with temporarily_writable(target.parent):
-        shutil.copy2(file, tmp)
-        os.replace(tmp, target)
-
-    return target

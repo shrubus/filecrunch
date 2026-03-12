@@ -17,7 +17,7 @@ from .base import BaseDataRepo
 FIELDS_REGISTRY: dict[str, type[BaseFields]] = {"BaseFields": BaseFields}
 
 
-class JsonDataRepo(BaseDataRepo):
+class JsonDataRepo(BaseDataRepo[BaseFields]):
     """
     /!\\ TEMPORARY /!\\
     

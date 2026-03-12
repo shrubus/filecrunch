@@ -7,12 +7,12 @@ and storage abstractions used by application composition roots.
 
 # Exceptions (public)
 from .state_root import StateRootError
-from .user_home_dir import UserHomeDirException
+from .user_home import UserHomeDirException
 from .exceptions import FilesystemError
 
 # Core services
 from .state_root import StateRootPaths, StateRootService
-from .user_home_dir import UserHomeService, write_bill_to_user_home_dir
+from .user_home import UserHomeService
 
 # Filesystem primitives
 from .fs_permissions import PathMode, initialize_dir, remove_io_tree, temporarily_writable
@@ -29,7 +29,6 @@ __all__ = [
     "StateRootPaths",
     "StateRootService",
     "UserHomeService",
-    "write_bill_to_user_home_dir",
     # Filesystem primitives
     "PathMode",
     "initialize_dir",

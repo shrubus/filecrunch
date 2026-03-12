@@ -11,7 +11,9 @@ import logging
 from pathlib import Path
 from functools import wraps
 
-from ..ingest_pipeline import process_bills
+from billcruncher.core import hash_pdf
+from billcruncher.parse import parse_bill
+from ..ingest_pipeline import process_files
 from .common import make_progress_bar, DomainType, BillCruncherAction
 
 logger = logging.getLogger(__name__)
@@ -42,10 +44,12 @@ def process_directory(args: argparse.Namespace) -> None:
     """Create the user home directory."""
 
     for src in args.sources:
-        process_bills(
+        process_files(
             src=Path(src),
-            json_repo=args.repo.data,
-            pdf_repo=args.repo.bill,
+            data_repo=args.repo.data,
+            file_repo=args.repo.bill,
+            build_id=hash_pdf,
+            parse_file=parse_bill,
             reparse=args.reparse,
             on_progress=make_progress_bar,
         )
