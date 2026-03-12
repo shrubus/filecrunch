@@ -1,65 +1,95 @@
 #!/bin/sh
+
 set -e
-set -x 
 
-# Isolated test environment
-chmod -R u+w .test-cli || true
-rm -rf .test-cli 
+loud() { (printf '\n%80s\n' "" | tr ' ' '-'; set -x; "$@";); }
+
+block() {
+    width=80
+    msg="    $*    "
+
+    # Compute padding
+    msg_len=${#msg}
+    lpad=$(( (width - msg_len) / 2 ))
+    rpad=$((width - lpad - msg_len))
+
+    # Build padding
+    left=$(printf '%*s' "$lpad" "")
+    right=$(printf '%*s' "$rpad" "")
+
+    # Print block
+    printf '\n\n%s' "$left"| tr ' ' '='
+    printf '%s' "$msg"
+    printf '%s\n' "$right" | tr ' ' '='
+}
+
+
+###### Isolated test environment
+echo "\nCreating isolated test environment ..."
+chmod -R u+w .test-cli 2>/dev/null || true
+rm -rf .test-cli
 mkdir -p .test-cli
-
 export HOME=.test-cli
 
-# Show current version
-billcruncher --version 
 
-# Create home directory
-billcruncher home create 
-billcruncher home show
 
-# Idempotency check (should fail cleanly)
-billcruncher home create || true
+######################################################################
+######################################################################
 
-# Rename home directory
-billcruncher home rename bill_deranged
-billcruncher home show
+###### VERSION
+block "VERSION"
+loud billcruncher --version
 
-# Move home directory
+###### TEST HOME DIRECTORY SERVICE ######
+block "TEST HOME DIRECTORY SERVICE"
+loud billcruncher home create 
+loud billcruncher home create # Idempotency
+loud billcruncher home show
+loud billcruncher home rename bill_deranged
+loud billcruncher home show
 mkdir -p $HOME/alt
-billcruncher home move --into $HOME/alt
-billcruncher home show
-
-# Projection update (expected no-op with empty state)
-billcruncher home update
-
-
-# Explicitly create bypassing HOME defaults
-billcruncher home remove
-billcruncher home create --into $HOME/alt --name bill_deranged
-billcruncher home show
-
-# Remove home directory
-billcruncher home remove
-billcruncher home show
-
-# Remove again (should fail cleanly)
+loud billcruncher home move --into $HOME/alt
+loud billcruncher home show
+loud billcruncher home remove
+loud billcruncher home remove # Idempotency
+# Explicitly bypassing HOME defaults
+echo "\nExplicitly bypassing home service defaults.\n"
+loud billcruncher home create --into $HOME/alt --name bill_deranged
 billcruncher home remove
 
+###### TEST INGESTION PIPELINE ######
+block "TEST INGESTION PIPELINE"
+loud billcruncher file process ./data/raw/sample # slow
+loud billcruncher file process ./data/raw/sample # fast
 
-# DEV SMOKE TEST — intentionally coarse, non-assertive, disposable
-billcruncher home create
-billcruncher file process ./data/raw/sample # slow
-billcruncher file process ./data/raw/sample # fast
-billcruncher home remove
+###### TEST HOME PROJECTION ######
+block "TEST HOME PROJECTION"
+billcruncher home create 
+loud billcruncher home update; echo
 
-# Reset database and repositories 
-billcruncher admin reset --data --force 
+count=$(find "$(billcruncher home show)" -type f | wc -l)
+echo "NUMBER OF PROJECTED FILES $count\n" 
+[ "$count" -eq 72 ] || { echo "ERROR: expected 72 files, got $count" >&2; exit 1; }
+tree -d "$(billcruncher home show)"
+billcruncher home remove 
 
-# Reset state-root   
-billcruncher admin reset --all --force
+###### TEST ADMIN STATE-ROOT RESET AND CLEAN UP ######
+block "TEST ADMIN STATE-ROOT RESET AND CLEAN UP"
+loud billcruncher admin reset --data --force 
+loud billcruncher admin reset --all --force
 
-# Remove state-root
-billcruncher admin remove --force
+loud billcruncher admin remove --force
 
-# Best-effort cleanup of test environment
+######################################################################
+block "SMOKE TEST RUN SUCCESSFULLY"
+
+######################################################################
+######################################################################
+
+
+
+###### Best-effort cleanup of test environment
+echo "\nBest-effort cleanup of test environment..."
 chmod -R u+w .test-cli
-rm -rf .test-cli || true
+rm -rf .test-cli
+echo "Test environment successfully removed!\n"
