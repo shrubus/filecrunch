@@ -1,18 +1,11 @@
 """
 Public API surface for IO utilities.
 
-This module exposes the stable IO services, filesystem primitives,
-and storage abstractions used by application composition roots.
+This module exposes filesystem primitives, and storage abstractions.
 """
 
 # Exceptions (public)
-from .state_root import StateRootError
-from .user_home import UserHomeDirException
 from .exceptions import FilesystemError
-
-# Core services
-from .state_root import StateRootPaths, StateRootService
-from .user_home import UserHomeService
 
 # Filesystem primitives
 from .fs_permissions import PathMode, initialize_dir, remove_io_tree, temporarily_writable
@@ -21,14 +14,6 @@ from .fs_permissions import PathMode, initialize_dir, remove_io_tree, temporaril
 from .config import read_config, write_config
 
 __all__ = [
-    # Exceptions (public)
-    "StateRootError",
-    "UserHomeDirException",
-    "FilesystemError",
-    # Core services
-    "StateRootPaths",
-    "StateRootService",
-    "UserHomeService",
     # Filesystem primitives
     "PathMode",
     "initialize_dir",

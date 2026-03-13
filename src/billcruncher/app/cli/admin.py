@@ -12,7 +12,7 @@ import logging
 from functools import wraps
 from typing import Callable
 
-from billcruncher.io import StateRootError
+from billcruncher.io.services import StateRootError
 from .common import DomainType
 
 logger = logging.getLogger(__name__)

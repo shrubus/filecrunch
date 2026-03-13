@@ -46,8 +46,7 @@ def process_directory(args: argparse.Namespace) -> None:
     for src in args.sources:
         process_files(
             src=Path(src),
-            data_repo=args.repo.data,
-            file_repo=args.repo.bill,
+            repo_service=args.repo_service,
             build_id=hash_pdf,
             parse_file=parse_bill,
             reparse=args.reparse,

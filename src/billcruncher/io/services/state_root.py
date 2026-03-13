@@ -7,8 +7,8 @@ from dataclasses import dataclass
 
 from billcruncher import BillCruncherError
 
-from .fs_permissions import initialize_dir, remove_io_tree
-from .fs_permissions import PathMode, DirScope
+from ..fs_permissions import initialize_dir, remove_io_tree
+from ..fs_permissions import PathMode, DirScope
 
 
 class StateRootError(BillCruncherError):

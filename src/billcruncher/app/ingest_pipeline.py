@@ -5,17 +5,16 @@ import logging
 from typing import Callable
 
 from billcruncher.core.utils import TextNormalizationError
-from billcruncher.io.storage import BaseFileRepo, BaseDataRepo
+from billcruncher.io.services import RepoService
 from billcruncher.parse import ParsingException
 
 logger = logging.getLogger(__name__)
 
 
-def _process_file[T](  # pylint: disable=R0913, R0914, R0917
+def _process_file[T](  # pylint: disable=R0913, R0917
     file_path: Path,
     src: Path,
-    data_repo: BaseDataRepo[T],
-    file_repo: BaseFileRepo,
+    repo_service: RepoService[T],
     build_id: Callable[[Path], str],
     parse_file: Callable[[Path, Path], T],
     reparse: bool = False,
@@ -28,6 +27,9 @@ def _process_file[T](  # pylint: disable=R0913, R0914, R0917
     """
 
     file_id = build_id(file_path)
+
+    data_repo = repo_service.data
+    file_repo = repo_service.file
 
     record = data_repo.load(file_id)
     if record is None or reparse:
@@ -42,8 +44,7 @@ def _process_file[T](  # pylint: disable=R0913, R0914, R0917
 
 def process_files[T](  # pylint: disable=R0913, R0914, R0917
     src: Path,
-    data_repo: BaseDataRepo[T],
-    file_repo: BaseFileRepo,
+    repo_service: RepoService[T],
     build_id: Callable[[Path], str],
     parse_file: Callable[[Path, Path], T],
     reparse: bool = False,
@@ -57,6 +58,7 @@ def process_files[T](  # pylint: disable=R0913, R0914, R0917
         raise ValueError(f"Invalid directory: {src.absolute()}")
 
     records = []
+    file_repo = repo_service.file
     files = list(src.rglob(f"*.{file_repo.extension}", case_sensitive=False))
 
     progress_bar = None
@@ -71,8 +73,7 @@ def process_files[T](  # pylint: disable=R0913, R0914, R0917
             record = _process_file(
                 file_path=file_path,
                 src=src,
-                data_repo=data_repo,
-                file_repo=file_repo,
+                repo_service=repo_service,
                 build_id=build_id,
                 parse_file=parse_file,
                 reparse=reparse,

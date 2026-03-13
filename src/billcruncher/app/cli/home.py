@@ -18,7 +18,7 @@ import logging
 from pathlib import Path
 from functools import wraps
 
-from billcruncher.io import UserHomeDirException
+from billcruncher.io.services import UserHomeDirException
 from billcruncher.domain.bills import project_bill_file
 
 from ..home_projection import build_home_dir
@@ -86,11 +86,10 @@ def move_home(args: argparse.Namespace) -> None:
 @exception_handler
 def update_home(args: argparse.Namespace) -> None:
     """Rebuild the contents of the home directory."""
-
+    print("TEST")
     build_home_dir(
         home_service=args.home_service,
-        data_repo=args.repo.data,
-        bill_repo=args.repo.bill,
+        repo_service=args.repo_service,
         project_file=project_bill_file,
         on_progress=make_progress_bar,
     )

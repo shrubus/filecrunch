@@ -8,11 +8,26 @@ services and pipelines.
 """
 
 import logging
+from pathlib import Path
+
 import argparse
 from importlib.metadata import version
-from billcruncher.logging import setup_logging
 
-from .rc import build_state_root, build_user_home_service, build_bill_repositories
+from billcruncher.logging import setup_logging
+from billcruncher.io import PathMode
+from billcruncher.io.storage import PdfFileRepo, JsonDataRepo
+from billcruncher.core import BaseFields
+
+from ..runtime import (
+    RuntimeConfig,
+    EnvConfig,
+    StorageConfig,
+    build_state_root_service,
+    build_user_home_service,
+    build_repository_service,
+)
+
+from .state import resolve_state_root
 from . import admin, file, home
 
 logger = logging.getLogger(__name__)
@@ -33,17 +48,35 @@ def build_cli_argparser() -> argparse.ArgumentParser:
     return argparser
 
 
+def build_runtime_config() -> RuntimeConfig[BaseFields]:
+    """TODO"""
+    return RuntimeConfig(
+        env=EnvConfig(
+            state_root_path=resolve_state_root(),
+            user_home_path=Path.home(),
+            user_home_name="billcrunched",
+            mode=PathMode.READ,
+        ),
+        storage=StorageConfig(
+            file_repo_cls=PdfFileRepo,
+            data_repo_cls=JsonDataRepo[BaseFields],
+        ),
+    )
+
+
 def main() -> None:
     """Parse command-line arguments and dispatch the selected command."""
 
     cli_argparser = build_cli_argparser()
     args = cli_argparser.parse_args()
 
-    args.state_root = build_state_root()
+    rc = build_runtime_config()
+
+    args.state_root = build_state_root_service(rc.env)
     setup_logging(log_dir=args.state_root.path.logs, file="billcruncher.log", debug=args.debug)
 
-    args.home_service = build_user_home_service(args.state_root)
-    args.repo = build_bill_repositories(args.state_root)
+    args.home_service = build_user_home_service(rc.env, args.state_root)
+    args.repo_service = build_repository_service(rc.storage, args.state_root)
 
     try:
         args.func(args)  # dispatch

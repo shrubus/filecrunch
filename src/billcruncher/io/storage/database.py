@@ -4,8 +4,6 @@ Specific database implementations of BaseDataRepo.
 
 from pathlib import Path
 import json
-from dataclasses import asdict
-from typing import Any
 
 import pandas as pd
 
@@ -14,10 +12,8 @@ from billcruncher.core.models import BaseFields
 from ..fs_permissions import temporarily_writable
 from .base import BaseDataRepo
 
-FIELDS_REGISTRY: dict[str, type[BaseFields]] = {"BaseFields": BaseFields}
 
-
-class JsonDataRepo(BaseDataRepo[BaseFields]):
+class JsonDataRepo[T: BaseFields](BaseDataRepo[T]):
     """
     /!\\ TEMPORARY /!\\
     
@@ -30,34 +26,7 @@ class JsonDataRepo(BaseDataRepo[BaseFields]):
         """Return the filesystem path for the bill's JSON file."""
         return self.path / f"{file_id}.json"
 
-    def _normalize_fields(self, data: BaseFields) -> dict[str, Any]:
-        """Convert a fields object into a JSON-serializable dict."""
-        raw = asdict(data)
-        return {
-            key: (value.isoformat() if isinstance(value, pd.Timestamp) else value)
-            for key, value in raw.items()
-        }
-
-    def _from_json(self, payload: dict[str, Any]) -> BaseFields:
-        """Construct a BaseFields object from raw JSON field values."""
-        data = payload["data"]
-        metadata = payload["metadata"]
-        fields_key = metadata["type"]
-        try:
-            fields_type = FIELDS_REGISTRY[fields_key]
-        except KeyError as exc:
-            raise ValueError(f"Unknown fields type: {fields_key}") from exc
-
-        return fields_type(
-            supplier=data["supplier"],
-            acc_id=data["acc_id"],
-            start=pd.Timestamp(data["start"]),
-            end=pd.Timestamp(data["end"]),
-            total=float(data["total"]),
-            is_credit=bool(data["is_credit"]),
-        )
-
-    def dump(self, file_id: str, data: BaseFields) -> None:
+    def dump(self, file_id: str, data: T) -> None:
         """Write bill data and metadata to a JSON file."""
 
         metadata = {
@@ -66,7 +35,7 @@ class JsonDataRepo(BaseDataRepo[BaseFields]):
             "parsed_at": pd.Timestamp.now().isoformat(),
         }
         payload = {
-            "data": self._normalize_fields(data),
+            "data": self._model_cls.to_json(data),
             "metadata": metadata,
         }
 
@@ -75,7 +44,7 @@ class JsonDataRepo(BaseDataRepo[BaseFields]):
             with json_path.open("w", encoding="utf-8") as fp:
                 json.dump(payload, fp, ensure_ascii=False, indent=2)
 
-    def load(self, file_id: str) -> BaseFields | None:
+    def load(self, file_id: str) -> T | None:
         """Load bill information from JSON, returning None if missing."""
         json_path = self._path_for(file_id)
 
@@ -85,7 +54,7 @@ class JsonDataRepo(BaseDataRepo[BaseFields]):
         with json_path.open("r", encoding="utf-8") as fp:
             payload = json.load(fp)
 
-        return self._from_json(payload)
+        return self._model_cls.from_json(payload["data"])
 
     def exists(self, file_id: str) -> bool:
         """Return True if the JSON file exists for bill_id."""

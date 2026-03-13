@@ -10,13 +10,13 @@ import os
 
 from billcruncher import BillCruncherError
 
-from .fs_permissions import (
+from ..fs_permissions import (
     initialize_dir,
     remove_io_tree,
     temporarily_writable,
     PathMode,
 )
-from .config import read_config, write_config
+from ..config import read_config, write_config
 
 
 class UserHomeDirException(BillCruncherError):

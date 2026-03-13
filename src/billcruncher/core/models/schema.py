@@ -3,8 +3,8 @@ Define output data models (schemas). The base model should define fields that ar
 common across all suppliers. The supplier specific schemas should extend the base model.
 """
 
-from dataclasses import dataclass, fields
-from typing import get_origin, get_args
+from dataclasses import dataclass, fields, asdict
+from typing import get_origin, get_args, Self, Any
 import types
 
 import pandas as pd
@@ -52,3 +52,23 @@ class BaseFields:
         """Normalize credit notes to always have negative totals."""
         if self.is_credit:
             self.total = -abs(self.total) if self.total is not None else None
+
+    @classmethod
+    def to_json(cls, data: Self) -> dict[str, str | float | bool]:
+        "Temporary: remove after building real database"
+        return {
+            key: value.isoformat() if isinstance(value, pd.Timestamp) else value
+            for key, value in asdict(data).items()
+        }
+
+    @classmethod
+    def from_json(cls, payload: dict[str, Any]) -> Self:
+        "Temporary: remove after building real database"
+        return cls(
+            supplier=str(payload["supplier"]),
+            acc_id=str(payload["acc_id"]),
+            start=pd.Timestamp(payload["start"]),
+            end=pd.Timestamp(payload["end"]),
+            total=float(payload["total"]),
+            is_credit=bool(payload["is_credit"]),
+        )
