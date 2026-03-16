@@ -9,10 +9,14 @@ import sys
 import argparse
 import logging
 
+from dataclasses import fields
+from pprint import pprint
 from functools import wraps
 from typing import Callable
 
 from billcruncher.io.services import StateRootError
+from billcruncher.io.services.state_root import StateRootPaths
+
 from .common import DomainType
 
 logger = logging.getLogger(__name__)
@@ -67,6 +71,16 @@ def remove_state_root(args: argparse.Namespace) -> None:
     print("Successfully removed the internal state")
 
 
+@state_root_exception_handler
+def show_state_root_paths(args: argparse.Namespace) -> None:
+    """Show paths to the internal state-root directory and subdirectories."""
+    paths = args.state_root.get_paths()
+    if args.path == "all":
+        pprint(paths)
+    else:
+        sys.stdout.write(f"{getattr(paths, args.path)}\n")
+
+
 def register(domains: DomainType) -> None:
     """Register the `admin` command group and its subcommands."""
 
@@ -87,3 +101,9 @@ def register(domains: DomainType) -> None:
     remove = verbs.add_parser("remove", help=remove_msg)
     remove.add_argument("--force", action="store_true", help=f"Skip prompt. {msg_danger}")
     remove.set_defaults(func=remove_state_root)
+
+    show = verbs.add_parser("show", help="Inspect internal state and configuration")
+    path_choices = ["all"] + [f.name for f in fields(StateRootPaths)]
+    path_help = "Show a specific path from the internal state-root layout"
+    show.add_argument("--path", choices=path_choices, required=True, help=path_help)
+    show.set_defaults(func=show_state_root_paths)
