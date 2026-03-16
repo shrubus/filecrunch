@@ -1,6 +1,7 @@
 #!/bin/sh
 
 set -e
+export HOME=.test-cli
 
 loud() { (printf '\n%80s\n' "" | tr ' ' '-'; set -x; "$@";); }
 
@@ -25,11 +26,22 @@ block() {
 
 
 ###### Isolated test environment
-echo "\nCreating isolated test environment ..."
-chmod -R u+w .test-cli 2>/dev/null || true
-rm -rf .test-cli
-mkdir -p .test-cli
-export HOME=.test-cli
+create_env() {
+    echo "\nCreating isolated test environment ..."
+    chmod -R u+w .test-cli 2>/dev/null || true
+    rm -rf .test-cli
+    mkdir -p .test-cli
+    echo "Test environment successfully created!\n"
+}
+
+
+###### Best-effort cleanup of test environment
+remove_env() {
+    echo "\nBest-effort cleanup of test environment..."
+    chmod -R u+w .test-cli
+    rm -rf .test-cli
+    echo "Test environment successfully removed!\n"
+}
 
 
 
@@ -37,12 +49,20 @@ export HOME=.test-cli
 ######################################################################
 
 ###### VERSION
+create_env
+
 block "VERSION"
 loud billcruncher --version
 
+
 ###### TEST HOME DIRECTORY SERVICE ######
+remove_env
+create_env
+
 block "TEST HOME DIRECTORY SERVICE"
+loud tree -a $HOME
 loud billcruncher home create 
+loud tree -a $HOME
 loud billcruncher home create # Idempotency
 loud billcruncher home show
 loud billcruncher home rename bill_deranged
@@ -51,29 +71,39 @@ mkdir -p $HOME/alt
 loud billcruncher home move --into $HOME/alt
 loud billcruncher home show
 loud billcruncher home remove
+loud tree -a $HOME
 loud billcruncher home remove # Idempotency
 # Explicitly bypassing HOME defaults
 echo "\nExplicitly bypassing home service defaults.\n"
 loud billcruncher home create --into $HOME/alt --name bill_deranged
-billcruncher home remove
+loud tree -a $HOME
 
-###### TEST INGESTION PIPELINE ######
-block "TEST INGESTION PIPELINE"
+###### TEST DATA PROCESSING ######
+block "TEST DATA PROCESSING"
+remove_env
+create_env
+
+### TEST DATA PROCESSING: INGESTION PIPELINE ###
+
+block "TEST DATA PROCESSING: INGESTION PIPELINE"
 loud billcruncher file process ./data/raw/sample # slow
 loud billcruncher file process ./data/raw/sample # fast
 
-###### TEST HOME PROJECTION ######
-block "TEST HOME PROJECTION"
+count=$(find "$(billcruncher admin show --path files)" -type f | wc -l)
+echo "\nNUMBER OF PERSISTED FILES $count\n"
+[ "$count" -eq 72 ] || { echo "ERROR: expected 72 files, got $count" >&2; exit 1; }
+
+
+### TEST DATA PROCESSING: HOME PROJECTION ###
+block "TEST DATA PROCESSING: HOME PROJECTION"
 billcruncher home create 
-loud billcruncher home update; echo
+loud billcruncher home update
 
 count=$(find "$(billcruncher home show)" -type f | wc -l)
-echo "NUMBER OF PROJECTED FILES $count\n" 
+echo "\nNUMBER OF PROJECTED FILES $count\n"
 [ "$count" -eq 72 ] || { echo "ERROR: expected 72 files, got $count" >&2; exit 1; }
-tree -d "$(billcruncher home show)"
-billcruncher home remove 
 
-###### TEST ADMIN STATE-ROOT RESET AND CLEAN UP ######
+###### TEST DATA PROCESSING: ADMIN STATE-ROOT RESET AND CLEAN UP ######
 block "TEST ADMIN STATE-ROOT RESET AND CLEAN UP"
 loud billcruncher admin reset --data --force 
 loud billcruncher admin reset --all --force
@@ -82,14 +112,6 @@ loud billcruncher admin remove --force
 
 ######################################################################
 block "SMOKE TEST RUN SUCCESSFULLY"
-
+remove_env
 ######################################################################
 ######################################################################
-
-
-
-###### Best-effort cleanup of test environment
-echo "\nBest-effort cleanup of test environment..."
-chmod -R u+w .test-cli
-rm -rf .test-cli
-echo "Test environment successfully removed!\n"
