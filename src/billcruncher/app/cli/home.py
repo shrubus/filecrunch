@@ -86,7 +86,6 @@ def move_home(args: argparse.Namespace) -> None:
 @exception_handler
 def update_home(args: argparse.Namespace) -> None:
     """Rebuild the contents of the home directory."""
-    print("TEST")
     build_home_dir(
         home_service=args.home_service,
         repo_service=args.repo_service,

@@ -94,7 +94,7 @@ def build_user_home_service(
     """
 
     home_service = UserHomeService(
-        config_file=state_root_service.path.config_file,
+        config_file=state_root_service.get_paths().config_file,
         mode=env.mode,
         default_dst=env.user_home_path,
         default_name=env.user_home_name,
@@ -118,9 +118,9 @@ def build_repository_service(
     (CLI, tests, future entry points).
     """
     data: BaseDataRepo[BaseFields] = storage.data_repo_cls(
-        dst=state_root_service.path.data, model_cls=BaseFields
+        dst=state_root_service.get_paths().data, model_cls=BaseFields
     )
     return RepoService(
-        file=storage.file_repo_cls(dst=state_root_service.path.files),
+        file=storage.file_repo_cls(dst=state_root_service.get_paths().files),
         data=data,
     )

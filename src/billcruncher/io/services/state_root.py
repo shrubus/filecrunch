@@ -63,8 +63,7 @@ class StateRootService:
             files=files,
         )
 
-    @property
-    def path(self) -> StateRootPaths:
+    def get_paths(self) -> StateRootPaths:
         """Read-only view of the canonical filesystem layout for this state-root."""
         return self._paths
 
@@ -96,7 +95,7 @@ class StateRootService:
         if not force:
             self._confirm_operation()
 
-        data_dir = self.path.data
+        data_dir = self.get_paths().data
         if data_dir and data_dir.is_dir():
             remove_io_tree(data_dir, parent_scope=DirScope.INTERNAL)
 

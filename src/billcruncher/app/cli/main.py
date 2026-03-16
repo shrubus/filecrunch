@@ -73,7 +73,9 @@ def main() -> None:
     rc = build_runtime_config()
 
     args.state_root = build_state_root_service(rc.env)
-    setup_logging(log_dir=args.state_root.path.logs, file="billcruncher.log", debug=args.debug)
+    setup_logging(
+        log_dir=args.state_root.get_paths().logs, file="billcruncher.log", debug=args.debug
+    )
 
     args.home_service = build_user_home_service(rc.env, args.state_root)
     args.repo_service = build_repository_service(rc.storage, args.state_root)
