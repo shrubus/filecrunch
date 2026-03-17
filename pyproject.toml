@@ -40,6 +40,7 @@ jupytext = "^1.19.1"
 matplotlib = "^3.10.8"
 types-tqdm = "^4.67.3.20260205"
 black = "^26.1.0"
+pip-licenses = "^5.5.1"
 
 [tool.poetry.group.test.dependencies]
 pytest = "^9.0.2"

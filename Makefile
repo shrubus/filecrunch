@@ -95,6 +95,14 @@ test:
 symilar:
 	@symilar $(shell find src/ -type f ! -path '*billcruncher/parse/layouts/*')
 
+
+## Generate the runtime dependency license inventory
+# Fails if any runtime dependency does not use an allowed open-source license
+.PHONY: deps-license-scan
+deps-license-scan:
+	./scripts/deps-license-scan.sh
+
+
 ## Pre-commit procedures
 # Soft diagnostics: run everything, never block
 .PHONY: precommit
@@ -105,8 +113,9 @@ precommit:
 	@$(MAKE) --no-print-directory symilar || true
 	@$(MAKE) --no-print-directory test || true
 	@$(MAKE) --no-print-directory test_cli || true
+	@$(MAKE) --no-print-directory deps-license-scan || true
 
-# Strict hook: block commits on any failure
+## Strict pre-commit hook: block commits on any failure
 .PHONY: git_precommit_hook
 git_precommit_hook:
 	@./scripts/git_enforce_staged.sh
@@ -116,8 +125,10 @@ git_precommit_hook:
 	@$(MAKE) lint 
 	@$(MAKE) symilar 
 	@$(MAKE) test 
+# Enforces runtime dependencies use allowed open-source licenses:
+	@$(MAKE) deps-license-scan
+# Enforces all changes and new files are staged:
 	@./scripts/git_enforce_staged.sh
-
 
 #################################################################################
 # Self Documenting Commands                                                     #
