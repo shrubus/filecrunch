@@ -48,6 +48,13 @@ remove_env() {
 ######################################################################
 ######################################################################
 
+
+###### Ensure environment is consistent with pyproject.toml 
+block "ENSURE POETRY ENVIRONMENT"
+loud poetry lock 
+loud poetry sync 
+
+
 ###### VERSION
 create_env
 
