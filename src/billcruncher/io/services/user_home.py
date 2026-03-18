@@ -11,10 +11,11 @@ import os
 from billcruncher import BillCruncherError
 
 from ..fs_permissions import (
-    initialize_dir,
-    remove_io_tree,
-    temporarily_writable,
+    DirScope,
     PathMode,
+    init_internal_dir,
+    remove_internal_tree,
+    temporarily_writable,
 )
 from ..config import read_config, write_config
 
@@ -44,8 +45,9 @@ class UserHomeService:
 
     def get_path(self) -> Path:
         """
-        Return the resolved user home directory <dst>/<name>, or None if no
-        parent directory can be resolved.
+        Return the resolved user home directory <dst>/<name>.
+
+        Raises UserHomeDirException if no canonical home exists.
         """
         dst, name = self._get_config()
         if dst is None or name is None:
@@ -135,7 +137,7 @@ class UserHomeService:
             msg = f"The home directory path provided already exists: {home}"
             raise UserHomeDirException(msg)
 
-        initialize_dir(home, self.mode)
+        init_internal_dir(home, mode=self.mode)
         self._set_config(dst, name)
         return home
 
@@ -204,7 +206,7 @@ class UserHomeService:
             msg = "The home directory does not exist: nothing to remove"
             raise UserHomeDirException(msg)
 
-        remove_io_tree(cfg_home)
+        remove_internal_tree(cfg_home, parent_scope=DirScope.EXTERNAL)
         self._set_config(None, None)
 
     def rename(self, name: str | None) -> Path:

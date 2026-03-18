@@ -12,7 +12,7 @@ import os
 from billcruncher.core.models import BaseFields
 from billcruncher.core.utils import hash_pdf
 from billcruncher.core.utils import sanitize_filesystem_name, FilesystemNameError
-from billcruncher.io import PathMode, temporarily_writable, initialize_dir
+from billcruncher.io import PathMode, temporarily_writable, project_directories
 
 
 def project_bill_file(
@@ -35,7 +35,10 @@ def project_bill_file(
         supplier = sanitize_filesystem_name(record.supplier, replace_spaces=True)
         acc_id = sanitize_filesystem_name(record.acc_id, remove_spaces=True)
     except FilesystemNameError as err:
-        msg = "Invalid supplier or account name for filesystem storage"
+        msg = (
+            f"Invalid supplier '{record.supplier}' or account id '{record.acc_id}' "
+            "for filesystem storage"
+        )
         raise FilesystemNameError(msg) from err
     year = record.start.date().strftime("%Y")
 
@@ -43,8 +46,11 @@ def project_bill_file(
     date_end = record.end.date().strftime("%Y%m%d")
     file_id = hash_pdf(file_path)[:8]
 
-    with temporarily_writable(home_root):
-        dirpath = initialize_dir(home_root / supplier / f"acc_{acc_id}" / year, mode)
+    dirpath = project_directories(
+        Path(f"{supplier}/acc_{acc_id}/{year}"),
+        into=home_root,
+        mode=mode,
+    )
 
     target = dirpath / f"{date_start}_{date_end}_{file_id}.pdf"
     if target.exists():

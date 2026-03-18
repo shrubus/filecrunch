@@ -10,7 +10,7 @@ from pathlib import Path
 from abc import ABC, abstractmethod
 from typing import Type
 
-from ..fs_permissions import PathMode, initialize_dir, temporarily_writable
+from ..fs_permissions import PathMode, init_internal_dir, temporarily_writable
 
 
 class BaseRepo[T](ABC):
@@ -25,7 +25,7 @@ class BaseRepo[T](ABC):
 
     def __init__(self, dst: Path, mode: PathMode = PathMode.READ) -> None:
         self.mode = mode
-        self.path = initialize_dir(dst / self.name, mode)
+        self.path = init_internal_dir(dst / self.name, mode=mode)
 
     @abstractmethod
     def dump(self, file_id: str, data: T) -> None:

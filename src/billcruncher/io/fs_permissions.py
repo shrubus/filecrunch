@@ -1,10 +1,10 @@
 """
-Create, remove, and modify BillCruncher-managed directories.
+Create, remove, and modify managed directories.
 
-This module defines the filesystem permission policy for internal
-BillCruncher directories (via canonical READ/WRITE PathMode values) and
-provides helper utilities for safely manipulating those directories,
-including temporary write access and recursive removal.
+This module defines the filesystem permission policy for internal directories
+(via canonical READ/WRITE PathMode values) and provides helper utilities
+for safely manipulating those directories, including temporary write access
+and recursive removal.
 """
 
 import os
@@ -22,8 +22,8 @@ class FilesystemPermissionError(FilesystemError):
 
 class DirScope(Enum):
     """
-    Classification of directories as BillCruncher-managed ('INTERNAL')
-    or external to the managed boundary ('EXTERNAL').
+    Classification of directories as managed ('INTERNAL') or external
+    to the managed boundary ('EXTERNAL').
     """
 
     INTERNAL = "internal"
@@ -32,7 +32,7 @@ class DirScope(Enum):
 
 class PathMode(Enum):
     """
-    Cannonical permission modes for internal directories. Each value encodes the octal
+    Canonical permission modes for internal directories. Each value encodes the octal
     permission bits to apply.
 
     READ mode prevents accidental edits, critical in user-facing directories.
@@ -45,39 +45,65 @@ class PathMode(Enum):
     WRITE = 0o700
 
 
-def initialize_dir(path: Path, mode: PathMode = PathMode.READ) -> Path:
+def init_internal_dir(path: Path, *, mode: PathMode) -> Path:
     """
-    Create the target directory if missing and apply the given permission mode.
-
-    Missing parent directories are created recursively using a safe default
-    permission mode (PathMode.READ). Only the target directory receives the
-    requested `mode`, which itself defaults to PathMode.READ.
+    Create an internally managed directory, applying the specified permission mode.
+    Raises a FilesystemError if path parent is not an existing directory or a
+    FilesystemPermissionError if parent permissions cannot be relaxed.
     """
 
     parent = path.parent
-
+    if not parent.exists():
+        raise FilesystemError(f"Parent directory '{parent}' does not exist.")
     if not parent.is_dir():
-        initialize_dir(parent, PathMode.READ)
+        raise FilesystemError(f"Parent '{parent}' is not a directory.")
 
     with temporarily_writable(parent):
         try:
-            path.mkdir(parents=True, exist_ok=True)
+            path.mkdir(exist_ok=True)
         except PermissionError as err:
-            msg = (
-                f"Cannot create directory at {path.absolute()}. "
-                f"Parent directory '{parent.absolute()}' is not writable."
-            )
+            msg = f"Cannot create directory at {path.resolve()}. Parent directory is not writable."
             raise FilesystemPermissionError(msg) from err
 
     os.chmod(path, mode=mode.value)
 
-    return path
+    return path.resolve()
 
 
-def remove_io_tree(path: Path, parent_scope: DirScope = DirScope.EXTERNAL) -> None:
+def project_directories(relative: Path, *, into: Path, mode: PathMode) -> Path:
     """
-    Recursively remove a managed directory tree with controlled permission
-    relaxation.
+    Project a relative directory path into an existing managed boundary.
+
+    Creates any missing directory components of `relative` under `into`, applying
+    the specified permission mode to each created directory.
+
+    `relative` must consist only of literal directory names (no '.', '..', '~', or
+    absolute paths). The boundary directory `into` must already exist.
+    """
+
+    if relative.is_absolute():
+        msg = f"Projection path should be relative: {relative}"
+        raise ValueError(msg)
+
+    invalid = {".", "..", "~"}
+    if not relative.parts or any(part in invalid for part in relative.parts):
+        raise ValueError(f"Projection path must consist only of directory names: {relative}")
+
+    if not into.is_dir():
+        raise FilesystemError(f"Cannot project directories into non-directory boundary: {into}")
+
+    if len(relative.parts) > 1:
+        parent = into / relative.parent
+        if not parent.is_dir():
+            project_directories(relative.parent, into=into, mode=mode)
+
+    return init_internal_dir(into / relative, mode=mode)
+
+
+def remove_internal_tree(path: Path, parent_scope: DirScope) -> None:
+    """
+    Recursively remove an internally managed directory tree with controlled
+    permission relaxation.
 
     By default, only the target directory is made temporarily writable. When
     `parent_scope` is `DirScope.INTERNAL`, the parent directory is treated as
@@ -92,7 +118,7 @@ def remove_io_tree(path: Path, parent_scope: DirScope = DirScope.EXTERNAL) -> No
     with temporarily_writable(permit_target):
         for subpath in path.iterdir():
             if subpath.is_dir():
-                remove_io_tree(subpath, parent_scope)
+                remove_internal_tree(subpath, parent_scope)
                 continue
             try:
                 with temporarily_writable(path):
@@ -109,7 +135,7 @@ def temporarily_writable(path: Path) -> Generator[None]:
     its original POSIX mode afterward.
 
     This helper operates purely at the filesystem level: it does not interpret
-    or enforce BillCruncher's canonical PathMode values. The caller must pass
+    or enforce canonical PathMode values. The caller must pass
     an existing directory whose permissions govern the intended operation.
     """
 

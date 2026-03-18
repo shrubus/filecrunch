@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from billcruncher import BillCruncherError
 
-from ..fs_permissions import initialize_dir, remove_io_tree
+from ..fs_permissions import init_internal_dir, remove_internal_tree
 from ..fs_permissions import PathMode, DirScope
 
 
@@ -31,8 +31,8 @@ class StateRootService:
 
     def __init__(self, root: Path, mode: PathMode):
         if not root.parent.is_dir():
-            no_dir_mgs = f"State-root parent directory must exist: {root.parent}"
-            raise StateRootError(no_dir_mgs)
+            no_dir_msg = f"State-root parent directory must exist: {root.parent}"
+            raise StateRootError(no_dir_msg)
         self.root = root
         self.mode = mode
         self._paths = self._initialize()
@@ -49,11 +49,11 @@ class StateRootService:
                     files/
 
         """
-        root = initialize_dir(self.root, self.mode)
+        root = init_internal_dir(self.root, mode=self.mode)
         config_file = root / "config.json"
-        logs = initialize_dir(root / "logs", PathMode.WRITE)
-        data = initialize_dir(root / "data", self.mode)
-        files = initialize_dir(data / "files", self.mode)
+        logs = init_internal_dir(root / "logs", mode=PathMode.WRITE)
+        data = init_internal_dir(root / "data", mode=self.mode)
+        files = init_internal_dir(data / "files", mode=self.mode)
 
         return StateRootPaths(
             root=root,
@@ -70,7 +70,7 @@ class StateRootService:
     def _confirm_operation(self) -> None:
         """Prompt the user for explicit confirmation before destructive operations."""
         confirm_msg = (
-            "DANGER: this command deletes internal databases and repositories. "
+            "DANGER: this command deletes internal state, including databases and repositories. "
             "Type 'yes' to continue: "
         )
         is_safe = input(confirm_msg)
@@ -83,7 +83,7 @@ class StateRootService:
             self._confirm_operation()
 
         if self.root.is_dir():
-            remove_io_tree(self.root)
+            remove_internal_tree(self.root, parent_scope=DirScope.EXTERNAL)
 
     def reset(self, force: bool = False) -> None:
         """Remove all contents from the state-root and rebuild it."""
@@ -97,7 +97,7 @@ class StateRootService:
 
         data_dir = self.get_paths().data
         if data_dir and data_dir.is_dir():
-            remove_io_tree(data_dir, parent_scope=DirScope.INTERNAL)
+            remove_internal_tree(data_dir, parent_scope=DirScope.INTERNAL)
 
-        initialize_dir(data_dir, self.mode)
+        init_internal_dir(data_dir, mode=self.mode)
         self._paths = self._initialize()
