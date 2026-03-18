@@ -48,11 +48,11 @@ def build_cli_argparser() -> argparse.ArgumentParser:
     return argparser
 
 
-def build_runtime_config() -> RuntimeConfig[BaseFields]:
+def build_runtime_config(state_root_name: str) -> RuntimeConfig[BaseFields]:
     """TODO"""
     return RuntimeConfig(
         env=EnvConfig(
-            state_root_path=resolve_state_root(),
+            state_root_path=resolve_state_root(name=state_root_name),
             user_home_path=Path.home(),
             user_home_name="billcrunched",
             mode=PathMode.READ,
@@ -70,7 +70,7 @@ def main() -> None:
     cli_argparser = build_cli_argparser()
     args = cli_argparser.parse_args()
 
-    rc = build_runtime_config()
+    rc = build_runtime_config(state_root_name="billcruncher")
 
     args.state_root = build_state_root_service(rc.env)
     setup_logging(

@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 
-def resolve_state_root() -> Path:
+def resolve_state_root(*, name: str) -> Path:
     """
     Resolve the default state root directory path for CLI usage.
 
@@ -14,12 +14,12 @@ def resolve_state_root() -> Path:
       1. $XDG_DATA_HOME/billcruncher if set
       2. ~/.local/share/billcruncher otherwise
     """
-    root = (
-        Path(xdg).expanduser() / "billcruncher"
+    parent = (
+        Path(xdg).expanduser()
         if (xdg := os.environ.get("XDG_DATA_HOME"))
-        else Path.home() / ".local" / "share" / "billcruncher"
+        else Path.home() / ".local" / "share"
     )
 
-    root.parent.mkdir(parents=True, exist_ok=True)
+    parent.mkdir(parents=True, exist_ok=True)
 
-    return root
+    return (parent / name).resolve()
