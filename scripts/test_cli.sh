@@ -93,7 +93,7 @@ create_env
 ### TEST DATA PROCESSING: INGESTION PIPELINE ###
 
 block "TEST DATA PROCESSING: INGESTION PIPELINE"
-loud billcruncher file process ./data/raw/sample # slow
+loud billcruncher --debug file process ./data/raw/sample # slow
 loud billcruncher file process ./data/raw/sample # fast
 
 count=$(find "$(billcruncher admin show --path files)" -type f | wc -l)
@@ -104,7 +104,7 @@ echo "\nNUMBER OF PERSISTED FILES $count\n"
 ### TEST DATA PROCESSING: HOME PROJECTION ###
 block "TEST DATA PROCESSING: HOME PROJECTION"
 billcruncher home create 
-loud billcruncher home update
+loud billcruncher --debug home update
 
 count=$(find "$(billcruncher home show)" -type f | wc -l)
 echo "\nNUMBER OF PROJECTED FILES $count\n"

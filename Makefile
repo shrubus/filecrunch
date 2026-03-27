@@ -44,6 +44,8 @@ clean_processed_data:
 	@find .state/ -type d -name "*db" -exec rm -rf {} +
 	@find data/ -type d -name "*crunched" -exec chmod +w {} +
 	@find data/ -type d -name "*crunched" -exec rm -rf {} +
+	@chmod -R u+w .test-cli 2>/dev/null|| true
+	@rm -rf .test-cli
 	@$(MAKE) --no-print-directory clean_log
 
 
