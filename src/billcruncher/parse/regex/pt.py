@@ -72,6 +72,8 @@ def to_float(value: str) -> float:
     """
     Convert Portuguese-formatted float strings into Python floats.
     """
+    if not value:
+        return
     cleaned = value.replace(" ", "").replace(".", "").replace(",", ".").strip()
     try:
         return float(cleaned)

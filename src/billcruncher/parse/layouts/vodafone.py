@@ -2,10 +2,13 @@
 Supplier-LAYOUT dependent parsing STRATEGIES.
 """
 
-from typing import Any
-import pandas as pd
+from typing import Any, Annotated
 
-from ..base import BaseBillParser, ConverterMap
+import pandas as pd
+from pydantic import BeforeValidator
+
+from billcruncher.core.models import BaseFields
+from ..base import BaseBillParser
 from ..regex import pt
 
 ########################################################
@@ -16,12 +19,17 @@ from ..regex import pt
 #### PARSING STRATEGIES
 
 
+class VodafoneInvoiceModel(BaseFields):
+    """Temporary model"""
+
+    total: Annotated[float, BeforeValidator(pt.to_float)]
+
+
 class Vodafone:  # pylint: disable=R0903
     """Supplier general configuration"""
 
     supplier = "Vodafone"
-
-    converters: ConverterMap = {float: pt.to_float, pd.Timestamp: pt.to_ddmmyyyy}
+    data_model = VodafoneInvoiceModel
 
     def postprocess(self, raw_data: dict[str, Any]) -> dict[str, Any]:
         """Infer the year for start and end period dates based on bill_date."""
@@ -36,7 +44,7 @@ class Vodafone:  # pylint: disable=R0903
         raw_start = raw_data["start"]
         if raw_start is not None:
             start_dt = pt.to_dd_month_yyyy(f"{raw_start} {bill_date.year}")
-        raw_data["start"] = start_dt
+        raw_data["start"] = start_dt.to_pydatetime() if start_dt else start_dt
 
         # --- END DATE
         raw_end = raw_data["end"]
@@ -44,7 +52,7 @@ class Vodafone:  # pylint: disable=R0903
             end_dt = pt.to_dd_month_yyyy(f"{raw_end} {bill_date.year}")
             if start_dt and end_dt and end_dt < start_dt:
                 end_dt = end_dt + pd.DateOffset(years=1)
-            raw_data["end"] = end_dt
+            raw_data["end"] = end_dt.to_pydatetime() if end_dt else end_dt
 
         return raw_data
 
