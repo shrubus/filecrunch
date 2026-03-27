@@ -39,7 +39,7 @@ def build_cli_argparser() -> argparse.ArgumentParser:
     argparser = argparse.ArgumentParser()
     argparser.add_argument("-v", "--version", action="version", version=version("billcruncher"))
     argparser.add_argument("--debug", action="store_true", help="Debug mode")
-    domains = argparser.add_subparsers(dest="domain", required=True, metavar="")
+    domains = argparser.add_subparsers(dest="domain", required=True, metavar="COMMAND")
 
     admin.register(domains)
     home.register(domains)
