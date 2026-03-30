@@ -6,16 +6,10 @@ common across all suppliers. The supplier specific schemas should extend the bas
 from datetime import datetime
 from typing import Self, Any
 
-from pydantic import BaseModel, model_validator, ValidationError
-
-from billcruncher import BillCruncherError
+from pydantic import BaseModel, model_validator
 
 
-class MissingFieldException(BillCruncherError):
-    """Exception raised if required fields are None"""
-
-
-class BaseFields(BaseModel):
+class InvoiceModel(BaseModel):
     """Schema definition for extracted base fields. All fields are required"""
 
     supplier: str
@@ -24,12 +18,6 @@ class BaseFields(BaseModel):
     end: datetime
     total: float
     is_credit: bool
-
-    def __init__(self, **data):
-        try:
-            super().__init__(**data)
-        except ValidationError as e:
-            raise MissingFieldException("Temporary validation Error") from e
 
     @model_validator(mode="after")
     def normalize_credit_total(self) -> Self:

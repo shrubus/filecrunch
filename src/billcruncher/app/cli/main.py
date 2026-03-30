@@ -16,7 +16,9 @@ from importlib.metadata import version
 from billcruncher.logging import setup_logging
 from billcruncher.io import PathMode
 from billcruncher.io.storage import PdfFileRepo, JsonDataRepo
-from billcruncher.core import BaseFields
+from billcruncher.parse import load_layouts
+from billcruncher.domain.bills import layouts
+from billcruncher.domain.bills.models import InvoiceModel
 
 from ..runtime import (
     RuntimeConfig,
@@ -48,7 +50,7 @@ def build_cli_argparser() -> argparse.ArgumentParser:
     return argparser
 
 
-def build_runtime_config(state_root_name: str) -> RuntimeConfig[BaseFields]:
+def build_runtime_config(state_root_name: str) -> RuntimeConfig[InvoiceModel]:
     """TODO"""
     return RuntimeConfig(
         env=EnvConfig(
@@ -59,7 +61,7 @@ def build_runtime_config(state_root_name: str) -> RuntimeConfig[BaseFields]:
         ),
         storage=StorageConfig(
             file_repo_cls=PdfFileRepo,
-            data_repo_cls=JsonDataRepo[BaseFields],
+            data_repo_cls=JsonDataRepo[InvoiceModel],
         ),
     )
 
@@ -79,6 +81,7 @@ def main() -> None:
 
     args.home_service = build_user_home_service(rc.env, args.state_root)
     args.repo_service = build_repository_service(rc.storage, args.state_root)
+    args.parser_registry = load_layouts(layouts)
 
     try:
         args.func(args)  # dispatch

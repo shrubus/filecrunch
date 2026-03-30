@@ -2,19 +2,19 @@
 
 import importlib
 import pkgutil
+from types import ModuleType
 
 from .base import BaseBillParser
-from . import layouts
 
 
-def load_layouts() -> list[type[BaseBillParser]]:
+def load_layouts(pkg: ModuleType) -> list[type[BaseBillParser]]:
     """Import all parser modules from layouts package and return all parser classes."""
 
-    bill_parsers: list[type[BaseBillParser]] = []
+    parser_registry: list[type[BaseBillParser]] = []
 
     # auto-discover modules inside parse/layouts/
-    for module_info in pkgutil.iter_modules(layouts.__path__):
-        module = importlib.import_module(f"{layouts.__name__}.{module_info.name}")
+    for module_info in pkgutil.iter_modules(pkg.__path__):
+        module = importlib.import_module(f"{pkg.__name__}.{module_info.name}")
 
         # collect parser classes
         for attr in module.__dict__.values():
@@ -23,6 +23,6 @@ def load_layouts() -> list[type[BaseBillParser]]:
                 and issubclass(attr, BaseBillParser)
                 and attr is not BaseBillParser
             ):
-                bill_parsers.append(attr)
+                parser_registry.append(attr)
 
-    return bill_parsers
+    return parser_registry

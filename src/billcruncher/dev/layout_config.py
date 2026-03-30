@@ -7,11 +7,12 @@ from typing import Any
 from pathlib import Path
 from collections.abc import Generator
 
+from pydantic import BaseModel
+
 from billcruncher.app.ingest_pipeline import _process_file
-from billcruncher.parse.parser import parse_bill, MissingLayoutException
+from billcruncher.parse.parser import parse_file, MissingLayoutException
 from billcruncher.parse.pdf_extract import extract_pdf_text, PdfReadingError
 from billcruncher.core import hash_pdf
-from billcruncher.core.models import BaseFields
 from billcruncher.core.utils.text import is_word_in_text
 from billcruncher.io.storage import PdfFileRepo, JsonDataRepo
 from billcruncher.io.services import RepoService
@@ -81,7 +82,7 @@ def find_no_layout_bill(
         skip_suppliers = set()
 
     repo_service = RepoService(
-        data=JsonDataRepo(state_root, BaseFields),
+        data=JsonDataRepo(state_root, BaseModel),
         file=PdfFileRepo(state_root),
     )
 
@@ -120,7 +121,7 @@ def find_no_layout_bill(
                 src=src,
                 repo_service=repo_service,
                 build_id=hash_pdf,
-                parse_file=parse_bill,
+                parse_file=parse_file,
                 reparse=reparse,
             )
 

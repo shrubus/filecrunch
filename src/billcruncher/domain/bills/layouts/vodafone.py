@@ -7,9 +7,10 @@ from typing import Any, Annotated
 import pandas as pd
 from pydantic import BeforeValidator
 
-from billcruncher.core.models import BaseFields
-from ..base import BaseBillParser
-from ..regex import pt
+from billcruncher.parse.base import BaseBillParser
+from billcruncher.parse.regex import pt
+
+from ..models import InvoiceModel
 
 ########################################################
 #### STANDARD REGEX PATTERNS
@@ -19,7 +20,7 @@ from ..regex import pt
 #### PARSING STRATEGIES
 
 
-class VodafoneInvoiceModel(BaseFields):
+class VodafoneInvoiceModel(InvoiceModel):
     """Temporary model"""
 
     total: Annotated[float, BeforeValidator(pt.to_float)]

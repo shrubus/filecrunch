@@ -9,7 +9,8 @@ from pathlib import Path
 import shutil
 import os
 
-from billcruncher.core.models import BaseFields
+from .models import InvoiceModel
+
 from billcruncher.core.utils import hash_pdf
 from billcruncher.core.utils import sanitize_filesystem_name, FilesystemNameError
 from billcruncher.io import PathMode, temporarily_writable, project_directories
@@ -19,7 +20,7 @@ def project_bill_file(
     *,
     file_path: Path,
     home_root: Path,
-    record: BaseFields,
+    record: InvoiceModel,
     mode: PathMode = PathMode.READ,
 ) -> Path:
     """

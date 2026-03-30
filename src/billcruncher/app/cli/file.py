@@ -12,7 +12,7 @@ from pathlib import Path
 from functools import wraps
 
 from billcruncher.core import hash_pdf
-from billcruncher.parse import parse_bill
+from billcruncher.parse import parse_file
 from ..ingest_pipeline import process_files
 from .common import make_progress_bar, DomainType, BillCruncherAction
 
@@ -48,7 +48,8 @@ def process_directory(args: argparse.Namespace) -> None:
             src=Path(src),
             repo_service=args.repo_service,
             build_id=hash_pdf,
-            parse_file=parse_bill,
+            parse_file=parse_file,
+            parser_registry=args.parser_registry,
             reparse=args.reparse,
             on_progress=make_progress_bar,
         )

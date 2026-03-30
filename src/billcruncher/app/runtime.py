@@ -14,12 +14,14 @@ import logging
 from pathlib import Path
 from dataclasses import dataclass
 
-from billcruncher.core.models import BaseFields
+from pydantic import BaseModel
+
 from billcruncher.io import PathMode
 from billcruncher.io.storage import BaseFileRepo, BaseDataRepo
 
 from billcruncher.io.services import StateRootService, UserHomeService, RepoService
 from billcruncher.io.services import StateRootError
+from billcruncher.domain.bills.models import InvoiceModel
 
 logger = logging.getLogger(__name__)
 
@@ -104,8 +106,8 @@ def build_user_home_service(
 
 
 def build_repository_service(
-    storage: StorageConfig[BaseFields], state_root_service: StateRootService
-) -> RepoService[BaseFields]:
+    storage: StorageConfig[BaseModel], state_root_service: StateRootService
+) -> RepoService[BaseModel]:
     """
     Construct the RepoService for the current runtime.
 
@@ -117,8 +119,8 @@ def build_repository_service(
     This function performs no fallback logic and must be invoked only by composition roots
     (CLI, tests, future entry points).
     """
-    data: BaseDataRepo[BaseFields] = storage.data_repo_cls(
-        dst=state_root_service.get_paths().data, model_cls=BaseFields
+    data: BaseDataRepo[BaseModel] = storage.data_repo_cls(
+        dst=state_root_service.get_paths().data, model_cls=InvoiceModel
     )
     return RepoService(
         file=storage.file_repo_cls(dst=state_root_service.get_paths().files),

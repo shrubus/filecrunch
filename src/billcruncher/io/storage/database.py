@@ -7,13 +7,13 @@ import json
 
 import pandas as pd
 
-from billcruncher.core.models import BaseFields
+from pydantic import BaseModel
 
 from ..fs_permissions import temporarily_writable
 from .base import BaseDataRepo
 
 
-class JsonDataRepo[T: BaseFields](BaseDataRepo[T]):
+class JsonDataRepo[T: BaseModel](BaseDataRepo[T]):
     """
     /!\\ TEMPORARY /!\\
     

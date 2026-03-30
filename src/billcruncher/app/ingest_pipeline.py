@@ -6,7 +6,7 @@ from typing import Callable
 
 from billcruncher.core.utils import TextNormalizationError
 from billcruncher.io.services import RepoService
-from billcruncher.parse import ParsingException
+from billcruncher.parse import BaseBillParser, ParsingException
 
 logger = logging.getLogger(__name__)
 
@@ -16,7 +16,8 @@ def _process_file[T](  # pylint: disable=R0913, R0917
     src: Path,
     repo_service: RepoService[T],
     build_id: Callable[[Path], str],
-    parse_file: Callable[[Path, Path], T],
+    parse_file: Callable[[list[type[BaseBillParser]], Path, Path], T],
+    parser_registry: list[type[BaseBillParser]],
     reparse: bool = False,
 ) -> T:
     """
@@ -33,7 +34,7 @@ def _process_file[T](  # pylint: disable=R0913, R0917
 
     record = data_repo.load(file_id)
     if record is None or reparse:
-        record = parse_file(file_path, src)
+        record = parse_file(parser_registry, file_path, src)
         data_repo.dump(file_id, data=record)
 
     if not file_repo.exists(file_id):
@@ -46,7 +47,8 @@ def process_files[T](  # pylint: disable=R0913, R0914, R0917
     src: Path,
     repo_service: RepoService[T],
     build_id: Callable[[Path], str],
-    parse_file: Callable[[Path, Path], T],
+    parse_file: Callable[[list[type[BaseBillParser]], Path, Path], T],
+    parser_registry: list[type[BaseBillParser]],
     reparse: bool = False,
     on_progress: Callable[[int], Callable[[int], None]] | None = None,
 ) -> list[T]:
@@ -76,6 +78,7 @@ def process_files[T](  # pylint: disable=R0913, R0914, R0917
                 repo_service=repo_service,
                 build_id=build_id,
                 parse_file=parse_file,
+                parser_registry=parser_registry,
                 reparse=reparse,
             )
         except ParsingException as exc:
@@ -86,7 +89,7 @@ def process_files[T](  # pylint: disable=R0913, R0914, R0917
             continue
         except Exception as exc:  # pylint: disable=broad-exception-caught
             logger.exception("Unexpected error parsing %s: %s", relative_path, exc)
-            continue
+            raise
 
         # record info
         records.append(record)

@@ -5,9 +5,8 @@ from abc import ABC, abstractmethod
 from typing import Callable, Any
 import logging
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 from billcruncher.core.utils import is_word_in_text
-from billcruncher.core.models import BaseFields, MissingFieldException
 
 from .exceptions import FieldParsingException, PostprocessException  # , ConverterException
 
@@ -22,13 +21,13 @@ class BaseBillParser(ABC):
     """Template for supplier/layout specific bill parsers."""
 
     supplier: str
-    data_model: BaseModel
+    data_model: type[BaseModel]
     is_credit: bool = False
 
     def __init__(self, pdf_text: str, pdf_path_str: str) -> None:
         self.pdf_text = pdf_text
         self.pdf_path_str = pdf_path_str
-        self._data: BaseFields | None = None
+        self._data: BaseModel | None = None
 
     # ------------------------------------------------------------
     # Declarative interface for subclasses
@@ -59,7 +58,7 @@ class BaseBillParser(ABC):
         """
         return raw_data
 
-    def parse(self) -> BaseFields:
+    def parse(self) -> BaseModel:
         """Extract all fields and return a populated data model"""
         if self._data is not None:
             return self._data
@@ -89,7 +88,7 @@ class BaseBillParser(ABC):
         except FieldParsingException as exc:
             logger.debug("Layout mismatch for %s: %s", self.pdf_path_str, exc)
             return False
-        except MissingFieldException:
+        except ValidationError:
             return False
 
         return True
