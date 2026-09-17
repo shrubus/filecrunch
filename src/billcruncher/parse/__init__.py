@@ -6,13 +6,13 @@ semantic exceptions. All other modules under `parse` are internal
 implementation details.
 """
 
-from .base import BaseBillParser
+from .base import BaseParser
 from .parser import parse_file
 from .registry import load_layouts
 from .exceptions import ParsingException
 
 __all__ = [
-    "BaseBillParser",
+    "BaseParser",
     "parse_file",
     "load_layouts",
     "ParsingException",

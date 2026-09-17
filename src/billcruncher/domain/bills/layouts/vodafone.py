@@ -7,7 +7,7 @@ from typing import Any, Annotated
 import pandas as pd
 from pydantic import BeforeValidator
 
-from billcruncher.parse.base import BaseBillParser
+from billcruncher.parse.base import BaseParser
 from billcruncher.parse.regex import pt
 
 from ..models import InvoiceModel
@@ -58,7 +58,7 @@ class Vodafone:  # pylint: disable=R0903
         return raw_data
 
 
-class VodafoneInvoiceV1(Vodafone, BaseBillParser):
+class VodafoneInvoiceV1(Vodafone, BaseParser):
     """Parser for vodafone internet bills"""
 
     @property
@@ -72,7 +72,7 @@ class VodafoneInvoiceV1(Vodafone, BaseBillParser):
         }
 
 
-class VodafoneInvoiceV2(Vodafone, BaseBillParser):
+class VodafoneInvoiceV2(Vodafone, BaseParser):
     """Parser for vodafone internet bills"""
 
     @property
@@ -86,7 +86,7 @@ class VodafoneInvoiceV2(Vodafone, BaseBillParser):
         }
 
 
-class VodafoneInvoiceV3(Vodafone, BaseBillParser):
+class VodafoneInvoiceV3(Vodafone, BaseParser):
     """Parser for vodafone internet bills"""
 
     @property
@@ -100,7 +100,7 @@ class VodafoneInvoiceV3(Vodafone, BaseBillParser):
         }
 
 
-class VodafoneCreditNote(Vodafone, BaseBillParser):
+class VodafoneCreditNote(Vodafone, BaseParser):
     """Parser for vodafone internet bills"""
 
     is_credit = True

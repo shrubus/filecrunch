@@ -17,7 +17,7 @@ type ConverterMap = dict[type, Converter | None]
 logger = logging.getLogger(__name__)
 
 
-class BaseBillParser(ABC):
+class BaseParser(ABC):
     """Template for supplier/layout specific bill parsers."""
 
     supplier: str
@@ -77,7 +77,7 @@ class BaseBillParser(ABC):
         self._data = self.data_model(**raw_data)
         return self._data
 
-    def is_layout_of(self) -> bool:
+    def is_match(self) -> bool:
         """Check if this parser matches the PDF layout"""
 
         if not is_word_in_text(self.supplier, self.pdf_text):

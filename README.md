@@ -7,7 +7,7 @@ src/billcruncher/
 ├── main.py
 │
 ├── parse/
-│   ├── base.py                  # BaseBillParser (template method)
+│   ├── base.py                  # BaseParser (template method)
 │   ├── factory.py               # BillParserFactory: selects the right parser
 │   ├── registry.py              # Central registry of supplier parsers
 │   └── layouts/                 # Supplier‑specific layout parsing strategies

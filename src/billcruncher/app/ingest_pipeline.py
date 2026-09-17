@@ -6,7 +6,7 @@ from typing import Callable
 
 from billcruncher.core.utils import TextNormalizationError
 from billcruncher.io.services import RepoService
-from billcruncher.parse import BaseBillParser, ParsingException
+from billcruncher.parse import BaseParser, ParsingException
 
 logger = logging.getLogger(__name__)
 
@@ -16,8 +16,8 @@ def _process_file[T](  # pylint: disable=R0913, R0917
     src: Path,
     repo_service: RepoService[T],
     build_id: Callable[[Path], str],
-    parse_file: Callable[[list[type[BaseBillParser]], Path, Path], T],
-    parser_registry: list[type[BaseBillParser]],
+    parse_file: Callable[[list[type[BaseParser]], Path, Path], T],
+    parser_registry: list[type[BaseParser]],
     reparse: bool = False,
 ) -> T:
     """
@@ -47,8 +47,8 @@ def process_files[T](  # pylint: disable=R0913, R0914, R0917
     src: Path,
     repo_service: RepoService[T],
     build_id: Callable[[Path], str],
-    parse_file: Callable[[list[type[BaseBillParser]], Path, Path], T],
-    parser_registry: list[type[BaseBillParser]],
+    parse_file: Callable[[list[type[BaseParser]], Path, Path], T],
+    parser_registry: list[type[BaseParser]],
     reparse: bool = False,
     on_progress: Callable[[int], Callable[[int], None]] | None = None,
 ) -> list[T]:

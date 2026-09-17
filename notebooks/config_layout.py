@@ -65,7 +65,7 @@ if bill_content:
 
         bill_parser = repsol.RepsolInvoiceV1(bill_content, bill_path)
         pp(bill_parser.parse())
-        print(f"Parser is the correct bill layout: ({bill_parser.is_layout_of()}")
+        print(f"Parser is the correct bill layout: ({bill_parser.is_match()}")
 
     except ImportError:
         print("Create new layout")
