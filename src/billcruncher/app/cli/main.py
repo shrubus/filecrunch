@@ -60,6 +60,7 @@ def build_runtime_config(state_root_name: str) -> RuntimeConfig[InvoiceModel]:
             mode=PathMode.READ,
         ),
         storage=StorageConfig(
+            model_cls=InvoiceModel,
             file_repo_cls=PdfFileRepo,
             data_repo_cls=JsonDataRepo[InvoiceModel],
         ),

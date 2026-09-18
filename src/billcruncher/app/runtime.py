@@ -21,7 +21,6 @@ from billcruncher.io.storage import BaseFileRepo, BaseDataRepo
 
 from billcruncher.io.services import StateRootService, UserHomeService, RepoService
 from billcruncher.io.services import StateRootError
-from billcruncher.domain.bills.models import InvoiceModel
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +39,7 @@ class EnvConfig:
 class StorageConfig[T]:
     """TODO"""
 
+    model_cls: type[T]
     file_repo_cls: type[BaseFileRepo]
     data_repo_cls: type[BaseDataRepo[T]]
 
@@ -105,9 +105,9 @@ def build_user_home_service(
     return home_service
 
 
-def build_repository_service(
-    storage: StorageConfig[BaseModel], state_root_service: StateRootService
-) -> RepoService[BaseModel]:
+def build_repository_service[T: BaseModel](
+    storage: StorageConfig[T], state_root_service: StateRootService
+) -> RepoService[T]:
     """
     Construct the RepoService for the current runtime.
 
@@ -119,8 +119,8 @@ def build_repository_service(
     This function performs no fallback logic and must be invoked only by composition roots
     (CLI, tests, future entry points).
     """
-    data: BaseDataRepo[BaseModel] = storage.data_repo_cls(
-        dst=state_root_service.get_paths().data, model_cls=InvoiceModel
+    data: BaseDataRepo[T] = storage.data_repo_cls(
+        dst=state_root_service.get_paths().data, model_cls=storage.model_cls
     )
     return RepoService(
         file=storage.file_repo_cls(dst=state_root_service.get_paths().files),

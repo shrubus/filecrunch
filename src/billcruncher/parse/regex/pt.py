@@ -68,12 +68,12 @@ RE_NUMBER_DOT = (
 # ------------------------------------------------------------
 
 
-def to_float(value: str) -> float:
+def to_float(value: str | None) -> float | None:
     """
     Convert Portuguese-formatted float strings into Python floats.
     """
-    if not value:
-        return
+    if value is None:
+        return None
     cleaned = value.replace(" ", "").replace(".", "").replace(",", ".").strip()
     try:
         return float(cleaned)

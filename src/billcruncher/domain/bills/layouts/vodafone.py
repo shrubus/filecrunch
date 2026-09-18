@@ -5,7 +5,7 @@ Supplier-LAYOUT dependent parsing STRATEGIES.
 from typing import Any, Annotated
 
 import pandas as pd
-from pydantic import BeforeValidator
+from pydantic import BeforeValidator, BaseModel
 
 from billcruncher.parse.base import BaseParser
 from billcruncher.parse.regex import pt
@@ -30,7 +30,7 @@ class Vodafone:  # pylint: disable=R0903
     """Supplier general configuration"""
 
     supplier = "Vodafone"
-    data_model = VodafoneInvoiceModel
+    data_model: type[BaseModel] = VodafoneInvoiceModel
 
     def postprocess(self, raw_data: dict[str, Any]) -> dict[str, Any]:
         """Infer the year for start and end period dates based on bill_date."""

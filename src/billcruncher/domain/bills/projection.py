@@ -9,11 +9,11 @@ from pathlib import Path
 import shutil
 import os
 
-from .models import InvoiceModel
-
 from billcruncher.core.utils import hash_pdf
-from billcruncher.core.utils import sanitize_filesystem_name, FilesystemNameError
 from billcruncher.io import PathMode, temporarily_writable, project_directories
+from billcruncher.core.utils import sanitize_filesystem_name, FilesystemNameError
+
+from .models import InvoiceModel
 
 
 def project_bill_file(

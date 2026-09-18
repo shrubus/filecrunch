@@ -35,7 +35,7 @@ class JsonDataRepo[T: BaseModel](BaseDataRepo[T]):
             "parsed_at": pd.Timestamp.now().isoformat(),
         }
         payload = {
-            "data": self._model_cls.to_json(data),
+            "data": data.model_dump(mode="json"),
             "metadata": metadata,
         }
 
@@ -54,7 +54,7 @@ class JsonDataRepo[T: BaseModel](BaseDataRepo[T]):
         with json_path.open("r", encoding="utf-8") as fp:
             payload = json.load(fp)
 
-        return self._model_cls.from_json(payload["data"])
+        return self._model_cls.model_validate(payload["data"])
 
     def exists(self, file_id: str) -> bool:
         """Return True if the JSON file exists for bill_id."""

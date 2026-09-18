@@ -8,7 +8,6 @@ import shutil
 import os
 from pathlib import Path
 from abc import ABC, abstractmethod
-from typing import Type
 
 from ..fs_permissions import PathMode, init_internal_dir, temporarily_writable
 
@@ -91,6 +90,6 @@ class BaseFileRepo(BaseRepo[Path]):
 class BaseDataRepo[T](BaseRepo[T]):
     """Base class for repositories that store structured parsed data."""
 
-    def __init__(self, dst: Path, model_cls: Type[T]) -> None:
+    def __init__(self, dst: Path, model_cls: type[T]) -> None:
         super().__init__(dst)
         self._model_cls = model_cls
