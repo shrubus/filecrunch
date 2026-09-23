@@ -4,7 +4,7 @@ from pathlib import Path
 import logging
 from typing import Callable
 
-from billcruncher.core.utils import TextNormalizationError
+from billcruncher.core import TextNormalizationError
 from billcruncher.io.services import RepoService
 from billcruncher.parse import BaseParser, ParsingException
 

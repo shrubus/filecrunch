@@ -14,8 +14,8 @@ from billcruncher.parse import load_layouts, parse_file
 from billcruncher.parse.parser import MissingLayoutException
 from billcruncher.parse.pdf_extract import extract_pdf_text, PdfReadingError
 from billcruncher.domain.bills import layouts
-from billcruncher.core import hash_pdf
-from billcruncher.core.utils.text import is_word_in_text
+from billcruncher.core import gen_id
+from billcruncher.core.text import is_word_in_text
 from billcruncher.io.storage import PdfFileRepo, JsonDataRepo
 from billcruncher.io.services import RepoService
 
@@ -94,7 +94,7 @@ def find_no_layout_bill(
             continue
 
         # pass if already parsed
-        bill_hash = hash_pdf(pdf_path)
+        bill_hash = gen_id(pdf_path)
         bill_json = state_root / f"{bill_hash}.json"
         if not reparse and bill_json.exists():
             continue
@@ -122,7 +122,7 @@ def find_no_layout_bill(
                 file_path=pdf_path,
                 src=src,
                 repo_service=repo_service,
-                build_id=hash_pdf,
+                build_id=gen_id,
                 parse_file=parse_file,
                 parser_registry=load_layouts(pkg=layouts),
                 reparse=reparse,

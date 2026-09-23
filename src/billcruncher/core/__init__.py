@@ -1,19 +1,11 @@
 """
-Public API surface for the BillCruncher domain layer.
-
-This module exposes only the stable, high-level domain concepts:
-- Domain utilities (hashing, text normalization, path sanitization)
-
-All other modules under `core` are internal implementation details.
+Public API surface for core layer: text normalization and search, path sanitization
 """
 
-# Exceptions (public)
-from .utils import TextNormalizationError, FilesystemNameError
-
 # Domain utilities
-from .utils.hash import hash_pdf
-from .utils.text import normalize_pdf_text
-from .utils.path import sanitize_filesystem_name
+from .hash import gen_id
+from .text import normalize_pdf_text, is_word_in_text, TextNormalizationError
+from .path import sanitize_filesystem_name, FilesystemNameError
 
 __all__ = [
     #
@@ -22,8 +14,9 @@ __all__ = [
     "FilesystemNameError",
     #
     # Domain utilities
-    "hash_pdf",
+    "gen_id",
     "normalize_pdf_text",
+    "is_word_in_text",
     "TextNormalizationError",
     "sanitize_filesystem_name",
     "FilesystemNameError",

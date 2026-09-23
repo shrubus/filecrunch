@@ -9,9 +9,9 @@ from pathlib import Path
 import shutil
 import os
 
-from billcruncher.core.utils import hash_pdf
+from billcruncher.core import gen_id
 from billcruncher.io import PathMode, temporarily_writable, project_directories
-from billcruncher.core.utils import sanitize_filesystem_name, FilesystemNameError
+from billcruncher.core import sanitize_filesystem_name, FilesystemNameError
 
 from .models import InvoiceModel
 
@@ -45,7 +45,7 @@ def project_bill_file(
 
     date_start = record.start.date().strftime("%Y%m%d")
     date_end = record.end.date().strftime("%Y%m%d")
-    file_id = hash_pdf(file_path)[:8]
+    file_id = gen_id(file_path)[:8]
 
     dirpath = project_directories(
         Path(f"{supplier}/acc_{acc_id}/{year}"),

@@ -6,7 +6,7 @@ import logging
 from typing import Callable
 
 from billcruncher.io.services import UserHomeService, RepoService
-from billcruncher.core.utils import FilesystemNameError
+from billcruncher.core import FilesystemNameError
 
 from .protocols import ProjectFile
 
