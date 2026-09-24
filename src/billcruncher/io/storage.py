@@ -1,18 +1,48 @@
 """
-Specific implementations of file and data repositories.
+Defines classes that represent and manage persistent storage of files and extracted data
 """
 
-from pathlib import Path
-import json
 import shutil
 import os
-import pandas as pd
+import json
+from pathlib import Path
+from datetime import datetime
+from abc import ABC, abstractmethod
 
 from pydantic import BaseModel
 
+from .fs_permissions import PathMode, init_internal_dir, temporarily_writable
 
-from ..fs_permissions import temporarily_writable
-from .base import BaseRepo
+
+class BaseRepo[T](ABC):
+    """
+    Abstract base class for all file storage backends.
+
+    Each backend stores artifacts keyed by file_id and exposes a normalized
+    lifecycle: dump, load, exists, list_ids.
+    """
+
+    name: str
+
+    def __init__(self, dst: Path, mode: PathMode = PathMode.READ) -> None:
+        self.mode = mode
+        self.path = init_internal_dir(dst / self.name, mode=mode)
+
+    @abstractmethod
+    def dump(self, file_id: str, data: T) -> None:
+        """Persist an artifact for the given file_id."""
+
+    @abstractmethod
+    def load(self, file_id: str) -> T | None:
+        """Load the artifact for file_id, or return None if missing."""
+
+    @abstractmethod
+    def exists(self, file_id: str) -> bool:
+        """Return True if an artifact for file_id exists."""
+
+    @abstractmethod
+    def list_ids(self) -> list[str]:
+        """Return all file_ids stored in this backend."""
 
 
 class FileRepo(BaseRepo[Path]):
@@ -25,7 +55,7 @@ class FileRepo(BaseRepo[Path]):
 
     """
 
-    name: str = "files"
+    name: str = "bills"
     extension: str = "pdf"
 
     @property
@@ -84,7 +114,7 @@ class JsonDataRepo[T: BaseModel](BaseRepo[T]):
         metadata = {
             "type": type(data).__name__,
             "pdf_hash": file_id,
-            "parsed_at": pd.Timestamp.now().isoformat(),
+            "parsed_at": datetime.now().isoformat(),
         }
         payload = {
             "data": data.model_dump(mode="json"),
