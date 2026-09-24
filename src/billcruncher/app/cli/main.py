@@ -15,7 +15,7 @@ from importlib.metadata import version
 
 from billcruncher.logging import setup_logging
 from billcruncher.io import PathMode
-from billcruncher.io.storage import PdfFileRepo, JsonDataRepo
+from billcruncher.io.storage import FileRepo, JsonDataRepo
 from billcruncher.parse import load_layouts
 from billcruncher.domain.bills import layouts
 from billcruncher.domain.bills.models import InvoiceModel
@@ -61,7 +61,7 @@ def build_runtime_config(state_root_name: str) -> RuntimeConfig[InvoiceModel]:
         ),
         storage=StorageConfig(
             model_cls=InvoiceModel,
-            file_repo_cls=PdfFileRepo,
+            file_repo_cls=FileRepo,
             data_repo_cls=JsonDataRepo[InvoiceModel],
         ),
     )

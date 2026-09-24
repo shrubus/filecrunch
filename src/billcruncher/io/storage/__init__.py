@@ -6,16 +6,13 @@ backends used by the IO layer. File repositories and data repositories
 are organized under the `storage` package.
 """
 
-from .base import BaseRepo, BaseDataRepo, BaseFileRepo
-from .database import JsonDataRepo
-from .files import PdfFileRepo
+from .base import BaseRepo
+from .repo import JsonDataRepo, FileRepo
 
 __all__ = [
     # repository templates
     "BaseRepo",
-    "BaseDataRepo",
-    "BaseFileRepo",
     # concrete implementations
     "JsonDataRepo",
-    "PdfFileRepo",
+    "FileRepo",
 ]

@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pydantic import BaseModel
 
 from billcruncher.io import PathMode
-from billcruncher.io.storage import BaseFileRepo, BaseDataRepo
+from billcruncher.io.storage import FileRepo, JsonDataRepo
 
 from billcruncher.io.services import StateRootService, UserHomeService, RepoService
 from billcruncher.io.services import StateRootError
@@ -36,16 +36,16 @@ class EnvConfig:
 
 
 @dataclass(frozen=True)
-class StorageConfig[T]:
+class StorageConfig[T: BaseModel]:
     """TODO"""
 
     model_cls: type[T]
-    file_repo_cls: type[BaseFileRepo]
-    data_repo_cls: type[BaseDataRepo[T]]
+    file_repo_cls: type[FileRepo]
+    data_repo_cls: type[JsonDataRepo[T]]
 
 
 @dataclass(frozen=True)
-class RuntimeConfig[T]:
+class RuntimeConfig[T: BaseModel]:
     """
     Declarative runtime policy used to construct the environment services (StateRootService,
     UserHomeService) and the infrastructure service (RepoService). It defines the parameters
@@ -119,7 +119,7 @@ def build_repository_service[T: BaseModel](
     This function performs no fallback logic and must be invoked only by composition roots
     (CLI, tests, future entry points).
     """
-    data: BaseDataRepo[T] = storage.data_repo_cls(
+    data: JsonDataRepo[T] = storage.data_repo_cls(
         dst=state_root_service.get_paths().data, model_cls=storage.model_cls
     )
     return RepoService(

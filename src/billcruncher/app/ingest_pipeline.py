@@ -4,6 +4,8 @@ from pathlib import Path
 import logging
 from typing import Callable
 
+from pydantic import BaseModel
+
 from billcruncher.core import TextNormalizationError
 from billcruncher.io.services import RepoService
 from billcruncher.parse import BaseParser, ParsingException
@@ -11,7 +13,7 @@ from billcruncher.parse import BaseParser, ParsingException
 logger = logging.getLogger(__name__)
 
 
-def _process_file[T](  # pylint: disable=R0913, R0917
+def _process_file[T: BaseModel](  # pylint: disable=R0913, R0917
     file_path: Path,
     src: Path,
     repo_service: RepoService[T],
@@ -43,7 +45,7 @@ def _process_file[T](  # pylint: disable=R0913, R0917
     return record
 
 
-def process_files[T](  # pylint: disable=R0913, R0914, R0917
+def process_files[T: BaseModel](  # pylint: disable=R0913, R0914, R0917
     src: Path,
     repo_service: RepoService[T],
     build_id: Callable[[Path], str],

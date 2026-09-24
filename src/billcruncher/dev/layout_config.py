@@ -16,7 +16,7 @@ from billcruncher.parse.pdf_extract import extract_pdf_text, PdfReadingError
 from billcruncher.domain.bills import layouts
 from billcruncher.core import gen_id
 from billcruncher.core.text import is_word_in_text
-from billcruncher.io.storage import PdfFileRepo, JsonDataRepo
+from billcruncher.io.storage import FileRepo, JsonDataRepo
 from billcruncher.io.services import RepoService
 
 
@@ -85,7 +85,7 @@ def find_no_layout_bill(
 
     repo_service = RepoService(
         data=JsonDataRepo(state_root, BaseModel),
-        file=PdfFileRepo(state_root),
+        file=FileRepo(state_root),
     )
 
     for pdf_path in src.rglob("*.pdf", case_sensitive=False):

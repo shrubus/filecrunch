@@ -3,12 +3,13 @@ Service definitions for repository aggregation within the I/O subsystem.
 """
 
 from dataclasses import dataclass
+from pydantic import BaseModel
 
-from ..storage import BaseDataRepo, BaseFileRepo
+from ..storage import JsonDataRepo, FileRepo
 
 
 @dataclass(frozen=True)
-class RepoService[T]:
+class RepoService[T: BaseModel]:
     """
     Aggregate the file and data repositories used by the application. Both repositories
     operate in parallel, and file-specific data is associated by a shared identifier (UUID
@@ -16,5 +17,5 @@ class RepoService[T]:
     runtime session.
     """
 
-    data: BaseDataRepo[T]
-    file: BaseFileRepo
+    data: JsonDataRepo[T]
+    file: FileRepo

@@ -5,6 +5,8 @@ Generic user home directory projection pipeline.
 import logging
 from typing import Callable
 
+from pydantic import BaseModel
+
 from billcruncher.io.services import UserHomeService, RepoService
 from billcruncher.core import FilesystemNameError
 
@@ -15,7 +17,7 @@ logger = logging.getLogger(__name__)
 type ProgressReport = Callable[[int], Callable[[int], None]] | None
 
 
-def build_home_dir[T](
+def build_home_dir[T: BaseModel](
     home_service: UserHomeService,
     repo_service: RepoService[T],
     project_file: ProjectFile[T],
