@@ -5,13 +5,13 @@ Initialization of the internal state-root directory shared across all environmen
 from pathlib import Path
 from dataclasses import dataclass
 
-from billcruncher import BillCruncherError
+from ..exceptions import IoError
 
-from ..fs_permissions import init_internal_dir, remove_internal_tree
-from ..fs_permissions import PathMode, DirScope
+from ..filesystem import init_internal_dir, remove_internal_tree
+from ..filesystem import PathMode, DirScope
 
 
-class StateRootError(BillCruncherError):
+class StateRootError(IoError):
     """Raised when the state-root cannot be initialized or managed."""
 
 
@@ -23,7 +23,6 @@ class StateRootPaths:
     config_file: Path
     logs: Path
     data: Path
-    files: Path
 
 
 class StateRootService:
@@ -45,22 +44,18 @@ class StateRootService:
                 config.json
                 logs/
                 data/
-                    sqlite.db
-                    files/
 
         """
         root = init_internal_dir(self.root, mode=self.mode)
         config_file = root / "config.json"
         logs = init_internal_dir(root / "logs", mode=PathMode.WRITE)
         data = init_internal_dir(root / "data", mode=self.mode)
-        files = init_internal_dir(data / "files", mode=self.mode)
 
         return StateRootPaths(
             root=root,
             config_file=config_file,
             logs=logs,
             data=data,
-            files=files,
         )
 
     def get_paths(self) -> StateRootPaths:

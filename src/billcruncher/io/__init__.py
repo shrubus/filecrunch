@@ -1,30 +1,22 @@
 """
-Public API surface for IO utilities.
-
-This module exposes filesystem primitives, and storage abstractions.
+Public API surface for IO filesystem primitives.
 """
 
 # Exceptions (public)
-from .exceptions import FilesystemError
+from .exceptions import IoError
 
 # Filesystem permission policy
-from .fs_permissions import PathMode
+from .filesystem import PathMode
 
 # Filesystem primitives
-from .fs_permissions import project_directories, temporarily_writable
-
-# Configuration
-from .config import read_config, write_config
+from .filesystem import project_directories, temporarily_writable
 
 __all__ = [
     # Exceptions
-    "FilesystemError",
+    "IoError",
     # Filesystem permission policy
     "PathMode",
     # Filesystem primitives
     "project_directories",
     "temporarily_writable",
-    # Configuration
-    "read_config",
-    "write_config",
 ]

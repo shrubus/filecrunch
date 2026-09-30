@@ -15,7 +15,7 @@ from importlib.metadata import version
 
 from billcruncher.logging import setup_logging
 from billcruncher.io import PathMode
-from billcruncher.io.storage import FileRepo, JsonDataRepo
+from billcruncher.io.storage import FileRepo, DataRepo
 from billcruncher.parse import load_layouts
 from billcruncher.domain.bills import layouts
 from billcruncher.domain.bills.models import InvoiceModel
@@ -23,10 +23,8 @@ from billcruncher.domain.bills.models import InvoiceModel
 from ..runtime import (
     RuntimeConfig,
     EnvConfig,
-    StorageConfig,
     build_state_root_service,
     build_user_home_service,
-    build_repository_service,
 )
 
 from .state import resolve_state_root
@@ -50,7 +48,7 @@ def build_cli_argparser() -> argparse.ArgumentParser:
     return argparser
 
 
-def build_runtime_config(state_root_name: str) -> RuntimeConfig[InvoiceModel]:
+def build_runtime_config(state_root_name: str) -> RuntimeConfig:
     """TODO"""
     return RuntimeConfig(
         env=EnvConfig(
@@ -59,11 +57,10 @@ def build_runtime_config(state_root_name: str) -> RuntimeConfig[InvoiceModel]:
             user_home_name="billcrunched",
             mode=PathMode.READ,
         ),
-        storage=StorageConfig(
-            model_cls=InvoiceModel,
-            file_repo_cls=FileRepo,
-            data_repo_cls=JsonDataRepo[InvoiceModel],
-        ),
+        file_repo_cls=FileRepo,
+        data_repo_cls=DataRepo,
+        file_ext="pdf",
+        model_cls=InvoiceModel,
     )
 
 
@@ -75,13 +72,20 @@ def main() -> None:
 
     rc = build_runtime_config(state_root_name="billcruncher")
 
+    args.file_ext = rc.file_ext
+    args.model_cls = rc.model_cls
+
     args.state_root = build_state_root_service(rc.env)
     setup_logging(
         log_dir=args.state_root.get_paths().logs, file="billcruncher.log", debug=args.debug
     )
 
     args.home_service = build_user_home_service(rc.env, args.state_root)
-    args.repo_service = build_repository_service(rc.storage, args.state_root)
+
+    data_root = args.state_root.get_paths().data
+    args.file_repo = rc.file_repo_cls(root=data_root)
+    args.data_repo = rc.data_repo_cls(root=data_root)
+
     args.parser_registry = load_layouts(layouts)
 
     try:

@@ -7,21 +7,23 @@ from typing import Callable
 from pydantic import BaseModel
 
 from billcruncher.core import TextNormalizationError
-from billcruncher.io.services import RepoService
+from billcruncher.io.storage import FileRepo, DataRepo
 from billcruncher.parse import BaseParser, ParsingException
 
 logger = logging.getLogger(__name__)
 
 
-def _process_file[T: BaseModel](  # pylint: disable=R0913, R0917
+def _process_file(  # pylint: disable=R0913, R0917
     file_path: Path,
     src: Path,
-    repo_service: RepoService[T],
+    file_repo: FileRepo,
+    data_repo: DataRepo,
+    model_cls: type[BaseModel],
     build_id: Callable[[Path], str],
-    parse_file: Callable[[list[type[BaseParser]], Path, Path], T],
+    parse_file: Callable[[list[type[BaseParser]], Path, Path], BaseModel],
     parser_registry: list[type[BaseParser]],
     reparse: bool = False,
-) -> T:
+) -> BaseModel:
     """
     Parse a file using and injected parser.
 
@@ -31,10 +33,7 @@ def _process_file[T: BaseModel](  # pylint: disable=R0913, R0917
 
     file_id = build_id(file_path)
 
-    data_repo = repo_service.data
-    file_repo = repo_service.file
-
-    record = data_repo.load(file_id)
+    record = data_repo.load(file_id, model_cls)
     if record is None or reparse:
         record = parse_file(parser_registry, file_path, src)
         data_repo.dump(file_id, data=record)
@@ -45,15 +44,18 @@ def _process_file[T: BaseModel](  # pylint: disable=R0913, R0917
     return record
 
 
-def process_files[T: BaseModel](  # pylint: disable=R0913, R0914, R0917
+def process_files(  # pylint: disable=R0913, R0914, R0917
     src: Path,
-    repo_service: RepoService[T],
+    file_ext: str,
+    file_repo: FileRepo,
+    data_repo: DataRepo,
+    model_cls: type[BaseModel],
     build_id: Callable[[Path], str],
-    parse_file: Callable[[list[type[BaseParser]], Path, Path], T],
+    parse_file: Callable[[list[type[BaseParser]], Path, Path], BaseModel],
     parser_registry: list[type[BaseParser]],
     reparse: bool = False,
     on_progress: Callable[[int], Callable[[int], None]] | None = None,
-) -> list[T]:
+) -> list[BaseModel]:
     """
     Parse all files in input directory and subdirectories recursively,
     extracting data encoded in regex patterns dictionary
@@ -62,8 +64,7 @@ def process_files[T: BaseModel](  # pylint: disable=R0913, R0914, R0917
         raise ValueError(f"Invalid directory: {src.absolute()}")
 
     records = []
-    file_repo = repo_service.file
-    files = list(src.rglob(f"*.{file_repo.extension}", case_sensitive=False))
+    files = list(src.rglob(f"*.{file_ext}", case_sensitive=False))
 
     progress_bar = None
     if on_progress:
@@ -77,7 +78,9 @@ def process_files[T: BaseModel](  # pylint: disable=R0913, R0914, R0917
             record = _process_file(
                 file_path=file_path,
                 src=src,
-                repo_service=repo_service,
+                file_repo=file_repo,
+                data_repo=data_repo,
+                model_cls=model_cls,
                 build_id=build_id,
                 parse_file=parse_file,
                 parser_registry=parser_registry,

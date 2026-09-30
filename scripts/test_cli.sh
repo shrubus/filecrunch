@@ -96,7 +96,7 @@ block "TEST DATA PROCESSING: INGESTION PIPELINE"
 loud billcruncher --debug file process ./data/raw/sample # slow
 loud billcruncher file process ./data/raw/sample # fast
 
-count=$(find "$(billcruncher admin show --path files)" -type f | wc -l)
+count=$(find "$(billcruncher admin show --path data)/files" -type f | wc -l)
 echo "\nNUMBER OF PERSISTED FILES $count\n"
 [ "$count" -eq 72 ] || { echo "ERROR: expected 72 files, got $count" >&2; exit 1; }
 

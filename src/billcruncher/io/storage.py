@@ -7,65 +7,42 @@ import os
 import json
 from pathlib import Path
 from datetime import datetime
-from abc import ABC, abstractmethod
+from typing import TypeVar
 
 from pydantic import BaseModel
 
-from .fs_permissions import PathMode, init_internal_dir, temporarily_writable
+from .exceptions import IoError
+from .filesystem import PathMode, init_internal_dir, temporarily_writable
+
+DataModel = TypeVar("DataModel", bound=BaseModel)
 
 
-class BaseRepo[T](ABC):
+class StorageError(IoError):
+    """Base class for data storage backend related errors."""
+
+
+class FileRepo:
     """
-    Abstract base class for all file storage backends.
+    Class for repositories that store filesystem artifacts.
 
-    Each backend stores artifacts keyed by file_id and exposes a normalized
-    lifecycle: dump, load, exists, list_ids.
-    """
-
-    name: str
-
-    def __init__(self, dst: Path, mode: PathMode = PathMode.READ) -> None:
-        self.mode = mode
-        self.path = init_internal_dir(dst / self.name, mode=mode)
-
-    @abstractmethod
-    def dump(self, file_id: str, data: T) -> None:
-        """Persist an artifact for the given file_id."""
-
-    @abstractmethod
-    def load(self, file_id: str) -> T | None:
-        """Load the artifact for file_id, or return None if missing."""
-
-    @abstractmethod
-    def exists(self, file_id: str) -> bool:
-        """Return True if an artifact for file_id exists."""
-
-    @abstractmethod
-    def list_ids(self) -> list[str]:
-        """Return all file_ids stored in this backend."""
-
-
-class FileRepo(BaseRepo[Path]):
-    """
-    Base class for repositories that store filesystem artifacts.
-
-    Each file is named "<file_id>.<extension>" under the designated
-    `repo_root / name` directory. Extension may include or omit the leading dot;
-    paths are normalized internally.
+    Each file is named after a unique "file_id" under the designated
+    "path" directory.
 
     """
 
-    name: str = "bills"
-    extension: str = "pdf"
+    def __init__(self, root: Path) -> None:
 
-    @property
-    def _ext(self) -> str:
-        """Normalized extension without leading dot."""
-        return self.extension.lstrip(".")
+        if root.is_file():
+            raise StorageError(f"{self.__class__.__name__} path should be a directory")
+
+        self.path = init_internal_dir(
+            path=root / "files",
+            mode=PathMode.READ,
+        )
 
     def _path_for(self, file_id: str) -> Path:
-        """Return the filesystem path for the data file."""
-        return self.path / f"{file_id}.{self._ext}"
+        """Construct and return the repository path for the data file."""
+        return self.path / f"{file_id}"
 
     def dump(self, file_id: str, data: Path) -> None:
         """Store a file under the canonical repo location."""
@@ -84,36 +61,38 @@ class FileRepo(BaseRepo[Path]):
         """Check whether a file exists for the given file_id."""
         return self._path_for(file_id).exists()
 
-    def list_ids(self) -> list[str]:
-        """List all ids of stored files."""
+    def ids(self) -> set[str]:
+        """Returns all ids of stored files."""
         if not self.path.exists():
-            return []
-        return [p.stem for p in self.path.glob(f"*.{self.extension}")]
+            return set()
+        return {p.name for p in self.path.iterdir() if p.is_file() and p.suffix != ".tmp"}
 
 
-class JsonDataRepo[T: BaseModel](BaseRepo[T]):
+class DataRepo:
     """
-    /!\\ TEMPORARY /!\\
-    
-    JSON-based implementation of BaseBillRepo.
+    TEMPORARY JSON-based implementation.
     """
 
-    name = "json_db"
+    def __init__(self, root: Path) -> None:
 
-    def __init__(self, dst: Path, model_cls: type[T]) -> None:
-        super().__init__(dst)
-        self._model_cls = model_cls
+        if root.is_file():
+            raise StorageError(f"{self.__class__.__name__} path should be a directory")
+
+        self.path = init_internal_dir(
+            path=root / "json",
+            mode=PathMode.READ,
+        )
 
     def _path_for(self, file_id: str) -> Path:
         """Return the filesystem path for the bill's JSON file."""
         return self.path / f"{file_id}.json"
 
-    def dump(self, file_id: str, data: T) -> None:
+    def dump(self, file_id: str, data: DataModel) -> None:
         """Write bill data and metadata to a JSON file."""
 
         metadata = {
-            "type": type(data).__name__,
-            "pdf_hash": file_id,
+            "model_cls": type(data).__name__,
+            "file_id": file_id,
             "parsed_at": datetime.now().isoformat(),
         }
         payload = {
@@ -126,7 +105,7 @@ class JsonDataRepo[T: BaseModel](BaseRepo[T]):
             with json_path.open("w", encoding="utf-8") as fp:
                 json.dump(payload, fp, ensure_ascii=False, indent=2)
 
-    def load(self, file_id: str) -> T | None:
+    def load(self, file_id: str, model_cls: type[DataModel]) -> DataModel | None:
         """Load bill information from JSON, returning None if missing."""
         json_path = self._path_for(file_id)
 
@@ -136,14 +115,14 @@ class JsonDataRepo[T: BaseModel](BaseRepo[T]):
         with json_path.open("r", encoding="utf-8") as fp:
             payload = json.load(fp)
 
-        return self._model_cls.model_validate(payload["data"])
+        return model_cls.model_validate(payload["data"])
 
     def exists(self, file_id: str) -> bool:
         """Return True if the JSON file exists for bill_id."""
         return self._path_for(file_id).exists()
 
-    def list_ids(self) -> list[str]:
+    def ids(self) -> set[str]:
         """Return all bill_ids stored as JSON files."""
         if not self.path.exists():
-            return []
-        return [p.stem for p in self.path.glob("*.json")]
+            return set()
+        return {p.stem for p in self.path.glob("*.json")}

@@ -13,10 +13,10 @@ from contextlib import contextmanager
 from typing import Generator
 from enum import Enum
 
-from .exceptions import FilesystemError
+from .exceptions import IoError
 
 
-class FilesystemPermissionError(FilesystemError):
+class IoPermissionError(IoError):
     """Raised when the user does not have authorization to modify the filesystem."""
 
 
@@ -54,16 +54,16 @@ def init_internal_dir(path: Path, *, mode: PathMode) -> Path:
 
     parent = path.parent
     if not parent.exists():
-        raise FilesystemError(f"Parent directory '{parent}' does not exist.")
+        raise IoError(f"Parent directory '{parent}' does not exist.")
     if not parent.is_dir():
-        raise FilesystemError(f"Parent '{parent}' is not a directory.")
+        raise IoError(f"Parent '{parent}' is not a directory.")
 
     with temporarily_writable(parent):
         try:
             path.mkdir(exist_ok=True)
         except PermissionError as err:
             msg = f"Cannot create directory at {path.resolve()}. Parent directory is not writable."
-            raise FilesystemPermissionError(msg) from err
+            raise IoPermissionError(msg) from err
 
     os.chmod(path, mode=mode.value)
 
@@ -90,7 +90,7 @@ def project_directories(relative: Path, *, into: Path, mode: PathMode) -> Path:
         raise ValueError(f"Projection path must consist only of directory names: {relative}")
 
     if not into.is_dir():
-        raise FilesystemError(f"Cannot project directories into non-directory boundary: {into}")
+        raise IoError(f"Cannot project directories into non-directory boundary: {into}")
 
     if len(relative.parts) > 1:
         parent = into / relative.parent
@@ -147,7 +147,7 @@ def temporarily_writable(path: Path) -> Generator[None]:
         os.chmod(path, PathMode.WRITE.value)
     except PermissionError as err:
         msg = f"Cannot modify permissions for directory: {path}"
-        raise FilesystemPermissionError(msg) from err
+        raise IoPermissionError(msg) from err
 
     try:
         yield
@@ -157,4 +157,4 @@ def temporarily_writable(path: Path) -> Generator[None]:
                 os.chmod(path, original_mode)
             except PermissionError as err:
                 msg = f"Cannot restore permissions for directory: {path}"
-                raise FilesystemPermissionError(msg) from err
+                raise IoPermissionError(msg) from err

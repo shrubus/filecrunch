@@ -16,8 +16,7 @@ from billcruncher.parse.pdf_extract import extract_pdf_text, PdfReadingError
 from billcruncher.domain.bills import layouts
 from billcruncher.core import gen_id
 from billcruncher.core.text import is_word_in_text
-from billcruncher.io.storage import FileRepo, JsonDataRepo
-from billcruncher.io.services import RepoService
+from billcruncher.io.storage import FileRepo, DataRepo
 
 
 def search_field_context(field_value: str, text: str, n_char: int = 30) -> list[str]:
@@ -69,9 +68,12 @@ def pprint_raw_data(raw_data: dict[str, Any]) -> None:
     print(json.dumps(raw_data, indent=2))
 
 
-def find_no_layout_bill(
+def find_no_layout_bill(  # pylint: disable=R0913, R0917
     src: Path,
     state_root: Path,
+    file_repo: FileRepo,
+    data_repo: DataRepo,
+    model_cls: type[BaseModel],
     supplier: str | None = None,
     skip_suppliers: set[str] | None = None,
     reparse: bool = False,
@@ -82,11 +84,6 @@ def find_no_layout_bill(
 
     if skip_suppliers is None:
         skip_suppliers = set()
-
-    repo_service = RepoService(
-        data=JsonDataRepo(state_root, BaseModel),
-        file=FileRepo(state_root),
-    )
 
     for pdf_path in src.rglob("*.pdf", case_sensitive=False):
 
@@ -121,7 +118,9 @@ def find_no_layout_bill(
             _process_file(
                 file_path=pdf_path,
                 src=src,
-                repo_service=repo_service,
+                file_repo=file_repo,
+                data_repo=data_repo,
+                model_cls=model_cls,
                 build_id=gen_id,
                 parse_file=parse_file,
                 parser_registry=load_layouts(pkg=layouts),

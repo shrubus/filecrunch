@@ -88,7 +88,9 @@ def update_home(args: argparse.Namespace) -> None:
     """Rebuild the contents of the home directory."""
     build_home_dir(
         home_service=args.home_service,
-        repo_service=args.repo_service,
+        file_repo=args.file_repo,
+        data_repo=args.data_repo,
+        model_cls=args.model_cls,
         project_file=project_bill_file,
         on_progress=make_progress_bar,
     )

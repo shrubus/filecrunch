@@ -10,12 +10,15 @@ import os
 
 from billcruncher import BillCruncherError
 
-from ..fs_permissions import (
+from ..exceptions import IoError
+
+from ..filesystem import (
     DirScope,
     PathMode,
     init_internal_dir,
     remove_internal_tree,
     temporarily_writable,
+    IoPermissionError,
 )
 from ..config import read_config, write_config
 
@@ -146,11 +149,11 @@ class UserHomeService:
             with temporarily_writable(cfg_home):
                 os.rename(cfg_home, new_home)
         except PermissionError as err:
-            raise UserHomeDirException(
+            raise IoPermissionError(
                 f"Cannot move the home directory from {cfg_home} to {new_home}:\n{err}"
             ) from err
         except OSError as err:
-            raise UserHomeDirException(
+            raise IoError(
                 f"Cannot move the home directory from {cfg_home} to {new_home}:\n{err}"
             ) from err
         return new_home
@@ -168,7 +171,8 @@ class UserHomeService:
         cfg_parent, cfg_name = self._get_config()
         if cfg_parent is None or cfg_name is None:
             raise UserHomeDirException(
-                "The home directory does not exist yet or is corrupted: nothing to move"
+                "The home directory does not exist yet or its configuration is corrupted: "
+                "nothing to move"
             )
         cfg_home = cfg_parent / cfg_name
 
@@ -224,7 +228,8 @@ class UserHomeService:
         cfg_dst, cfg_name = self._get_config()
         if cfg_dst is None or cfg_name is None:
             raise UserHomeDirException(
-                "The home directory does not exist or is corrupted: nothing to rename"
+                "The home directory does not exist or its configuration is corrupted: "
+                "nothing to rename"
             )
 
         cfg_home = cfg_dst / cfg_name

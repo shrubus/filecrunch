@@ -7,7 +7,8 @@ from typing import Callable
 
 from pydantic import BaseModel
 
-from billcruncher.io.services import UserHomeService, RepoService
+from billcruncher.io.services import UserHomeService
+from billcruncher.io.storage import FileRepo, DataRepo
 from billcruncher.core import FilesystemNameError
 
 from .protocols import ProjectFile
@@ -17,9 +18,11 @@ logger = logging.getLogger(__name__)
 type ProgressReport = Callable[[int], Callable[[int], None]] | None
 
 
-def build_home_dir[T: BaseModel](
+def build_home_dir[T: BaseModel](  # pylint: disable=R0913, R0917
     home_service: UserHomeService,
-    repo_service: RepoService[T],
+    file_repo: FileRepo,
+    data_repo: DataRepo,
+    model_cls: type[T],
     project_file: ProjectFile[T],
     on_progress: ProgressReport = None,
 ) -> None:
@@ -29,10 +32,7 @@ def build_home_dir[T: BaseModel](
     reconstructible.
     """
 
-    fill_repo = repo_service.file
-    data_repo = repo_service.data
-
-    file_ids = data_repo.list_ids()
+    file_ids = data_repo.ids()
 
     progress_bar = None
     if on_progress:
@@ -43,8 +43,8 @@ def build_home_dir[T: BaseModel](
             if progress_bar:
                 progress_bar(i)
 
-            file_path = fill_repo.load(file_id)
-            record = data_repo.load(file_id)
+            file_path = file_repo.load(file_id)
+            record = data_repo.load(file_id, model_cls)
             if file_path is None or record is None:
                 continue
             project_file(

@@ -17,9 +17,8 @@ from dataclasses import dataclass
 from pydantic import BaseModel
 
 from billcruncher.io import PathMode
-from billcruncher.io.storage import FileRepo, JsonDataRepo
-
-from billcruncher.io.services import StateRootService, UserHomeService, RepoService
+from billcruncher.io.storage import FileRepo, DataRepo
+from billcruncher.io.services import StateRootService, UserHomeService
 from billcruncher.io.services import StateRootError
 
 logger = logging.getLogger(__name__)
@@ -36,16 +35,16 @@ class EnvConfig:
 
 
 @dataclass(frozen=True)
-class StorageConfig[T: BaseModel]:
+class StorageConfig:
     """TODO"""
 
-    model_cls: type[T]
+    model_cls: type[BaseModel]
     file_repo_cls: type[FileRepo]
-    data_repo_cls: type[JsonDataRepo[T]]
+    data_repo_cls: type[DataRepo]
 
 
 @dataclass(frozen=True)
-class RuntimeConfig[T: BaseModel]:
+class RuntimeConfig:
     """
     Declarative runtime policy used to construct the environment services (StateRootService,
     UserHomeService) and the infrastructure service (RepoService). It defines the parameters
@@ -56,7 +55,10 @@ class RuntimeConfig[T: BaseModel]:
     """
 
     env: EnvConfig
-    storage: StorageConfig[T]
+    file_repo_cls: type[FileRepo]
+    data_repo_cls: type[DataRepo]
+    file_ext: str
+    model_cls: type[BaseModel]
 
 
 def build_state_root_service(env: EnvConfig) -> StateRootService:
@@ -103,26 +105,3 @@ def build_user_home_service(
     )
 
     return home_service
-
-
-def build_repository_service[T: BaseModel](
-    storage: StorageConfig[T], state_root_service: StateRootService
-) -> RepoService[T]:
-    """
-    Construct the RepoService for the current runtime.
-
-    This builder initializes the file and data repositories using the classes supplied in the
-    RuntimeConfig. The resulting RepoService provides the infrastructure-level persistence
-    layer for the application and is intended to be shared across all commands during a
-    single runtime session.
-
-    This function performs no fallback logic and must be invoked only by composition roots
-    (CLI, tests, future entry points).
-    """
-    data: JsonDataRepo[T] = storage.data_repo_cls(
-        dst=state_root_service.get_paths().data, model_cls=storage.model_cls
-    )
-    return RepoService(
-        file=storage.file_repo_cls(dst=state_root_service.get_paths().files),
-        data=data,
-    )

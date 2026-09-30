@@ -10,7 +10,6 @@ from .user_home import UserHomeDirException
 # Core services
 from .state_root import StateRootService
 from .user_home import UserHomeService
-from .repo import RepoService
 
 __all__ = [
     # Exceptions (public)
@@ -19,5 +18,4 @@ __all__ = [
     # Core services
     "StateRootService",
     "UserHomeService",
-    "RepoService",
 ]

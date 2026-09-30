@@ -11,11 +11,11 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-from .fs_permissions import temporarily_writable
-from .exceptions import FilesystemError
+from .filesystem import temporarily_writable
+from .exceptions import IoError
 
 
-class ConfigError(FilesystemError):
+class ConfigError(IoError):
     """Raise if JSON configuration file cannot be read correctly"""
 
 
