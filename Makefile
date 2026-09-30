@@ -36,8 +36,8 @@ clean_log:
 
 
 ## Delete all data files created by processing raw data
-.PHONY: clean_processed_data
-clean_processed_data:
+.PHONY: clear_smoke
+clear_smoke:
 	@find .state/ -type d -name "files" -exec chmod +w {} +
 	@rm -rf .state/files/
 	@find .state/ -type d -name "*db" -exec chmod +w {} +
@@ -81,9 +81,14 @@ format_dry_run:
 
 
 ## Run cli app tests 
-.PHONY: test_cli 
-test_cli:
-	@./scripts/test_cli.sh
+.PHONY: smoke 
+smoke:
+	@./scripts/test_cli.sh || { \
+	  printf "\n\n====================== SMOKE TEST FAILED ======================\n"; \
+	  printf "\nApp logs and data scrap can be inspected at './.test-cli'.\n"; \
+	  printf "\nTo remove app logs and data scrap, run '$ make clear_smoke'.\n\n"; \
+	  exit 1; \
+	}
 
 ## Run tests
 .PHONY: test
@@ -102,7 +107,9 @@ symilar:
 # Fails if any runtime dependency does not use an allowed open-source license
 .PHONY: deps-license-scan
 deps-license-scan:
-	./scripts/deps-license-scan.sh
+	@printf "\n\n====================== EXTERNAL DEPENDENCY LICENSES ======================\n"
+	@./scripts/deps-license-scan.sh || { printf "\nREJECTED\n\n"; exit 1;}
+	@printf "\nAPPROVED\n\n"
 
 
 ## Pre-commit procedures
@@ -114,14 +121,14 @@ precommit:
 	@$(MAKE) --no-print-directory lint || true
 	@$(MAKE) --no-print-directory symilar || true
 	@$(MAKE) --no-print-directory test || true
-	@$(MAKE) --no-print-directory test_cli || true
+	@$(MAKE) --no-print-directory smoke || true
 	@$(MAKE) --no-print-directory deps-license-scan || true
 
 ## Strict pre-commit hook: block commits on any failure
 .PHONY: git_precommit_hook
 git_precommit_hook:
 	@./scripts/git_enforce_staged.sh
-	@$(MAKE) test_cli
+	@$(MAKE) smoke
 	@$(MAKE) clean 
 	@$(MAKE) format_dry_run 
 	@$(MAKE) lint 
