@@ -1,4 +1,5 @@
 "Name","Version","License"
+"SQLAlchemy","2.1.4","MIT"
 "annotated-types","0.7.0","MIT License"
 "cffi","2.0.0","MIT"
 "charset-normalizer","3.4.4","MIT"
