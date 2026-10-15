@@ -3,6 +3,8 @@
 set -e
 export HOME=.test-cli
 
+SECTION="${1:-all}"
+
 loud() { (printf '\n%80s\n' "" | tr ' ' '-'; set -x; "$@";); }
 
 block() {
@@ -24,7 +26,6 @@ block() {
     printf '%s\n' "$right" | tr ' ' '='
 }
 
-
 ###### Isolated test environment
 create_env() {
     echo "\nCreating isolated test environment ..."
@@ -34,91 +35,116 @@ create_env() {
     echo "Test environment successfully created!\n"
 }
 
-
 ###### Best-effort cleanup of test environment
 remove_env() {
     echo "\nBest-effort cleanup of test environment..."
-    chmod -R u+w .test-cli
+    chmod -R u+w .test-cli 2>/dev/null || true 
     rm -rf .test-cli
     echo "Test environment successfully removed!\n"
 }
 
+######################################################################
+##### TEST FUNCTIONS 
 
+ensure_environment_as_pyproject() {
+    ### Ensure environment is consistent with pyproject.toml 
+    block "ENSURE POETRY ENVIRONMENT"
+    loud poetry lock 
+    loud poetry sync 
+}
+
+check_version_flag() {
+    create_env
+    block "VERSION FLAG"
+    loud billcruncher --version
+} 
+
+test_home_directory_service() {
+    block "TEST HOME DIRECTORY SERVICE"
+    create_env
+
+    loud tree -a $HOME
+    loud billcruncher home create 
+    loud tree -a $HOME
+    loud billcruncher home create # Idempotency
+    loud billcruncher home show
+    loud billcruncher home rename bill_deranged
+    loud billcruncher home show
+    mkdir -p $HOME/alt
+    loud billcruncher home move --into $HOME/alt
+    loud billcruncher home show
+    loud billcruncher home remove
+    loud tree -a $HOME
+    loud billcruncher home remove # Idempotency
+    # Explicitly bypassing HOME defaults
+    echo "\nExplicitly bypassing home service defaults.\n"
+    loud billcruncher home create --into $HOME/alt --name bill_deranged
+    loud tree -a $HOME
+}
+
+test_data_processing() {
+    block "TEST DATA PROCESSING"
+    create_env
+
+    ### INGESTION PIPELINE ###
+
+    block "TEST DATA PROCESSING: INGESTION PIPELINE"
+    loud billcruncher --debug file process ./data/raw/sample # slow
+    loud billcruncher file process ./data/raw/sample # fast
+
+    count=$(find "$(billcruncher admin show --path data)/files" -type f | wc -l)
+    echo "\nNUMBER OF PERSISTED FILES $count\n"
+    [ "$count" -eq 72 ] || { echo "ERROR: expected 72 files, got $count" >&2; exit 1; }
+
+
+    ### HOME PROJECTION ###
+    block "TEST DATA PROCESSING: HOME PROJECTION"
+    billcruncher home create 
+    loud billcruncher --debug home update
+
+    count=$(find "$(billcruncher home show)" -type f | wc -l)
+    echo "\nNUMBER OF PROJECTED FILES $count\n"
+    [ "$count" -eq 72 ] || { echo "ERROR: expected 72 files, got $count" >&2; exit 1; }
+}
+
+test_state_root_reset_and_clean_up() {
+    block "TEST ADMIN STATE-ROOT RESET AND CLEAN UP"
+    loud billcruncher admin reset --data --force 
+    loud billcruncher admin reset --all --force
+
+    loud billcruncher admin remove --force
+} 
 
 ######################################################################
-######################################################################
+##### TEST SUITS 
 
+run_all() {
+    ensure_environment_as_pyproject
+    check_version_flag
+    test_home_directory_service
+    test_data_processing
+    test_state_root_reset_and_clean_up
 
-###### Ensure environment is consistent with pyproject.toml 
-block "ENSURE POETRY ENVIRONMENT"
-loud poetry lock 
-loud poetry sync 
+    block "SMOKE TEST RUN SUCCESSFULLY"
+    remove_env
+}
 
-
-###### VERSION
-create_env
-
-block "VERSION"
-loud billcruncher --version
-
-
-###### TEST HOME DIRECTORY SERVICE ######
-remove_env
-create_env
-
-block "TEST HOME DIRECTORY SERVICE"
-loud tree -a $HOME
-loud billcruncher home create 
-loud tree -a $HOME
-loud billcruncher home create # Idempotency
-loud billcruncher home show
-loud billcruncher home rename bill_deranged
-loud billcruncher home show
-mkdir -p $HOME/alt
-loud billcruncher home move --into $HOME/alt
-loud billcruncher home show
-loud billcruncher home remove
-loud tree -a $HOME
-loud billcruncher home remove # Idempotency
-# Explicitly bypassing HOME defaults
-echo "\nExplicitly bypassing home service defaults.\n"
-loud billcruncher home create --into $HOME/alt --name bill_deranged
-loud tree -a $HOME
-
-###### TEST DATA PROCESSING ######
-block "TEST DATA PROCESSING"
-remove_env
-create_env
-
-### TEST DATA PROCESSING: INGESTION PIPELINE ###
-
-block "TEST DATA PROCESSING: INGESTION PIPELINE"
-loud billcruncher --debug file process ./data/raw/sample # slow
-loud billcruncher file process ./data/raw/sample # fast
-
-count=$(find "$(billcruncher admin show --path data)/files" -type f | wc -l)
-echo "\nNUMBER OF PERSISTED FILES $count\n"
-[ "$count" -eq 72 ] || { echo "ERROR: expected 72 files, got $count" >&2; exit 1; }
-
-
-### TEST DATA PROCESSING: HOME PROJECTION ###
-block "TEST DATA PROCESSING: HOME PROJECTION"
-billcruncher home create 
-loud billcruncher --debug home update
-
-count=$(find "$(billcruncher home show)" -type f | wc -l)
-echo "\nNUMBER OF PROJECTED FILES $count\n"
-[ "$count" -eq 72 ] || { echo "ERROR: expected 72 files, got $count" >&2; exit 1; }
-
-###### TEST DATA PROCESSING: ADMIN STATE-ROOT RESET AND CLEAN UP ######
-block "TEST ADMIN STATE-ROOT RESET AND CLEAN UP"
-loud billcruncher admin reset --data --force 
-loud billcruncher admin reset --all --force
-
-loud billcruncher admin remove --force
+run_data(){
+    test_data_processing
+    block "DATA PROCESSING TEST RUN SUCCESSFULLY"
+    printf "\ntest environment kept at ./.test-cli"
+    block ""
+    printf "\n"
+}
 
 ######################################################################
-block "SMOKE TEST RUN SUCCESSFULLY"
-remove_env
+##### RUN MODES 
+
+case "$SECTION" in
+    all) run_all ;; 
+    data) run_data ;; 
+    *) printf "Unknown section: %s\n" "$SECTION" <&2; exit 2 ;; 
+esac 
+
 ######################################################################
 ######################################################################

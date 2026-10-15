@@ -35,20 +35,6 @@ clean_log:
 	@find . -type f -name "*.log" -delete
 
 
-## Delete all data files created by processing raw data
-.PHONY: clear_smoke
-clear_smoke:
-	@find .state/ -type d -name "files" -exec chmod +w {} +
-	@rm -rf .state/files/
-	@find .state/ -type d -name "*db" -exec chmod +w {} +
-	@find .state/ -type d -name "*db" -exec rm -rf {} +
-	@find data/ -type d -name "*crunched" -exec chmod +w {} +
-	@find data/ -type d -name "*crunched" -exec rm -rf {} +
-	@chmod -R u+w .test-cli 2>/dev/null|| true
-	@rm -rf .test-cli
-	@$(MAKE) --no-print-directory clean_log
-
-
 ## Inspect notebooks for malformed cell ids (created by VS Code or nbstripout)
 .PHONY: nb_inspect_cell_id
 nb_inspect_cell_id:
@@ -83,12 +69,31 @@ format_dry_run:
 ## Run cli app tests 
 .PHONY: smoke 
 smoke:
-	@./scripts/test_cli.sh || { \
+	@./scripts/test_cli.sh all || { \
 	  printf "\n\n====================== SMOKE TEST FAILED ======================\n"; \
 	  printf "\nApp logs and data scrap can be inspected at './.test-cli'.\n"; \
-	  printf "\nTo remove app logs and data scrap, run '$ make clear_smoke'.\n\n"; \
+	  printf "\nTo remove app logs and data scrap, run '$ make smoke-clear'.\n\n"; \
 	  exit 1; \
 	}
+
+.PHONY: smoke-data-only 
+smoke-data-only:
+	@./scripts/test_cli.sh data
+
+
+## Delete all data files created by processing raw data
+.PHONY: smoke-clear
+smoke-clear:
+	@find .state/ -type d -name "files" -exec chmod +w {} +
+	@rm -rf .state/files/
+	@find .state/ -type d -name "*db" -exec chmod +w {} +
+	@find .state/ -type d -name "*db" -exec rm -rf {} +
+	@find data/ -type d -name "*crunched" -exec chmod +w {} +
+	@find data/ -type d -name "*crunched" -exec rm -rf {} +
+	@chmod -R u+w .test-cli 2>/dev/null|| true
+	@rm -rf .test-cli
+	@$(MAKE) --no-print-directory clean_log
+
 
 ## Run tests
 .PHONY: test
