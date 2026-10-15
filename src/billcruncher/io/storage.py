@@ -11,6 +11,9 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
+import sqlalchemy as sa
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
+
 from .exceptions import IoError
 from .filesystem import PathMode, init_internal_dir, temporarily_writable
 
@@ -19,6 +22,38 @@ DataModel = TypeVar("DataModel", bound=BaseModel)
 
 class StorageError(IoError):
     """Base class for data storage backend related errors."""
+
+
+class Base(DeclarativeBase):  # pylint: disable=too-few-public-methods
+    """Shared declarative base; owns the metadata registry."""
+
+
+class FileIndex(Base):  # pylint: disable=too-few-public-methods
+    """Database schema metadata for 'file' table"""
+
+    __tablename__ = "file"
+
+    fid: Mapped[str] = mapped_column(primary_key=True)
+    extension: Mapped[str]
+    original_path: Mapped[str]
+    added_at: Mapped[datetime] = mapped_column(
+        server_default=sa.func.now()  # pylint: disable=not-callable
+    )
+
+    def __repr__(self) -> str:
+        return f"FileIndex(fid={self.fid}, original_path={self.original_path})"
+
+
+def setup_database(root: Path) -> sa.Engine:
+    """Create SQLite engine at data root path, initiate schema and return engine"""
+
+    if root.is_file():
+        raise StorageError("data root path should be a directory")
+
+    url = sa.URL.create("sqlite", database=str(root / "sqlite.db"))
+    engine = sa.create_engine(url)
+    Base.metadata.create_all(engine)
+    return engine
 
 
 class FileRepo:
@@ -40,17 +75,29 @@ class FileRepo:
             mode=PathMode.READ,
         )
 
+        self.engine = setup_database(root)
+
     def _path_for(self, file_id: str) -> Path:
         """Construct and return the repository path for the data file."""
         return self.path / f"{file_id}"
 
-    def dump(self, file_id: str, data: Path) -> None:
+    def dump(self, file_id: str, path: Path) -> None:
         """Store a file under the canonical repo location."""
+
         target = self._path_for(file_id)
         tmp = target.with_suffix(".tmp")
-        with temporarily_writable(self.path):
-            shutil.copy2(data, tmp)
-            os.replace(tmp, target)
+
+        file_idx = FileIndex(
+            fid=file_id,
+            original_path=str(path),
+            extension=ext if (ext := path.suffix) else None,
+        )
+        Session = sessionmaker(self.engine)  # pylint: disable=invalid-name
+        with Session.begin() as session:  # pylint: disable=no-member
+            with temporarily_writable(self.path):
+                shutil.copy2(path, tmp)
+                os.replace(tmp, target)
+            session.add(file_idx)
 
     def load(self, file_id: str) -> Path | None:
         """Return the path to the stored file, or None if missing."""

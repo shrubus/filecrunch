@@ -39,7 +39,7 @@ def _process_file(  # pylint: disable=R0913, R0917
         data_repo.dump(file_id, data=record)
 
     if not file_repo.exists(file_id):
-        file_repo.dump(file_id, data=file_path)
+        file_repo.dump(file_id, path=file_path)
 
     return record
 

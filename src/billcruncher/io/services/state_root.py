@@ -49,7 +49,7 @@ class StateRootService:
         root = init_internal_dir(self.root, mode=self.mode)
         config_file = root / "config.json"
         logs = init_internal_dir(root / "logs", mode=PathMode.WRITE)
-        data = init_internal_dir(root / "data", mode=self.mode)
+        data = init_internal_dir(root / "data", mode=PathMode.WRITE)
 
         return StateRootPaths(
             root=root,
