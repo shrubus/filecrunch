@@ -15,7 +15,7 @@ from importlib.metadata import version
 
 from billcruncher.logging import setup_logging
 from billcruncher.io import PathMode
-from billcruncher.io.storage import FileRepo, DataRepo
+from billcruncher.io.storage import FileRepo, DataRepo, setup_database
 from billcruncher.parse import load_layouts
 from billcruncher.domain.bills import layouts
 from billcruncher.domain.bills.models import InvoiceModel
@@ -83,8 +83,9 @@ def main() -> None:
     args.home_service = build_user_home_service(rc.env, args.state_root)
 
     data_root = args.state_root.get_paths().data
-    args.file_repo = rc.file_repo_cls(root=data_root)
-    args.data_repo = rc.data_repo_cls(root=data_root)
+    engine = setup_database(root=data_root)
+    args.file_repo = rc.file_repo_cls(root=data_root, engine=engine)
+    args.data_repo = rc.data_repo_cls(engine=engine)
 
     args.parser_registry = load_layouts(layouts)
 

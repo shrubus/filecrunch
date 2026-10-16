@@ -4,7 +4,6 @@ Defines classes that represent and manage persistent storage of files and extrac
 
 import shutil
 import os
-import json
 from pathlib import Path
 from datetime import datetime
 from typing import TypeVar
@@ -18,17 +17,18 @@ from .exceptions import IoError
 from .filesystem import PathMode, init_internal_dir, temporarily_writable
 
 DataModel = TypeVar("DataModel", bound=BaseModel)
+Table = TypeVar("Table", bound="DataBaseSchema")
 
 
 class StorageError(IoError):
     """Base class for data storage backend related errors."""
 
 
-class Base(DeclarativeBase):  # pylint: disable=too-few-public-methods
+class DataBaseSchema(DeclarativeBase):  # pylint: disable=too-few-public-methods
     """Shared declarative base; owns the metadata registry."""
 
 
-class FileIndex(Base):  # pylint: disable=too-few-public-methods
+class FileIndex(DataBaseSchema):  # pylint: disable=too-few-public-methods
     """Database schema metadata for 'file' table"""
 
     __tablename__ = "file"
@@ -37,11 +37,31 @@ class FileIndex(Base):  # pylint: disable=too-few-public-methods
     extension: Mapped[str]
     original_path: Mapped[str]
     added_at: Mapped[datetime] = mapped_column(
-        server_default=sa.func.now()  # pylint: disable=not-callable
+        insert_default=sa.func.now()  # pylint: disable=not-callable
     )
 
     def __repr__(self) -> str:
         return f"FileIndex(fid={self.fid}, original_path={self.original_path})"
+
+
+class Invoice(DataBaseSchema):  # pylint: disable=too-few-public-methods
+    """Database table schema for extracted fields defined in the data model"""
+
+    __tablename__ = "invoice"
+
+    fid: Mapped[str] = mapped_column(sa.ForeignKey("file.fid"), primary_key=True)
+    supplier: Mapped[str]
+    acc_id: Mapped[str]
+    start: Mapped[datetime]
+    end: Mapped[datetime]
+    total: Mapped[float]
+    is_credit: Mapped[bool]
+
+    def __repr__(self) -> str:
+        return (
+            f"InvoiceTable(fid={self.fid}, supplier={self.supplier}, "
+            f"acc_id={self.acc_id}, start={self.start}, end={self.end},)"
+        )
 
 
 def setup_database(root: Path) -> sa.Engine:
@@ -52,7 +72,7 @@ def setup_database(root: Path) -> sa.Engine:
 
     url = sa.URL.create("sqlite", database=str(root / "sqlite.db"))
     engine = sa.create_engine(url)
-    Base.metadata.create_all(engine)
+    DataBaseSchema.metadata.create_all(engine)
     return engine
 
 
@@ -65,17 +85,13 @@ class FileRepo:
 
     """
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, engine: sa.Engine) -> None:
 
         if root.is_file():
             raise StorageError(f"{self.__class__.__name__} path should be a directory")
 
-        self.path = init_internal_dir(
-            path=root / "files",
-            mode=PathMode.READ,
-        )
-
-        self.engine = setup_database(root)
+        self.path = init_internal_dir(path=root / "files", mode=PathMode.READ)
+        self.engine = engine
 
     def _path_for(self, file_id: str) -> Path:
         """Construct and return the repository path for the data file."""
@@ -117,59 +133,46 @@ class FileRepo:
 
 class DataRepo:
     """
-    TEMPORARY JSON-based implementation.
+    Class for repositories that store extracted data on a sqlite database.
+
+    Each pydantic data model is expected to have a mirror sqlalchemy table.
     """
 
-    def __init__(self, root: Path) -> None:
-
-        if root.is_file():
-            raise StorageError(f"{self.__class__.__name__} path should be a directory")
-
-        self.path = init_internal_dir(
-            path=root / "json",
-            mode=PathMode.READ,
-        )
-
-    def _path_for(self, file_id: str) -> Path:
-        """Return the filesystem path for the bill's JSON file."""
-        return self.path / f"{file_id}.json"
+    def __init__(self, engine: sa.Engine) -> None:
+        self.engine = engine
 
     def dump(self, file_id: str, data: DataModel) -> None:
-        """Write bill data and metadata to a JSON file."""
+        """Write bill data to database."""
 
-        metadata = {
-            "model_cls": type(data).__name__,
-            "file_id": file_id,
-            "parsed_at": datetime.now().isoformat(),
-        }
-        payload = {
-            "data": data.model_dump(mode="json"),
-            "metadata": metadata,
-        }
-
-        with temporarily_writable(self.path):
-            json_path = self._path_for(file_id)
-            with json_path.open("w", encoding="utf-8") as fp:
-                json.dump(payload, fp, ensure_ascii=False, indent=2)
+        record = Invoice(**{"fid": file_id}, **data.model_dump())
+        Session = sessionmaker(bind=self.engine)  # pylint: disable=invalid-name
+        with Session.begin() as session:  # pylint: disable=no-member
+            session.add(record)
 
     def load(self, file_id: str, model_cls: type[DataModel]) -> DataModel | None:
-        """Load bill information from JSON, returning None if missing."""
-        json_path = self._path_for(file_id)
+        """Load bill information from database, returning None if missing."""
 
-        if not json_path.exists():
-            return None
+        stmt = sa.select(Invoice).where(Invoice.fid == file_id)
+        Session = sessionmaker(bind=self.engine)  # pylint: disable=invalid-name
+        with Session.begin() as session:  # pylint: disable=no-member
+            record = session.scalar(stmt)
+            data = None if record is None else model_cls.model_validate(record)
 
-        with json_path.open("r", encoding="utf-8") as fp:
-            payload = json.load(fp)
-
-        return model_cls.model_validate(payload["data"])
+        return data
 
     def exists(self, file_id: str) -> bool:
-        """Return True if the JSON file exists for bill_id."""
-        return self._path_for(file_id).exists()
+        """Return True if the record exists for bill_id."""
+
+        Session = sessionmaker(bind=self.engine)  # pylint: disable=invalid-name
+        with Session.begin() as session:  # pylint: disable=no-member
+            record = session.get(Invoice, file_id)
+        return bool(record)
 
     def ids(self) -> set[str]:
         """Return all bill_ids stored as JSON files."""
-        if not self.path.exists():
-            return set()
-        return {p.stem for p in self.path.glob("*.json")}
+
+        stmt = sa.select(Invoice.fid)
+        Session = sessionmaker(bind=self.engine)  # pylint: disable=invalid-name
+        with Session.begin() as session:  # pylint: disable=no-member
+            records = session.scalars(stmt)
+        return set(records)

@@ -4,13 +4,15 @@ common across all suppliers. The supplier specific schemas should extend the bas
 """
 
 from datetime import datetime
-from typing import Self, Any
+from typing import Self
 
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, model_validator, ConfigDict
 
 
 class InvoiceModel(BaseModel):
-    """Schema definition for extracted base fields. All fields are required"""
+    """Data model for extracted invoice fields. All fields are required"""
+
+    model_config = ConfigDict(from_attributes=True, extra="ignore")
 
     supplier: str
     acc_id: str
@@ -25,12 +27,3 @@ class InvoiceModel(BaseModel):
         if self.is_credit:
             self.total = -abs(self.total) if self.total is not None else None
         return self
-
-    def to_json(self) -> dict[str, str | float | bool]:
-        "Temporary: remove after building real database"
-        return self.model_dump(mode="json")
-
-    @classmethod
-    def from_json(cls, payload: dict[str, Any]) -> Self:
-        "Temporary: remove after building real database"
-        return cls(**payload)
