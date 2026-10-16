@@ -34,7 +34,6 @@ class FileIndex(DataBaseSchema):  # pylint: disable=too-few-public-methods
     __tablename__ = "file"
 
     fid: Mapped[str] = mapped_column(primary_key=True)
-    extension: Mapped[str]
     original_path: Mapped[str]
     added_at: Mapped[datetime] = mapped_column(
         insert_default=sa.func.now()  # pylint: disable=not-callable
@@ -103,11 +102,7 @@ class FileRepo:
         target = self._path_for(file_id)
         tmp = target.with_suffix(".tmp")
 
-        file_idx = FileIndex(
-            fid=file_id,
-            original_path=str(path),
-            extension=ext if (ext := path.suffix) else None,
-        )
+        file_idx = FileIndex(fid=file_id, original_path=str(path.resolve()))
         Session = sessionmaker(self.engine)  # pylint: disable=invalid-name
         with Session.begin() as session:  # pylint: disable=no-member
             with temporarily_writable(self.path):
