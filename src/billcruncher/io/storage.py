@@ -5,7 +5,7 @@ Defines classes that represent and manage persistent storage of files and extrac
 import shutil
 import os
 from pathlib import Path
-from datetime import datetime
+from datetime import date, datetime
 from typing import TypeVar
 
 from pydantic import BaseModel
@@ -52,8 +52,8 @@ class Invoice(DataBaseSchema):  # pylint: disable=too-few-public-methods
     fid: Mapped[str] = mapped_column(sa.ForeignKey("file.fid"), primary_key=True)
     supplier: Mapped[str]
     acc_id: Mapped[str]
-    start: Mapped[datetime]
-    end: Mapped[datetime]
+    start: Mapped[date]
+    end: Mapped[date]
     total: Mapped[float]
     is_credit: Mapped[bool]
 

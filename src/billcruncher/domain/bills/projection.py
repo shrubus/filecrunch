@@ -41,10 +41,10 @@ def project_bill_file(
             "for filesystem storage"
         )
         raise FilesystemNameError(msg) from err
-    year = record.start.date().strftime("%Y")
+    year = record.start.strftime("%Y")
 
-    date_start = record.start.date().strftime("%Y%m%d")
-    date_end = record.end.date().strftime("%Y%m%d")
+    date_start = record.start.strftime("%Y%m%d")
+    date_end = record.end.strftime("%Y%m%d")
     file_id = gen_id(file_path)[:8]
 
     dirpath = project_directories(

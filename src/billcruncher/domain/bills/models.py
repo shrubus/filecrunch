@@ -3,7 +3,7 @@ Define output data models (schemas). The base model should define fields that ar
 common across all suppliers. The supplier specific schemas should extend the base model.
 """
 
-from datetime import datetime
+from datetime import date
 from typing import Self
 
 from pydantic import BaseModel, model_validator, ConfigDict
@@ -16,8 +16,8 @@ class InvoiceModel(BaseModel):
 
     supplier: str
     acc_id: str
-    start: datetime
-    end: datetime
+    start: date
+    end: date
     total: float
     is_credit: bool
 
