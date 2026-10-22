@@ -90,7 +90,6 @@ def update_home(args: argparse.Namespace) -> None:
         home_service=args.home_service,
         file_repo=args.file_repo,
         data_repo=args.data_repo,
-        model_cls=args.model_cls,
         project_file=project_bill_file,
         on_progress=make_progress_bar,
     )

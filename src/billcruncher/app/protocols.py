@@ -6,14 +6,14 @@ to integrate with the app's projection and orchestration pipelines.
 """
 
 from pathlib import Path
-from typing import Protocol, TypeVar
+from typing import Protocol
+
+from pydantic import BaseModel
 
 from billcruncher.io import PathMode
 
-T_contra = TypeVar("T_contra", contravariant=True)
 
-
-class ProjectFile(Protocol[T_contra]):  # pylint: disable=too-few-public-methods
+class ProjectFile[DataModel: BaseModel](Protocol):  # pylint: disable=too-few-public-methods
     """
     Projection policy for materializing a canonical file into the user home directory.
 
@@ -43,6 +43,6 @@ class ProjectFile(Protocol[T_contra]):  # pylint: disable=too-few-public-methods
         *,
         file_path: Path,
         home_root: Path,
-        record: T_contra,
+        record: DataModel,
         mode: PathMode,
     ) -> Path: ...

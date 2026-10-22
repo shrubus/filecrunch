@@ -49,7 +49,6 @@ def process_directory(args: argparse.Namespace) -> None:
             file_ext=args.file_ext,
             file_repo=args.file_repo,
             data_repo=args.data_repo,
-            model_cls=args.model_cls,
             build_id=gen_id,
             parse_file=parse_file,
             parser_registry=args.parser_registry,

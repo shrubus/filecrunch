@@ -35,16 +35,16 @@ class EnvConfig:
 
 
 @dataclass(frozen=True)
-class StorageConfig:
+class StorageConfig[DataModel: BaseModel]:
     """TODO"""
 
-    model_cls: type[BaseModel]
+    model_cls: type[DataModel]
     file_repo_cls: type[FileRepo]
-    data_repo_cls: type[DataRepo]
+    data_repo_cls: type[DataRepo[DataModel]]
 
 
 @dataclass(frozen=True)
-class RuntimeConfig:
+class RuntimeConfig[DataModel: BaseModel]:
     """
     Declarative runtime policy used to construct the environment services (StateRootService,
     UserHomeService) and the infrastructure service (RepoService). It defines the parameters
@@ -56,9 +56,9 @@ class RuntimeConfig:
 
     env: EnvConfig
     file_repo_cls: type[FileRepo]
-    data_repo_cls: type[DataRepo]
+    data_repo_cls: type[DataRepo[DataModel]]
     file_ext: str
-    model_cls: type[BaseModel]
+    model_cls: type[DataModel]
 
 
 def build_state_root_service(env: EnvConfig) -> StateRootService:

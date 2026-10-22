@@ -9,6 +9,8 @@ from pathlib import Path
 import shutil
 import os
 
+from pydantic import BaseModel
+
 from billcruncher.core import gen_id
 from billcruncher.io import PathMode, temporarily_writable, project_directories
 from billcruncher.core import sanitize_filesystem_name, FilesystemNameError
@@ -20,7 +22,7 @@ def project_bill_file(
     *,
     file_path: Path,
     home_root: Path,
-    record: InvoiceModel,
+    record: BaseModel,
     mode: PathMode = PathMode.READ,
 ) -> Path:
     """
@@ -32,6 +34,9 @@ def project_bill_file(
 
     Return the full path to the stored bill.
     """
+    if not isinstance(record, InvoiceModel):
+        raise TypeError(f"project_bill_file expects InvoiceModel, got {type(record).__name__}")
+
     try:
         supplier = sanitize_filesystem_name(record.supplier, replace_spaces=True)
         acc_id = sanitize_filesystem_name(record.acc_id, remove_spaces=True)

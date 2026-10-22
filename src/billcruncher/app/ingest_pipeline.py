@@ -2,7 +2,7 @@
 
 from pathlib import Path
 import logging
-from typing import Callable
+from typing import Callable, cast
 
 from pydantic import BaseModel
 
@@ -13,12 +13,11 @@ from billcruncher.parse import BaseParser, ParsingException
 logger = logging.getLogger(__name__)
 
 
-def _process_file(  # pylint: disable=R0913, R0917
+def _process_file[DataModel: BaseModel](  # pylint: disable=R0913, R0917
     file_path: Path,
     src: Path,
     file_repo: FileRepo,
-    data_repo: DataRepo,
-    model_cls: type[BaseModel],
+    data_repo: DataRepo[DataModel],
     build_id: Callable[[Path], str],
     parse_file: Callable[[list[type[BaseParser]], Path, Path], BaseModel],
     parser_registry: list[type[BaseParser]],
@@ -33,9 +32,9 @@ def _process_file(  # pylint: disable=R0913, R0917
 
     file_id = build_id(file_path)
 
-    record = data_repo.load(file_id, model_cls)
+    record: DataModel | None = data_repo.load(file_id)
     if record is None or reparse:
-        record = parse_file(parser_registry, file_path, src)
+        record = cast(DataModel, parse_file(parser_registry, file_path, src))
         data_repo.dump(file_id, data=record)
 
     if not file_repo.exists(file_id):
@@ -44,12 +43,11 @@ def _process_file(  # pylint: disable=R0913, R0917
     return record
 
 
-def process_files(  # pylint: disable=R0913, R0914, R0917
+def process_files[DataModel: BaseModel](  # pylint: disable=R0913, R0914, R0917
     src: Path,
     file_ext: str,
     file_repo: FileRepo,
-    data_repo: DataRepo,
-    model_cls: type[BaseModel],
+    data_repo: DataRepo[DataModel],
     build_id: Callable[[Path], str],
     parse_file: Callable[[list[type[BaseParser]], Path, Path], BaseModel],
     parser_registry: list[type[BaseParser]],
@@ -80,7 +78,6 @@ def process_files(  # pylint: disable=R0913, R0914, R0917
                 src=src,
                 file_repo=file_repo,
                 data_repo=data_repo,
-                model_cls=model_cls,
                 build_id=build_id,
                 parse_file=parse_file,
                 parser_registry=parser_registry,

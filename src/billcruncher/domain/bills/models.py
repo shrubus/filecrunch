@@ -8,6 +8,11 @@ from typing import Self
 
 from pydantic import BaseModel, model_validator, ConfigDict
 
+from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import ForeignKey
+
+from billcruncher.io.storage import DataBaseSchema
+
 
 class InvoiceModel(BaseModel):
     """Data model for extracted invoice fields. All fields are required"""
@@ -27,3 +32,23 @@ class InvoiceModel(BaseModel):
         if self.is_credit:
             self.total = -abs(self.total) if self.total is not None else None
         return self
+
+
+class InvoiceTable(DataBaseSchema):  # pylint: disable=too-few-public-methods
+    """Database table schema for extracted fields defined in the data model"""
+
+    __tablename__ = "invoice"
+
+    fid: Mapped[str] = mapped_column(ForeignKey("file.fid"), primary_key=True)
+    supplier: Mapped[str]
+    acc_id: Mapped[str]
+    start: Mapped[date]
+    end: Mapped[date]
+    total: Mapped[float]
+    is_credit: Mapped[bool]
+
+    def __repr__(self) -> str:
+        return (
+            f"InvoiceTable(fid={self.fid}, supplier={self.supplier}, "
+            f"acc_id={self.acc_id}, start={self.start}, end={self.end},)"
+        )

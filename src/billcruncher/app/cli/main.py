@@ -13,12 +13,14 @@ from pathlib import Path
 import argparse
 from importlib.metadata import version
 
+from pydantic import BaseModel
+
 from billcruncher.logging import setup_logging
 from billcruncher.io import PathMode
 from billcruncher.io.storage import FileRepo, DataRepo, setup_database
 from billcruncher.parse import load_layouts
 from billcruncher.domain.bills import layouts
-from billcruncher.domain.bills.models import InvoiceModel
+from billcruncher.domain.bills.models import InvoiceModel, InvoiceTable
 
 from ..runtime import (
     RuntimeConfig,
@@ -48,7 +50,10 @@ def build_cli_argparser() -> argparse.ArgumentParser:
     return argparser
 
 
-def build_runtime_config(state_root_name: str) -> RuntimeConfig:
+def build_runtime_config[DataModel: BaseModel](
+    state_root_name: str,
+    model_cls: type[DataModel],
+) -> RuntimeConfig[DataModel]:
     """TODO"""
     return RuntimeConfig(
         env=EnvConfig(
@@ -58,9 +63,9 @@ def build_runtime_config(state_root_name: str) -> RuntimeConfig:
             mode=PathMode.READ,
         ),
         file_repo_cls=FileRepo,
-        data_repo_cls=DataRepo,
+        data_repo_cls=DataRepo[DataModel],
         file_ext="pdf",
-        model_cls=InvoiceModel,
+        model_cls=model_cls,
     )
 
 
@@ -70,7 +75,7 @@ def main() -> None:
     cli_argparser = build_cli_argparser()
     args = cli_argparser.parse_args()
 
-    rc = build_runtime_config(state_root_name="billcruncher")
+    rc = build_runtime_config(state_root_name="billcruncher", model_cls=InvoiceModel)
 
     args.file_ext = rc.file_ext
     args.model_cls = rc.model_cls
@@ -85,7 +90,7 @@ def main() -> None:
     data_root = args.state_root.get_paths().data
     engine = setup_database(root=data_root)
     args.file_repo = rc.file_repo_cls(root=data_root, engine=engine)
-    args.data_repo = rc.data_repo_cls(engine=engine)
+    args.data_repo = rc.data_repo_cls(engine=engine, model_cls=rc.model_cls, table_cls=InvoiceTable)
 
     args.parser_registry = load_layouts(layouts)
 

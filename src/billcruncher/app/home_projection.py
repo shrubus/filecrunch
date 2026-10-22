@@ -18,12 +18,11 @@ logger = logging.getLogger(__name__)
 type ProgressReport = Callable[[int], Callable[[int], None]] | None
 
 
-def build_home_dir[T: BaseModel](  # pylint: disable=R0913, R0917
+def build_home_dir[DataModel: BaseModel](  # pylint: disable=R0913, R0917
     home_service: UserHomeService,
     file_repo: FileRepo,
-    data_repo: DataRepo,
-    model_cls: type[T],
-    project_file: ProjectFile[T],
+    data_repo: DataRepo[DataModel],
+    project_file: ProjectFile[DataModel],
     on_progress: ProgressReport = None,
 ) -> None:
     """
@@ -44,7 +43,7 @@ def build_home_dir[T: BaseModel](  # pylint: disable=R0913, R0917
                 progress_bar(i)
 
             file_path = file_repo.load(file_id)
-            record = data_repo.load(file_id, model_cls)
+            record = data_repo.load(file_id)
             if file_path is None or record is None:
                 continue
             project_file(
