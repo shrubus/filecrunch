@@ -48,21 +48,23 @@ class PathMode(Enum):
 def init_internal_dir(path: Path, *, mode: PathMode) -> Path:
     """
     Create an internally managed directory, applying the specified permission mode.
-    Raises a FilesystemError if path parent is not an existing directory or a
-    FilesystemPermissionError if parent permissions cannot be relaxed.
+    Raises an IoError if path parent is not an existing directory or
+    an IoPermissionError if parent permissions cannot be relaxed.
     """
+
+    err_msg = "Internal directory cannot be created"
 
     parent = path.parent
     if not parent.exists():
-        raise IoError(f"Parent directory '{parent}' does not exist.")
+        raise IoError(f"{err_msg}; path does not exist: {parent}")
     if not parent.is_dir():
-        raise IoError(f"Parent '{parent}' is not a directory.")
+        raise IoError(f"{err_msg}; path is not a directory: {parent}")
 
     with temporarily_writable(parent):
         try:
             path.mkdir(exist_ok=True)
         except PermissionError as err:
-            msg = f"Cannot create directory at {path.resolve()}. Parent directory is not writable."
+            msg = f"{err_msg}; path is not writable: {parent}"
             raise IoPermissionError(msg) from err
 
     os.chmod(path, mode=mode.value)
@@ -89,40 +91,35 @@ def project_directories(relative: Path, *, into: Path, mode: PathMode) -> Path:
     if not relative.parts or any(part in invalid for part in relative.parts):
         raise ValueError(f"Projection path must consist only of directory names: {relative}")
 
-    if not into.is_dir():
+    if not into.is_dir(follow_symlinks=False):
         raise IoError(f"Cannot project directories into non-directory boundary: {into}")
 
     if len(relative.parts) > 1:
         parent = into / relative.parent
-        if not parent.is_dir():
+        if not parent.is_dir(follow_symlinks=False):
             project_directories(relative.parent, into=into, mode=mode)
 
     return init_internal_dir(into / relative, mode=mode)
 
 
-def remove_internal_tree(path: Path, parent_scope: DirScope) -> None:
+def remove_internal_tree(path: Path) -> None:
     """
-    Recursively remove an internally managed directory tree with controlled
-    permission relaxation.
+    Recursively remove an internally managed directory tree (not a symlink).
 
-    By default, only the target directory is made temporarily writable. When
-    `parent_scope` is `DirScope.INTERNAL`, the parent directory is treated as
-    part of the managed boundary and may also be made temporarily writable to
-    allow full internal teardown.
+    The parent directory permissions are temporarily relaxed.
     """
 
-    if not path.is_dir():
+    if not path.is_dir(follow_symlinks=False):
         return
 
-    permit_target = path if parent_scope is DirScope.EXTERNAL else path.parent
-    with temporarily_writable(permit_target):
+    with temporarily_writable(path.parent):
+        os.chmod(path, mode=PathMode.WRITE.value)
         for subpath in path.iterdir():
-            if subpath.is_dir():
-                remove_internal_tree(subpath, parent_scope)
+            if subpath.is_dir(follow_symlinks=False):
+                remove_internal_tree(subpath)
                 continue
             try:
-                with temporarily_writable(path):
-                    os.remove(subpath)
+                os.remove(subpath)
             except FileNotFoundError:
                 continue
         path.rmdir()
@@ -135,26 +132,28 @@ def temporarily_writable(path: Path) -> Generator[None]:
     its original POSIX mode afterward.
 
     This helper operates purely at the filesystem level: it does not interpret
-    or enforce canonical PathMode values. The caller must pass
-    an existing directory whose permissions govern the intended operation.
+    or enforce canonical PathMode values. Symlinks are not followed.
+
+    The caller must pass an existing directory (not a symlink) whose permissions
+    govern the intended operation.
     """
 
-    if not path.is_dir():
-        raise ValueError(f"temporarily_writable expects a directory, got: {path}")
+    if not path.is_dir(follow_symlinks=False):
+        raise IoError(f"temporarily_writable expects a directory, got: {path}")
 
     original_mode = path.stat().st_mode & 0o777
     try:
-        os.chmod(path, PathMode.WRITE.value)
+        os.chmod(path, mode=PathMode.WRITE.value)
     except PermissionError as err:
-        msg = f"Cannot modify permissions for directory: {path}"
-        raise IoPermissionError(msg) from err
+        err_msg = f"Cannot modify permissions for directory: {path}"
+        raise IoPermissionError(err_msg) from err
 
     try:
         yield
     finally:
         if path.exists():
+            err_msg = "Cannot restore directory permissions"
             try:
                 os.chmod(path, original_mode)
             except PermissionError as err:
-                msg = f"Cannot restore permissions for directory: {path}"
-                raise IoPermissionError(msg) from err
+                raise IoPermissionError(f"{err_msg}: {path}") from err

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from ..exceptions import IoError
 
 from ..filesystem import init_internal_dir, remove_internal_tree
-from ..filesystem import PathMode, DirScope
+from ..filesystem import PathMode
 
 
 class StateRootError(IoError):
@@ -78,7 +78,7 @@ class StateRootService:
             self._confirm_operation()
 
         if self.root.is_dir():
-            remove_internal_tree(self.root, parent_scope=DirScope.EXTERNAL)
+            remove_internal_tree(self.root)
 
     def reset(self, force: bool = False) -> None:
         """Remove all contents from the state-root and rebuild it."""
@@ -92,7 +92,7 @@ class StateRootService:
 
         data_dir = self.get_paths().data
         if data_dir and data_dir.is_dir():
-            remove_internal_tree(data_dir, parent_scope=DirScope.INTERNAL)
+            remove_internal_tree(data_dir)
 
         init_internal_dir(data_dir, mode=self.mode)
         self._paths = self._initialize()

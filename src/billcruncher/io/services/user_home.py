@@ -13,7 +13,6 @@ from billcruncher import BillCruncherError
 from ..exceptions import IoError
 
 from ..filesystem import (
-    DirScope,
     PathMode,
     init_internal_dir,
     remove_internal_tree,
@@ -210,7 +209,7 @@ class UserHomeService:
             msg = "The home directory does not exist: nothing to remove"
             raise UserHomeDirException(msg)
 
-        remove_internal_tree(cfg_home, parent_scope=DirScope.EXTERNAL)
+        remove_internal_tree(cfg_home)
         self._set_config(None, None)
 
     def rename(self, name: str | None) -> Path:
