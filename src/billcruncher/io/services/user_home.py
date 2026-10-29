@@ -6,18 +6,14 @@ user-specific home directory.
 """
 
 from pathlib import Path
-import os
 
 from billcruncher import BillCruncherError
-
-from ..exceptions import IoError
 
 from ..filesystem import (
     PathMode,
     init_internal_dir,
     remove_internal_tree,
-    temporarily_writable,
-    IoPermissionError,
+    move_internal_dir,
 )
 from ..config import read_config, write_config
 
@@ -143,20 +139,6 @@ class UserHomeService:
         self._set_config(dst, name)
         return home
 
-    def _safe_rename(self, cfg_home: Path, new_home: Path) -> Path:
-        try:
-            with temporarily_writable(cfg_home):
-                os.rename(cfg_home, new_home)
-        except PermissionError as err:
-            raise IoPermissionError(
-                f"Cannot move the home directory from {cfg_home} to {new_home}:\n{err}"
-            ) from err
-        except OSError as err:
-            raise IoError(
-                f"Cannot move the home directory from {cfg_home} to {new_home}:\n{err}"
-            ) from err
-        return new_home
-
     def move(self, into: Path | None) -> Path:
         """
         Relocate the canonical user home directory to a new existing parent directory.
@@ -191,7 +173,7 @@ class UserHomeService:
             msg = f"Cannot move the home directory inside itself: {dst}"
             raise UserHomeDirException(msg)
 
-        new_home = self._safe_rename(cfg_home, new_home)
+        new_home = move_internal_dir(cfg_home, new_home)
         self._set_config(dst, cfg_name)
         return new_home
 
@@ -241,6 +223,6 @@ class UserHomeService:
             msg = f"Rename failed: target path already exists: {new_home}"
             raise UserHomeDirException(msg)
 
-        new_home = self._safe_rename(cfg_home, new_home)
+        new_home = move_internal_dir(cfg_home, new_home)
         self._set_config(cfg_dst, name)
         return new_home
