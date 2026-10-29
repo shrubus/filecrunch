@@ -125,6 +125,44 @@ def remove_internal_tree(path: Path) -> None:
         path.rmdir()
 
 
+def move_internal_dir(src: Path, dst: Path) -> Path:
+    """
+    Move or rename a managed directory (not a symlink).
+
+    Source parent directory permissions are temporarily relaxed, to allow the
+    renaming operation. Destination path must not exist and its parent should
+    exist and have the required permissions.
+
+    The original mode is preserved on the destination.
+    """
+
+    err_msg = "Cannot move internal directory"
+    if not src.is_dir(follow_symlinks=False):
+        raise IoError(f"{err_msg}; {src} is not a directory")
+    if dst.exists():
+        raise IoError(f"{err_msg}; attempt to overwrite existing directory: {dst}")
+    if not dst.parent.exists():
+        raise IoError(f"{err_msg}; destination parent does not exist: {dst.parent}")
+    if not dst.parent.is_dir():
+        raise IoError(f"{err_msg}; destination parent is not a directory: {dst.parent}")
+
+    try:
+        with temporarily_writable(src.parent):
+            original_mode = src.stat().st_mode & 0o777
+            os.chmod(src, mode=PathMode.WRITE.value)
+            os.rename(src, dst)
+            os.chmod(dst, original_mode)
+
+    except FileNotFoundError as err:
+        raise IoError(f"{err_msg}; missing path: {src}") from err
+    except PermissionError as err:
+        raise IoPermissionError(f"{err_msg}; no permissions: {err}") from err
+    except OSError as err:
+        raise IoError(f"{err_msg};: {err}") from err
+
+    return dst
+
+
 @contextmanager
 def temporarily_writable(path: Path) -> Generator[None]:
     """
