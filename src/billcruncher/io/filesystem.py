@@ -189,9 +189,10 @@ def temporarily_writable(path: Path) -> Generator[None]:
     try:
         yield
     finally:
-        if path.exists():
-            err_msg = "Cannot restore directory permissions"
-            try:
-                os.chmod(path, original_mode)
-            except PermissionError as err:
-                raise IoPermissionError(f"{err_msg}: {path}") from err
+        err_msg = "Cannot restore directory permissions"
+        try:
+            os.chmod(path, original_mode)
+        except PermissionError as err:
+            raise IoPermissionError(f"{err_msg}: {path}") from err
+        except FileNotFoundError as err:
+            raise IoError(f"{err_msg}; path no longer exists: {path}") from err
