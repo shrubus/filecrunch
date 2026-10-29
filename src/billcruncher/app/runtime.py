@@ -35,15 +35,6 @@ class EnvConfig:
 
 
 @dataclass(frozen=True)
-class StorageConfig[DataModel: BaseModel]:
-    """TODO"""
-
-    model_cls: type[DataModel]
-    file_repo_cls: type[FileRepo]
-    data_repo_cls: type[DataRepo[DataModel]]
-
-
-@dataclass(frozen=True)
 class RuntimeConfig[DataModel: BaseModel]:
     """
     Declarative runtime policy used to construct the environment services (StateRootService,
