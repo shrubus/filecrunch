@@ -3,8 +3,8 @@
 # pylint: disable=missing-function-docstring
 # pylint: disable=missing-class-docstring
 
+import os
 from unittest.mock import patch
-
 import pytest
 
 from billcruncher.io.filesystem import temporarily_writable, IoPermissionError
@@ -13,6 +13,19 @@ from billcruncher.io import IoError
 
 def assert_is_mode(path, mode):
     assert path.stat().st_mode & 0o777 == mode
+
+
+@pytest.fixture(scope="session", autouse=True)
+def require_non_root():
+    if not hasattr(os, "geteuid"):
+        pytest.exit("These tests require POSIX geteuid()", returncode=pytest.ExitCode.USAGE_ERROR)
+    if os.geteuid() == 0:
+        pytest.exit(
+            "Refusing to run as root: root bypasses POSIX permission checks, "
+            "so chmod-based tests would silently pass. Run pytest as an "
+            "unprivileged user (e.g. `docker run --user $(id -u):$(id -g)`).",
+            returncode=pytest.ExitCode.USAGE_ERROR,
+        )
 
 
 modes = [
