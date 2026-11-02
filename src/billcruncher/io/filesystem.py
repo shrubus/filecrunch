@@ -56,13 +56,19 @@ def init_internal_dir(path: Path, *, mode: PathMode) -> Path:
 
     parent = path.parent
     if not parent.exists():
-        raise IoError(f"{err_msg}; path does not exist: {parent}")
-    if not parent.is_dir():
-        raise IoError(f"{err_msg}; path is not a directory: {parent}")
+        raise IoError(f"{err_msg}; path parent does not exist: {parent}")
+    if not parent.is_dir(follow_symlinks=False):
+        raise IoError(f"{err_msg}; path parent is not a directory: {parent}")
+
+    if path.is_symlink():
+        raise IoError(f"{err_msg}; path is a symlink: {path}")
+    if path.exists() and not path.is_dir(follow_symlinks=False):
+        raise IoError(f"{err_msg}; path exists and is not a directory: {path}")
 
     with temporarily_writable(parent):
         try:
-            path.mkdir(exist_ok=True)
+            if not path.exists():
+                path.mkdir()
         except PermissionError as err:
             msg = f"{err_msg}; path is not writable: {parent}"
             raise IoPermissionError(msg) from err

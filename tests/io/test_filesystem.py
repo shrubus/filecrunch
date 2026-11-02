@@ -8,7 +8,12 @@ import os
 from unittest.mock import patch
 import pytest
 
-from billcruncher.io.filesystem import temporarily_writable, IoPermissionError
+from billcruncher.io.filesystem import (
+    temporarily_writable,
+    init_internal_dir,
+    PathMode,
+    IoPermissionError,
+)
 from billcruncher.io import IoError
 
 
@@ -140,10 +145,104 @@ class TestTemporarilyWritable:
                 pass
 
 
-class TestInitInternalDirectory:  # pylint: disable=too-few-public-methods
+@pytest.mark.parametrize("mode_enum", [PathMode.READ, PathMode.WRITE])
+class TestInitInternalDirectory:
 
-    def test_init_internal_directory(self):
-        pass
+    err_msg_prefix = "Internal directory cannot be created"
+
+    def test_create_on_writable_external_directory(self, tmp_removable, mode_enum):
+
+        internal_dir = init_internal_dir(tmp_removable / "internal", mode=mode_enum)
+
+        assert internal_dir.exists()
+        assert internal_dir.is_dir()
+        assert_is_mode(internal_dir, mode_enum.value)
+
+    def test_create_on_readonly_external_directory(self, tmp_removable, mode_enum):
+        """
+        The function does not differentiate internal from external directories.
+        If the caller has sufficient permissions or owns the directory it relax
+        the permissions, create the internal directory and then restores parent
+        permissions
+        """
+
+        external_mode = 0o500
+        tmp_removable.chmod(external_mode)
+
+        internal_dir = init_internal_dir(tmp_removable / "internal", mode=mode_enum)
+
+        assert internal_dir.exists()
+        assert internal_dir.is_dir()
+        assert_is_mode(internal_dir, mode_enum.value)
+        assert_is_mode(tmp_removable, external_mode)
+
+    def test_create_on_internal_directory(self, tmp_removable, mode_enum):
+
+        parent = init_internal_dir(tmp_removable / "parent", mode=mode_enum)
+        internal_dir = init_internal_dir(parent / "internal", mode=mode_enum)
+
+        assert internal_dir.exists()
+        assert internal_dir.is_dir()
+        assert_is_mode(internal_dir, mode_enum.value)
+        assert_is_mode(parent, mode_enum.value)
+
+    @pytest.mark.parametrize("existing_mode", modes)
+    def test_path_is_existing_directory(self, tmp_removable, mode_enum, existing_mode):
+
+        existing = tmp_removable / "existing"
+        existing.mkdir(mode=existing_mode)
+
+        internal = init_internal_dir(existing, mode=mode_enum)
+
+        assert internal.exists()
+        assert internal.is_dir()
+        assert internal.samefile(existing)
+        assert_is_mode(internal, mode=mode_enum.value)
+
+    def test_raises_if_parent_does_not_exist(self, tmp_removable, mode_enum):
+
+        parent = tmp_removable / "parent"
+
+        with pytest.raises(IoError, match=self.err_msg_prefix):
+            _ = init_internal_dir(parent / "internal", mode=mode_enum)
+
+    def test_raises_if_parent_is_a_file(self, tmp_removable, mode_enum):
+
+        parent = tmp_removable / "parent"
+        parent.touch()
+
+        with pytest.raises(IoError, match=self.err_msg_prefix):
+            _ = init_internal_dir(parent / "internal", mode=mode_enum)
+
+    def test_raises_if_parent_is_a_symlink(self, tmp_removable, mode_enum):
+
+        parent = tmp_removable / "parent"
+        parent.mkdir()
+
+        link = tmp_removable / "link"
+        link.symlink_to(parent)
+
+        with pytest.raises(IoError, match=self.err_msg_prefix):
+            _ = init_internal_dir(link / "internal", mode=mode_enum)
+
+    def test_raises_if_path_is_file(self, tmp_removable, mode_enum):
+
+        existing = tmp_removable / "existing"
+        existing.touch()
+
+        with pytest.raises(IoError, match=self.err_msg_prefix):
+            _ = init_internal_dir(existing, mode=mode_enum)
+
+    def test_raises_if_path_is_symlink(self, tmp_removable, mode_enum):
+
+        existing = tmp_removable / "existing"
+        existing.mkdir()
+
+        link = tmp_removable / "link"
+        link.symlink_to(existing)
+
+        with pytest.raises(IoError, match=self.err_msg_prefix):
+            _ = init_internal_dir(link, mode=mode_enum)
 
 
 class TestRemoveInternalTree:  # pylint: disable=too-few-public-methods
