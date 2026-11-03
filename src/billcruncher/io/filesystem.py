@@ -115,8 +115,12 @@ def remove_internal_tree(path: Path) -> None:
     The parent directory permissions are temporarily relaxed.
     """
 
-    if not path.is_dir(follow_symlinks=False):
-        return
+    err_msg = "Internal directory cannot be removed"
+
+    if path.is_symlink():
+        raise IoError(f"{err_msg}; path is a symlink: {path}")
+    if path.exists() and not path.is_dir(follow_symlinks=False):
+        raise IoError(f"{err_msg}; path exists and is not a directory: {path}")
 
     with temporarily_writable(path.parent):
         os.chmod(path, mode=PathMode.WRITE.value)

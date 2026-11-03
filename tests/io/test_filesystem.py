@@ -13,12 +13,13 @@ from billcruncher.io.filesystem import (
     init_internal_dir,
     PathMode,
     IoPermissionError,
+    remove_internal_tree,
 )
 from billcruncher.io import IoError
 
 
-def assert_is_mode(path, mode):
-    assert path.stat().st_mode & 0o777 == mode
+def is_mode(path, mode):
+    return path.stat().st_mode & 0o777 == mode
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -49,6 +50,43 @@ def tmp_removable(tmp_path):
             tmp_path.chmod(0o755)
 
 
+@pytest.fixture
+def internal_tree(tmp_removable, mode_enum):
+
+    parent = tmp_removable / "parent"
+    parent.mkdir()
+
+    external_dir = tmp_removable / "external_dir"
+    external_dir.mkdir()
+    external_file = tmp_removable / "external_file"
+    external_file.write_text("external")
+
+    internal = init_internal_dir(parent / "internal", mode=mode_enum)
+    dir1 = init_internal_dir(internal / "dir1", mode=mode_enum)
+    dir2 = init_internal_dir(dir1 / "dir2", mode=mode_enum)
+
+    with temporarily_writable(internal):
+        (internal / "file_a.txt").write_text("a")
+        (internal / "file_b.txt").write_text("b")
+        (internal / "link_to_external_dir").symlink_to(external_dir, target_is_directory=True)
+        (internal / "link_to_external_file").symlink_to(external_file)
+
+    with temporarily_writable(dir1):
+        (dir1 / "nested.txt").write_text("nested")
+
+    with temporarily_writable(dir2):
+        (dir2 / "deep.txt").write_text("deep")
+
+    assert internal.is_dir(follow_symlinks=False)
+    assert dir2.is_dir(follow_symlinks=False)
+    assert (dir2 / "deep.txt").is_file(follow_symlinks=False)
+
+    assert (internal / "link_to_external_dir").is_symlink()
+    assert (internal / "link_to_external_file").is_symlink()
+
+    return parent, internal, external_dir, external_file
+
+
 modes = [
     0o500,  # typical read-only owner
     0o555,  # read-only for everyone
@@ -56,6 +94,8 @@ modes = [
     0o755,  # normal public dir
     0o777,  # fully open
 ]
+
+mode_enums = [PathMode.READ, PathMode.WRITE]
 
 
 class TestTemporarilyWritable:
@@ -65,7 +105,7 @@ class TestTemporarilyWritable:
 
         tmp_removable.chmod(mode)
         with temporarily_writable(tmp_removable):
-            assert_is_mode(tmp_removable, 0o700)
+            assert is_mode(tmp_removable, 0o700)
 
     @pytest.mark.parametrize("mode", modes)
     def test_path_permissions_are_restored(self, tmp_removable, mode):
@@ -73,7 +113,7 @@ class TestTemporarilyWritable:
         tmp_removable.chmod(mode)
         with temporarily_writable(tmp_removable):
             pass
-        assert_is_mode(tmp_removable, mode)
+        assert is_mode(tmp_removable, mode)
 
     @pytest.mark.parametrize("mode", modes)
     def test_path_is_writable(self, tmp_removable, mode):
@@ -145,7 +185,7 @@ class TestTemporarilyWritable:
                 pass
 
 
-@pytest.mark.parametrize("mode_enum", [PathMode.READ, PathMode.WRITE])
+@pytest.mark.parametrize("mode_enum", mode_enums)
 class TestInitInternalDirectory:
 
     err_msg_prefix = "Internal directory cannot be created"
@@ -156,7 +196,7 @@ class TestInitInternalDirectory:
 
         assert internal_dir.exists()
         assert internal_dir.is_dir()
-        assert_is_mode(internal_dir, mode_enum.value)
+        assert is_mode(internal_dir, mode_enum.value)
 
     def test_create_on_readonly_external_directory(self, tmp_removable, mode_enum):
         """
@@ -173,8 +213,8 @@ class TestInitInternalDirectory:
 
         assert internal_dir.exists()
         assert internal_dir.is_dir()
-        assert_is_mode(internal_dir, mode_enum.value)
-        assert_is_mode(tmp_removable, external_mode)
+        assert is_mode(internal_dir, mode_enum.value)
+        assert is_mode(tmp_removable, external_mode)
 
     def test_create_on_internal_directory(self, tmp_removable, mode_enum):
 
@@ -183,8 +223,8 @@ class TestInitInternalDirectory:
 
         assert internal_dir.exists()
         assert internal_dir.is_dir()
-        assert_is_mode(internal_dir, mode_enum.value)
-        assert_is_mode(parent, mode_enum.value)
+        assert is_mode(internal_dir, mode_enum.value)
+        assert is_mode(parent, mode_enum.value)
 
     @pytest.mark.parametrize("existing_mode", modes)
     def test_path_is_existing_directory(self, tmp_removable, mode_enum, existing_mode):
@@ -197,7 +237,7 @@ class TestInitInternalDirectory:
         assert internal.exists()
         assert internal.is_dir()
         assert internal.samefile(existing)
-        assert_is_mode(internal, mode=mode_enum.value)
+        assert is_mode(internal, mode=mode_enum.value)
 
     def test_raises_if_parent_does_not_exist(self, tmp_removable, mode_enum):
 
@@ -245,12 +285,65 @@ class TestInitInternalDirectory:
             _ = init_internal_dir(link, mode=mode_enum)
 
 
-class TestRemoveInternalTree:  # pylint: disable=too-few-public-methods
-    def test_remove_internal_tree(self):
-        pass
+@pytest.mark.parametrize("mode_enum", mode_enums)
+class TestRemoveInternalTree:
 
+    err_prefix = "Internal directory cannot be removed"
 
-class TestProjectDirectories:  # pylint: disable=too-few-public-methods
+    def test_remove_from_writable_parent(self, internal_tree):
 
-    def test_project_directories(self):
-        pass
+        parent, internal, *_ = internal_tree
+        remove_internal_tree(internal)
+
+        assert parent.exists()
+        assert not internal.exists()
+
+    def test_remove_from_readonly_parent(self, internal_tree):
+
+        parent, internal, *_ = internal_tree
+        parent.chmod(0o500)
+        remove_internal_tree(internal)
+
+        assert parent.exists()
+        assert is_mode(parent, 0o500)
+        assert not internal.exists()
+
+    def test_remove_symlink_to_but_keep_external_directory(self, internal_tree):
+
+        parent, internal, external_dir, _ = internal_tree
+
+        remove_internal_tree(internal)
+
+        assert parent.exists()
+        assert not internal.exists()
+        assert external_dir.is_dir(follow_symlinks=False)
+
+    def test_remove_symlink_to_but_keep_external_file(self, internal_tree):
+
+        parent, internal, _, external_file = internal_tree
+
+        remove_internal_tree(internal)
+
+        assert parent.exists()
+        assert not internal.exists()
+        assert external_file.is_file(follow_symlinks=False)
+
+    def test_raises_if_path_is_file(self, internal_tree):
+
+        _, internal, *_ = internal_tree
+
+        file = internal / "file_a.txt"
+        assert file.is_file(follow_symlinks=False)
+
+        with pytest.raises(IoError, match=self.err_prefix):
+            remove_internal_tree(file)
+
+    def test_raises_if_path_is_symlink(self, internal_tree):
+
+        _, internal, *_ = internal_tree
+
+        dir_link = internal / "link_to_external_dir"
+        assert dir_link.is_symlink()
+
+        with pytest.raises(IoError, match=self.err_prefix):
+            remove_internal_tree(dir_link)
