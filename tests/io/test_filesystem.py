@@ -23,7 +23,7 @@ def is_mode(path, mode):
 
 
 @pytest.fixture(scope="session", autouse=True)
-def require_non_root():
+def require_non_root_user():
     if not hasattr(os, "geteuid"):
         pytest.exit("These tests require POSIX geteuid()", returncode=pytest.ExitCode.USAGE_ERROR)
     if os.geteuid() == 0:
@@ -52,24 +52,32 @@ def tmp_removable(tmp_path):
 
 @pytest.fixture
 def internal_tree(tmp_removable, mode_enum):
+    """
+    Create the following structure and return path to internal/
 
-    parent = tmp_removable / "parent"
-    parent.mkdir()
+    tmp/
+    └── internal_parent/
+        └── internal/
+            ├── file_a.txt
+            ├── file_b.txt
+            └── dir1/
+                ├── nested.txt
+                └── dir2/
+                    └── deep.txt
 
-    external_dir = tmp_removable / "external_dir"
-    external_dir.mkdir()
-    external_file = tmp_removable / "external_file"
-    external_file.write_text("external")
+    All managed directories are created with `mode_enum`.
+    """
 
-    internal = init_internal_dir(parent / "internal", mode=mode_enum)
+    internal_parent = tmp_removable / "internal_parent"
+    internal_parent.mkdir()
+
+    internal = init_internal_dir(internal_parent / "internal", mode=mode_enum)
     dir1 = init_internal_dir(internal / "dir1", mode=mode_enum)
     dir2 = init_internal_dir(dir1 / "dir2", mode=mode_enum)
 
     with temporarily_writable(internal):
         (internal / "file_a.txt").write_text("a")
         (internal / "file_b.txt").write_text("b")
-        (internal / "link_to_external_dir").symlink_to(external_dir, target_is_directory=True)
-        (internal / "link_to_external_file").symlink_to(external_file)
 
     with temporarily_writable(dir1):
         (dir1 / "nested.txt").write_text("nested")
@@ -81,10 +89,7 @@ def internal_tree(tmp_removable, mode_enum):
     assert dir2.is_dir(follow_symlinks=False)
     assert (dir2 / "deep.txt").is_file(follow_symlinks=False)
 
-    assert (internal / "link_to_external_dir").is_symlink()
-    assert (internal / "link_to_external_file").is_symlink()
-
-    return parent, internal, external_dir, external_file
+    return internal
 
 
 modes = [
@@ -290,49 +295,79 @@ class TestRemoveInternalTree:
 
     err_prefix = "Internal directory cannot be removed"
 
+    @pytest.fixture
+    def symlinks(self, internal_tree):
+        """
+        Add symlinks to internal tree:
+
+        tmp/
+        └── internal_parent/
+            ├── internal/
+            │   ├── link_to_external_dir -> ../external_dir
+            │   ├── link_to_external_file -> ../external_file
+            │
+            ├── external_dir/
+            └── external_file
+
+        """
+
+        ext_dir = internal_tree.parent / "external_dir"
+        ext_dir.mkdir()
+        ext_file = internal_tree.parent / "external_file"
+        ext_file.write_text("external file")
+
+        with temporarily_writable(internal_tree):
+            link_ext_dir = internal_tree / "link_to_external_dir"
+            link_ext_dir.symlink_to(ext_dir, target_is_directory=True)
+            link_ext_file = internal_tree / "link_to_external_file"
+            link_ext_file.symlink_to(ext_file)
+
+        assert link_ext_dir.is_symlink()
+        assert link_ext_file.is_symlink()
+
+        symlinks = {
+            "dir": {"target": ext_dir, "link": link_ext_dir},
+            "file": {"target": ext_file, "link": link_ext_file},
+        }
+        return symlinks
+
     def test_remove_from_writable_parent(self, internal_tree):
 
-        parent, internal, *_ = internal_tree
-        remove_internal_tree(internal)
+        remove_internal_tree(internal_tree)
 
-        assert parent.exists()
-        assert not internal.exists()
+        assert internal_tree.parent.exists()
+        assert not internal_tree.exists()
 
     def test_remove_from_readonly_parent(self, internal_tree):
 
-        parent, internal, *_ = internal_tree
-        parent.chmod(0o500)
-        remove_internal_tree(internal)
+        internal_tree.parent.chmod(0o500)
+        remove_internal_tree(internal_tree)
 
-        assert parent.exists()
-        assert is_mode(parent, 0o500)
-        assert not internal.exists()
+        assert internal_tree.parent.exists()
+        assert is_mode(internal_tree.parent, 0o500)
+        assert not internal_tree.exists()
 
-    def test_remove_symlink_to_but_keep_external_directory(self, internal_tree):
+    def test_remove_symlink_to_but_keep_external_directory(self, internal_tree, symlinks):
 
-        parent, internal, external_dir, _ = internal_tree
+        remove_internal_tree(internal_tree)
 
-        remove_internal_tree(internal)
+        assert internal_tree.parent.exists()
+        assert not internal_tree.exists()
+        assert symlinks["dir"]["target"].is_dir(follow_symlinks=False)
+        assert not symlinks["dir"]["link"].exists()
 
-        assert parent.exists()
-        assert not internal.exists()
-        assert external_dir.is_dir(follow_symlinks=False)
+    def test_remove_symlink_to_but_keep_external_file(self, internal_tree, symlinks):
 
-    def test_remove_symlink_to_but_keep_external_file(self, internal_tree):
+        remove_internal_tree(internal_tree)
 
-        parent, internal, _, external_file = internal_tree
-
-        remove_internal_tree(internal)
-
-        assert parent.exists()
-        assert not internal.exists()
-        assert external_file.is_file(follow_symlinks=False)
+        assert internal_tree.parent.exists()
+        assert not internal_tree.exists()
+        assert symlinks["file"]["target"].is_file(follow_symlinks=False)
+        assert not symlinks["file"]["link"].exists()
 
     def test_raises_if_path_is_file(self, internal_tree):
 
-        _, internal, *_ = internal_tree
-
-        file = internal / "file_a.txt"
+        file = internal_tree / "file_a.txt"
         assert file.is_file(follow_symlinks=False)
 
         with pytest.raises(IoError, match=self.err_prefix):
@@ -340,10 +375,9 @@ class TestRemoveInternalTree:
 
     def test_raises_if_path_is_symlink(self, internal_tree):
 
-        _, internal, *_ = internal_tree
-
-        dir_link = internal / "link_to_external_dir"
-        assert dir_link.is_symlink()
+        link = internal_tree.parent / "link"
+        link.symlink_to(internal_tree, target_is_directory=True)
+        assert link.is_symlink()
 
         with pytest.raises(IoError, match=self.err_prefix):
-            remove_internal_tree(dir_link)
+            remove_internal_tree(link)
