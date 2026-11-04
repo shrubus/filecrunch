@@ -153,15 +153,19 @@ def move_internal_dir(src: Path, dst: Path) -> Path:
         raise IoError(f"{err_msg}; attempt to overwrite existing directory: {dst}")
     if not dst.parent.exists():
         raise IoError(f"{err_msg}; destination parent does not exist: {dst.parent}")
-    if not dst.parent.is_dir():
+    if not dst.parent.is_dir(follow_symlinks=False):
         raise IoError(f"{err_msg}; destination parent is not a directory: {dst.parent}")
 
     try:
+        moved = False
         with temporarily_writable(src.parent):
             original_mode = src.stat().st_mode & 0o777
             os.chmod(src, mode=PathMode.WRITE.value)
-            os.rename(src, dst)
-            os.chmod(dst, original_mode)
+            try:
+                os.rename(src, dst)
+                moved = True
+            finally:
+                os.chmod(dst if moved else src, original_mode)
 
     except FileNotFoundError as err:
         raise IoError(f"{err_msg}; missing path: {src}") from err
