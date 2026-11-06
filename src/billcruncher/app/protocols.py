@@ -10,8 +10,6 @@ from typing import Protocol
 
 from pydantic import BaseModel
 
-from billcruncher.io import PathMode
-
 
 class ProjectFile[DataModel: BaseModel](Protocol):  # pylint: disable=too-few-public-methods
     """
@@ -29,8 +27,6 @@ class ProjectFile[DataModel: BaseModel](Protocol):  # pylint: disable=too-few-pu
         Root of the user-facing workspace.
     record : T
         Domain-specific data for the file.
-    mode : PathMode
-        Filesystem permission mode for creating directories or writing files.
 
     Returns
     -------
@@ -44,5 +40,4 @@ class ProjectFile[DataModel: BaseModel](Protocol):  # pylint: disable=too-few-pu
         file_path: Path,
         home_root: Path,
         record: DataModel,
-        mode: PathMode,
     ) -> Path: ...

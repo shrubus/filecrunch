@@ -99,34 +99,36 @@ def init_internal_dir(path: Path, *, mode: PathMode) -> Path:
     return path.resolve()
 
 
-def project_directories(relative: Path, *, into: Path, mode: PathMode) -> Path:
+def project_directories(relative: Path, *, into: Path) -> Path:
     """
     Project a relative directory path into an existing managed boundary.
 
-    Creates any missing directory components of `relative` under `into`, applying
-    the specified permission mode to each created directory.
+    Create any missing directory components of `relative` under `into`, applying
+    `into`'s permission mode to each new or existing directory in the `relative` path.
 
     `relative` must consist only of literal directory names (no '.', '..', '~', or
     absolute paths). The boundary directory `into` must already exist.
     """
 
+    err_msg = "Internal tree cannot be created"
+
     if relative.is_absolute():
-        msg = f"Projection path should be relative: {relative}"
-        raise ValueError(msg)
+        msg = f"{err_msg}; path to project should be relative: {relative}"
+        raise IoError(msg)
 
     invalid = {".", "..", "~"}
     if not relative.parts or any(part in invalid for part in relative.parts):
-        raise ValueError(f"Projection path must consist only of directory names: {relative}")
+        raise IoError(f"{err_msg}; path parts should not contain '.', '..', or '~': {relative}")
 
     if not into.is_dir(follow_symlinks=False):
-        raise IoError(f"Cannot project directories into non-directory boundary: {into}")
+        raise IoError(f"{err_msg}; cannot project directories into non-directory boundary: {into}")
 
-    if len(relative.parts) > 1:
-        parent = into / relative.parent
-        if not parent.is_dir(follow_symlinks=False):
-            project_directories(relative.parent, into=into, mode=mode)
+    mode = get_canonical_mode(into)
+    path = into
+    for part in relative.parts:
+        path = init_internal_dir(path / part, mode=mode)
 
-    return init_internal_dir(into / relative, mode=mode)
+    return path
 
 
 def remove_internal_tree(path: Path) -> None:

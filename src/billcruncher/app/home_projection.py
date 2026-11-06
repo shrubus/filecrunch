@@ -50,7 +50,6 @@ def build_home_dir[DataModel: BaseModel](  # pylint: disable=R0913, R0917
                 file_path=file_path,
                 home_root=home_service.get_path(),
                 record=record,
-                mode=home_service.mode,
             )
 
         except FilesystemNameError as exc:

@@ -12,19 +12,13 @@ import os
 from pydantic import BaseModel
 
 from billcruncher.core import gen_id
-from billcruncher.io import PathMode, temporarily_writable, project_directories
+from billcruncher.io import temporarily_writable, project_directories
 from billcruncher.core import sanitize_filesystem_name, FilesystemNameError
 
 from .models import InvoiceModel
 
 
-def project_bill_file(
-    *,
-    file_path: Path,
-    home_root: Path,
-    record: BaseModel,
-    mode: PathMode = PathMode.READ,
-) -> Path:
+def project_bill_file(*, file_path: Path, home_root: Path, record: BaseModel) -> Path:
     """
     Store a processed bill inside the user home directory.
 
@@ -52,11 +46,7 @@ def project_bill_file(
     date_end = record.end.strftime("%Y%m%d")
     file_id = gen_id(file_path)[:8]
 
-    dirpath = project_directories(
-        Path(f"{supplier}/acc_{acc_id}/{year}"),
-        into=home_root,
-        mode=mode,
-    )
+    dirpath = project_directories(Path(f"{supplier}/acc_{acc_id}/{year}"), into=home_root)
 
     target = dirpath / f"{date_start}_{date_end}_{file_id}.pdf"
     if target.exists():
