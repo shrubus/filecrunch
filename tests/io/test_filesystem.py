@@ -5,6 +5,7 @@
 # pylint: disable=redefined-outer-name
 
 import os
+from pathlib import Path
 from hashlib import sha256
 from unittest.mock import patch
 
@@ -19,6 +20,7 @@ from billcruncher.io.filesystem import (
     IoPermissionError,
     remove_internal_tree,
     move_internal_dir,
+    project_directories,
 )
 from billcruncher.io import IoError
 
@@ -97,18 +99,18 @@ def internal_tree(tmp_removable, mode_enum):
     return internal
 
 
-modes = [
+modes = (
     0o500,  # typical read-only owner
     0o555,  # read-only for everyone
     0o700,  # normal private dir
     0o755,  # normal public dir
     0o777,  # fully open
-]
+)
 
-mode_enums = [PathMode.READ, PathMode.WRITE]
+mode_enums = PathMode.READ, PathMode.WRITE
 
-modes_non_canonical = [m for m in modes if m not in PathMode]
-assert modes_non_canonical, f"List modes_non_canonical is empty: {modes_non_canonical}"
+modes_non_canonical = tuple(m for m in modes if m not in PathMode)
+assert modes_non_canonical, f"No non-canonical modes to test: {modes_non_canonical}"
 
 
 @pytest.mark.parametrize("mode_enum", mode_enums)
@@ -609,3 +611,222 @@ class TestMoveInternalDir:
         assert dst.parent.is_symlink() and dst.parent.resolve() == random_dir.resolve()
         assert not dst.exists()
         assert self.tree_signature(internal_tree) == expected_internal_tree
+
+
+@pytest.mark.parametrize("mode_enum", mode_enums)
+class TestProjectDirectories:
+
+    err_prefix = "Internal tree cannot be created"
+
+    invalid_relative = (
+        Path("~"),
+        Path("~/ground/stem"),
+        Path("."),
+        Path(".."),
+        Path("../ground/stem"),
+        Path("ground/../stem"),
+        Path("ground/stem/.."),
+    )
+
+    @pytest.fixture
+    def into(self, tmp_removable, mode_enum):
+        return init_internal_dir(tmp_removable / "user_home_dir", mode=mode_enum)
+
+    @pytest.fixture
+    def relative(self):
+        return Path("ground", "root", "stem", "leaf")
+
+    @staticmethod
+    def assert_projection(relative, into, mode):
+        """Check directories created according to specifications"""
+
+        path = into / relative
+        while path != into:
+            assert path.is_dir(follow_symlinks=False)
+            assert is_mode(path, mode)
+            path = path.parent
+
+    @staticmethod
+    def assert_no_partial_projection(relative, into):
+        """Check no partial internal tree is created on fail"""
+
+        path = into / relative
+        while path != into:
+            assert not path.is_dir(follow_symlinks=False)
+            path = path.parent
+
+    def test_projection(self, relative, into):
+
+        into_mode = into.stat().st_mode & 0o777
+
+        result = project_directories(relative, into=into)
+
+        assert is_mode(into, into_mode)
+        assert result == (into / relative).resolve()
+        self.assert_projection(relative, into, into_mode)
+
+    def test_projection_is_idempotent(self, relative, into):
+
+        into_mode = into.stat().st_mode & 0o777
+
+        first = project_directories(relative, into=into)
+        self.assert_projection(relative, into, into_mode)
+
+        second = project_directories(relative, into=into)
+        self.assert_projection(relative, into, into_mode)
+
+        assert first == second
+        assert second.samefile(first)
+
+    @pytest.mark.parametrize("mode", modes)
+    def test_projection_overrides_mode(self, relative, into, mode):
+
+        into_mode = into.stat().st_mode & 0o777
+        into.chmod(0o700)
+        (into / relative).mkdir(parents=True, exist_ok=True, mode=mode)
+        into.chmod(into_mode)
+
+        project_directories(relative, into=into)
+
+        self.assert_projection(relative, into, into_mode)
+
+    @pytest.mark.parametrize("mode", modes)
+    def test_projection_overrides_existing_partial_relative(self, relative, into, mode):
+
+        into_mode = into.stat().st_mode & 0o777
+        into.chmod(0o700)
+        (into / relative.parent).mkdir(parents=True, exist_ok=True, mode=mode)
+        into.chmod(into_mode)
+
+        project_directories(relative, into=into)
+
+        self.assert_projection(relative, into, into_mode)
+
+    def test_raises_if_relative_is_absolute(self, relative, into):
+
+        absolute = (into / relative).resolve()
+        original_mode = into.stat().st_mode & 0o777
+
+        with pytest.raises(IoError, match=self.err_prefix):
+            project_directories(absolute, into=into)
+
+        assert is_mode(into, original_mode)
+        self.assert_no_partial_projection(relative, into)
+
+    @pytest.mark.parametrize("invalid", invalid_relative)
+    def test_raises_if_relative_contains_forbidden_symbols(self, invalid, into):
+
+        tree_signature = TestMoveInternalDir.tree_signature
+        before = tree_signature(into.parent)
+
+        with pytest.raises(IoError, match=self.err_prefix):
+            project_directories(invalid, into=into)
+
+        assert tree_signature(into.parent) == before
+
+    def test_raises_if_into_not_exists(self, relative, into):
+
+        into.rmdir()
+
+        with pytest.raises(IoError, match=self.err_prefix):
+            project_directories(relative, into=into)
+
+        assert not into.exists()
+
+    def test_raises_if_into_is_file(self, relative, into):
+
+        into.rmdir()
+        into.touch()
+        original_mode = into.stat().st_mode & 0o777
+
+        with pytest.raises(IoError, match=self.err_prefix):
+            project_directories(relative, into=into)
+
+        assert into.is_file(follow_symlinks=False)
+        assert is_mode(into, original_mode)
+        self.assert_no_partial_projection(relative, into)
+
+    def test_raises_if_into_is_symlink(self, tmp_removable, relative, into):
+
+        original_mode = into.stat().st_mode & 0o777
+        link = tmp_removable / "link"
+        link.symlink_to(into)
+
+        with pytest.raises(IoError, match=self.err_prefix):
+            project_directories(relative, into=link)
+
+        assert link.exists() and link.is_symlink()
+        assert into.is_dir(follow_symlinks=False) and is_mode(into, original_mode)
+        self.assert_no_partial_projection(relative, into)
+
+    def test_raises_if_into_is_dangling_symlink(self, tmp_removable, relative, into):
+
+        link = tmp_removable / "link"
+        link.symlink_to(into)
+        into.rmdir()
+
+        with pytest.raises(IoError, match=self.err_prefix):
+            project_directories(relative, into=link)
+
+        assert link.is_symlink() and not link.exists()
+
+    def test_raises_if_relative_path_is_a_file(self, relative, into):
+
+        original_mode = into.stat().st_mode & 0o777
+        file = into / relative
+        into.chmod(0o700)
+        file.parent.mkdir(parents=True)
+        into.chmod(original_mode)
+        file.write_text("file")
+
+        with pytest.raises(IoError, match=TestInitInternalDirectory.err_prefix):
+            project_directories(relative, into=into)
+
+        assert into.is_dir(follow_symlinks=False) and is_mode(into, original_mode)
+        assert file.read_text() == "file"
+
+    def test_raises_if_relative_path_is_a_symlink(self, tmp_removable, relative, into):
+
+        original_mode = into.stat().st_mode & 0o777
+        random_dir = tmp_removable / "random_dir"
+        random_dir.mkdir()
+        link = into / relative
+        into.chmod(0o700)
+        link.parent.mkdir(parents=True)
+        into.chmod(original_mode)
+        link.symlink_to(random_dir)
+
+        with pytest.raises(IoError, match=TestInitInternalDirectory.err_prefix):
+            project_directories(relative, into=into)
+
+        assert into.is_dir(follow_symlinks=False) and is_mode(into, original_mode)
+        assert link.is_symlink() and link.resolve() == random_dir.resolve()
+
+    def test_raises_if_relative_path_is_a_dangling_symlink(self, tmp_removable, relative, into):
+
+        original_mode = into.stat().st_mode & 0o777
+        random_dir = tmp_removable / "random_dir"
+        random_dir.mkdir()
+        link = into / relative
+        into.chmod(0o700)
+        link.parent.mkdir(parents=True)
+        into.chmod(original_mode)
+        link.symlink_to(random_dir)
+        random_dir.rmdir()
+
+        with pytest.raises(IoError, match=TestInitInternalDirectory.err_prefix):
+            project_directories(relative, into=into)
+
+        assert into.is_dir(follow_symlinks=False) and is_mode(into, original_mode)
+        assert link.is_symlink() and not link.exists()
+
+    @pytest.mark.parametrize("invalid", modes_non_canonical)
+    def test_raises_if_into_mode_is_non_canonical(self, relative, into, invalid):
+
+        into.chmod(invalid)
+
+        with pytest.raises(IoPathModeError, match=TestGetCanonicalMode.err_match):
+            project_directories(relative, into=into)
+
+        assert into.is_dir(follow_symlinks=False) and is_mode(into, invalid)
+        self.assert_no_partial_projection(relative, into)
