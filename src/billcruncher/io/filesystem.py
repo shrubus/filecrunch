@@ -62,6 +62,42 @@ def get_canonical_mode(path: Path) -> PathMode:
     return PathMode(mode)
 
 
+@contextmanager
+def temporarily_writable(path: Path) -> Generator[None]:
+    """
+    Temporarily set directory permissions to writable (0o700) and restore
+    its original POSIX mode afterward.
+
+    This helper operates purely at the filesystem level: it does not interpret
+    or enforce canonical PathMode values. Symlinks are not followed.
+
+    The caller must pass an existing directory (not a symlink) whose permissions
+    govern the intended operation.
+    """
+
+    err_msg_relax = "Cannot relax permissions"
+
+    if not path.is_dir(follow_symlinks=False):
+        raise IoError(f"{err_msg_relax}; extected a directory, but got: {path}")
+
+    original_mode = path.stat().st_mode & 0o777
+    try:
+        os.chmod(path, mode=PathMode.WRITE.value)
+    except PermissionError as err:
+        raise IoPermissionError(f"{err_msg_relax} of directory {path}") from err
+
+    try:
+        yield
+    finally:
+        err_msg_restore = "Cannot restore directory permissions"
+        try:
+            os.chmod(path, original_mode)
+        except PermissionError as err:
+            raise IoPermissionError(f"{err_msg_restore}: {path}") from err
+        except FileNotFoundError as err:
+            raise IoError(f"{err_msg_restore}; path no longer exists: {path}") from err
+
+
 def init_internal_dir(path: Path, *, mode: PathMode) -> Path:
     """
     Create an internally managed directory, applying the specified permission mode.
@@ -199,39 +235,3 @@ def move_internal_dir(src: Path, dst: Path) -> Path:
         raise IoError(f"{err_msg};: {err}") from err
 
     return dst
-
-
-@contextmanager
-def temporarily_writable(path: Path) -> Generator[None]:
-    """
-    Temporarily set directory permissions to writable (0o700) and restore
-    its original POSIX mode afterward.
-
-    This helper operates purely at the filesystem level: it does not interpret
-    or enforce canonical PathMode values. Symlinks are not followed.
-
-    The caller must pass an existing directory (not a symlink) whose permissions
-    govern the intended operation.
-    """
-
-    err_msg_relax = "Cannot relax permissions"
-
-    if not path.is_dir(follow_symlinks=False):
-        raise IoError(f"{err_msg_relax}; extected a directory, but got: {path}")
-
-    original_mode = path.stat().st_mode & 0o777
-    try:
-        os.chmod(path, mode=PathMode.WRITE.value)
-    except PermissionError as err:
-        raise IoPermissionError(f"{err_msg_relax} of directory {path}") from err
-
-    try:
-        yield
-    finally:
-        err_msg_restore = "Cannot restore directory permissions"
-        try:
-            os.chmod(path, original_mode)
-        except PermissionError as err:
-            raise IoPermissionError(f"{err_msg_restore}: {path}") from err
-        except FileNotFoundError as err:
-            raise IoError(f"{err_msg_restore}; path no longer exists: {path}") from err
