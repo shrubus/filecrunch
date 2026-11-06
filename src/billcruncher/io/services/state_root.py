@@ -94,5 +94,4 @@ class StateRootService:
         if data_dir and data_dir.is_dir():
             remove_internal_tree(data_dir)
 
-        init_internal_dir(data_dir, mode=self.mode)
         self._paths = self._initialize()
