@@ -170,6 +170,7 @@ def move_internal_dir(src: Path, dst: Path) -> Path:
     """
 
     err_msg = "Cannot move internal directory"
+
     if not src.is_dir(follow_symlinks=False):
         raise IoError(f"{err_msg}; {src} is not a directory")
     if dst.exists():
@@ -213,23 +214,24 @@ def temporarily_writable(path: Path) -> Generator[None]:
     govern the intended operation.
     """
 
+    err_msg_relax = "Cannot relax permissions"
+
     if not path.is_dir(follow_symlinks=False):
-        raise IoError(f"temporarily_writable expects a directory, got: {path}")
+        raise IoError(f"{err_msg_relax}; extected a directory, but got: {path}")
 
     original_mode = path.stat().st_mode & 0o777
     try:
         os.chmod(path, mode=PathMode.WRITE.value)
     except PermissionError as err:
-        err_msg = f"Cannot modify permissions for directory: {path}"
-        raise IoPermissionError(err_msg) from err
+        raise IoPermissionError(f"{err_msg_relax} of directory {path}") from err
 
     try:
         yield
     finally:
-        err_msg = "Cannot restore directory permissions"
+        err_msg_restore = "Cannot restore directory permissions"
         try:
             os.chmod(path, original_mode)
         except PermissionError as err:
-            raise IoPermissionError(f"{err_msg}: {path}") from err
+            raise IoPermissionError(f"{err_msg_restore}: {path}") from err
         except FileNotFoundError as err:
-            raise IoError(f"{err_msg}; path no longer exists: {path}") from err
+            raise IoError(f"{err_msg_restore}; path no longer exists: {path}") from err

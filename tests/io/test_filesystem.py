@@ -116,7 +116,7 @@ assert modes_non_canonical, f"No non-canonical modes to test: {modes_non_canonic
 @pytest.mark.parametrize("mode_enum", mode_enums)
 class TestGetCanonicalMode:
 
-    err_match = "non-canonical mode"
+    ERR_MATCH = "non-canonical mode"
 
     def test_get_canonical_mode(self, mode_enum, internal_tree):
 
@@ -129,13 +129,16 @@ class TestGetCanonicalMode:
 
         internal_tree.chmod(invalid_mode)
 
-        with pytest.raises(IoPathModeError, match=self.err_match):
+        with pytest.raises(IoPathModeError, match=self.ERR_MATCH):
             get_canonical_mode(internal_tree)
 
         assert is_mode(internal_tree, invalid_mode)
 
 
 class TestTemporarilyWritable:
+
+    ERR_PREFIX_RELAX = "Cannot relax permissions"
+    ERR_PREFIX_RESTORE = "Cannot restore directory permissions"
 
     @pytest.mark.parametrize("mode", modes)
     def test_path_permissions_are_relaxed(self, tmp_removable, mode):
@@ -179,7 +182,7 @@ class TestTemporarilyWritable:
     def test_raises_if_path_deleted(self, tmp_removable, mode):
 
         tmp_removable.chmod(mode)
-        with pytest.raises(IoError):
+        with pytest.raises(IoError, match=self.ERR_PREFIX_RESTORE):
             with temporarily_writable(tmp_removable):
                 tmp_removable.rmdir()
 
@@ -192,14 +195,14 @@ class TestTemporarilyWritable:
         new_location = tmp_removable / "other" / "old"
         new_location.parent.mkdir()
 
-        with pytest.raises(IoError):
+        with pytest.raises(IoError, match=self.ERR_PREFIX_RESTORE):
             with temporarily_writable(path):
                 path.rename(new_location)
 
     def test_raises_if_permissions_cannot_be_relaxed(self, tmp_removable):
 
         with patch("os.chmod", side_effect=PermissionError):
-            with pytest.raises(IoPermissionError):
+            with pytest.raises(IoPermissionError, match=self.ERR_PREFIX_RELAX):
                 with temporarily_writable(tmp_removable):
                     pass
 
@@ -208,7 +211,7 @@ class TestTemporarilyWritable:
         link = tmp_removable / "link"
         link.symlink_to(tmp_removable)
 
-        with pytest.raises(IoError):
+        with pytest.raises(IoError, match=self.ERR_PREFIX_RELAX):
             with temporarily_writable(link):
                 pass
 
@@ -217,7 +220,7 @@ class TestTemporarilyWritable:
         file = tmp_removable / "file"
         file.touch()
 
-        with pytest.raises(IoError):
+        with pytest.raises(IoError, match=self.ERR_PREFIX_RELAX):
             with temporarily_writable(file):
                 pass
 
@@ -225,7 +228,7 @@ class TestTemporarilyWritable:
 @pytest.mark.parametrize("mode_enum", mode_enums)
 class TestInitInternalDirectory:
 
-    err_prefix = "Internal directory cannot be created"
+    ERR_PREFIX = "Internal directory cannot be created"
 
     def test_create_on_writable_external_directory(self, tmp_removable, mode_enum):
 
@@ -290,7 +293,7 @@ class TestInitInternalDirectory:
 
         parent = tmp_removable / "parent"
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             _ = init_internal_dir(parent / "internal", mode=mode_enum)
 
     def test_raises_if_parent_is_a_file(self, tmp_removable, mode_enum):
@@ -298,7 +301,7 @@ class TestInitInternalDirectory:
         parent = tmp_removable / "parent"
         parent.touch()
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             _ = init_internal_dir(parent / "internal", mode=mode_enum)
 
     def test_raises_if_parent_is_a_symlink(self, tmp_removable, mode_enum):
@@ -309,7 +312,7 @@ class TestInitInternalDirectory:
         link = tmp_removable / "link"
         link.symlink_to(parent)
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             _ = init_internal_dir(link / "internal", mode=mode_enum)
 
     def test_raises_if_path_is_file(self, tmp_removable, mode_enum):
@@ -317,7 +320,7 @@ class TestInitInternalDirectory:
         existing = tmp_removable / "existing"
         existing.touch()
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             _ = init_internal_dir(existing, mode=mode_enum)
 
     def test_raises_if_path_is_symlink(self, tmp_removable, mode_enum):
@@ -328,14 +331,14 @@ class TestInitInternalDirectory:
         link = tmp_removable / "link"
         link.symlink_to(existing)
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             _ = init_internal_dir(link, mode=mode_enum)
 
 
 @pytest.mark.parametrize("mode_enum", mode_enums)
 class TestRemoveInternalTree:
 
-    err_prefix = "Internal directory cannot be removed"
+    ERR_PREFIX = "Internal directory cannot be removed"
 
     @pytest.fixture
     def symlinks(self, internal_tree):
@@ -412,7 +415,7 @@ class TestRemoveInternalTree:
         file = internal_tree / "file_a.txt"
         assert file.is_file(follow_symlinks=False)
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             remove_internal_tree(file)
 
     def test_raises_if_path_is_symlink(self, internal_tree):
@@ -421,14 +424,14 @@ class TestRemoveInternalTree:
         link.symlink_to(internal_tree, target_is_directory=True)
         assert link.is_symlink()
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             remove_internal_tree(link)
 
 
 @pytest.mark.parametrize("mode_enum", mode_enums)
 class TestMoveInternalDir:
 
-    err_prefix = "Cannot move internal directory"
+    ERR_PREFIX = "Cannot move internal directory"
 
     @pytest.fixture
     def dst(self, tmp_removable, internal_tree):
@@ -518,7 +521,7 @@ class TestMoveInternalDir:
 
         dst.parent.chmod(0o500)
 
-        with pytest.raises(IoPermissionError, match=self.err_prefix):
+        with pytest.raises(IoPermissionError, match=self.ERR_PREFIX):
             move_internal_dir(internal_tree, dst)
 
         assert internal_tree.exists()
@@ -530,7 +533,7 @@ class TestMoveInternalDir:
         file = internal_tree.parent / "file"
         file.write_text("src is file")
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             move_internal_dir(file, dst)
 
         assert file.read_text() == "src is file"
@@ -542,7 +545,7 @@ class TestMoveInternalDir:
         link.symlink_to(internal_tree)
         expected_signature = self.tree_signature(internal_tree)
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             move_internal_dir(link, dst)
 
         assert link.is_symlink() and link.resolve() == internal_tree.resolve()
@@ -553,7 +556,7 @@ class TestMoveInternalDir:
 
         src_not_exists = internal_tree.parent / "src_not_exists"
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             move_internal_dir(src_not_exists, dst)
 
         assert not src_not_exists.exists()
@@ -565,7 +568,7 @@ class TestMoveInternalDir:
         expected_dst = self.tree_signature(dst)
         expected_internal_tree = self.tree_signature(internal_tree)
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             move_internal_dir(internal_tree, dst)
 
         assert self.tree_signature(dst) == expected_dst
@@ -576,7 +579,7 @@ class TestMoveInternalDir:
         dst.parent.rmdir()
         expected_internal_tree = self.tree_signature(internal_tree)
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             move_internal_dir(internal_tree, dst)
 
         assert not dst.parent.exists() and not dst.exists()
@@ -588,7 +591,7 @@ class TestMoveInternalDir:
         dst.parent.touch()
         expected_internal_tree = self.tree_signature(internal_tree)
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             move_internal_dir(internal_tree, dst)
 
         assert dst.parent.is_file()
@@ -605,7 +608,7 @@ class TestMoveInternalDir:
 
         expected_internal_tree = self.tree_signature(internal_tree)
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             move_internal_dir(internal_tree, dst)
 
         assert dst.parent.is_symlink() and dst.parent.resolve() == random_dir.resolve()
@@ -616,7 +619,7 @@ class TestMoveInternalDir:
 @pytest.mark.parametrize("mode_enum", mode_enums)
 class TestProjectDirectories:
 
-    err_prefix = "Internal tree cannot be created"
+    ERR_PREFIX = "Internal tree cannot be created"
 
     invalid_relative = (
         Path("~"),
@@ -707,7 +710,7 @@ class TestProjectDirectories:
         absolute = (into / relative).resolve()
         original_mode = into.stat().st_mode & 0o777
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             project_directories(absolute, into=into)
 
         assert is_mode(into, original_mode)
@@ -719,7 +722,7 @@ class TestProjectDirectories:
         tree_signature = TestMoveInternalDir.tree_signature
         before = tree_signature(into.parent)
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             project_directories(invalid, into=into)
 
         assert tree_signature(into.parent) == before
@@ -728,7 +731,7 @@ class TestProjectDirectories:
 
         into.rmdir()
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             project_directories(relative, into=into)
 
         assert not into.exists()
@@ -739,7 +742,7 @@ class TestProjectDirectories:
         into.touch()
         original_mode = into.stat().st_mode & 0o777
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             project_directories(relative, into=into)
 
         assert into.is_file(follow_symlinks=False)
@@ -752,7 +755,7 @@ class TestProjectDirectories:
         link = tmp_removable / "link"
         link.symlink_to(into)
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             project_directories(relative, into=link)
 
         assert link.exists() and link.is_symlink()
@@ -765,7 +768,7 @@ class TestProjectDirectories:
         link.symlink_to(into)
         into.rmdir()
 
-        with pytest.raises(IoError, match=self.err_prefix):
+        with pytest.raises(IoError, match=self.ERR_PREFIX):
             project_directories(relative, into=link)
 
         assert link.is_symlink() and not link.exists()
@@ -779,7 +782,7 @@ class TestProjectDirectories:
         into.chmod(original_mode)
         file.write_text("file")
 
-        with pytest.raises(IoError, match=TestInitInternalDirectory.err_prefix):
+        with pytest.raises(IoError, match=TestInitInternalDirectory.ERR_PREFIX):
             project_directories(relative, into=into)
 
         assert into.is_dir(follow_symlinks=False) and is_mode(into, original_mode)
@@ -796,7 +799,7 @@ class TestProjectDirectories:
         into.chmod(original_mode)
         link.symlink_to(random_dir)
 
-        with pytest.raises(IoError, match=TestInitInternalDirectory.err_prefix):
+        with pytest.raises(IoError, match=TestInitInternalDirectory.ERR_PREFIX):
             project_directories(relative, into=into)
 
         assert into.is_dir(follow_symlinks=False) and is_mode(into, original_mode)
@@ -814,7 +817,7 @@ class TestProjectDirectories:
         link.symlink_to(random_dir)
         random_dir.rmdir()
 
-        with pytest.raises(IoError, match=TestInitInternalDirectory.err_prefix):
+        with pytest.raises(IoError, match=TestInitInternalDirectory.ERR_PREFIX):
             project_directories(relative, into=into)
 
         assert into.is_dir(follow_symlinks=False) and is_mode(into, original_mode)
@@ -825,7 +828,7 @@ class TestProjectDirectories:
 
         into.chmod(invalid)
 
-        with pytest.raises(IoPathModeError, match=TestGetCanonicalMode.err_match):
+        with pytest.raises(IoPathModeError, match=TestGetCanonicalMode.ERR_MATCH):
             project_directories(relative, into=into)
 
         assert into.is_dir(follow_symlinks=False) and is_mode(into, invalid)
