@@ -196,7 +196,7 @@ class TestTemporarilyWritable:
 @pytest.mark.parametrize("mode_enum", mode_enums)
 class TestInitInternalDirectory:
 
-    err_msg_prefix = "Internal directory cannot be created"
+    err_prefix = "Internal directory cannot be created"
 
     def test_create_on_writable_external_directory(self, tmp_removable, mode_enum):
 
@@ -205,6 +205,14 @@ class TestInitInternalDirectory:
         assert internal_dir.exists()
         assert internal_dir.is_dir()
         assert is_mode(internal_dir, mode_enum.value)
+
+    def test_idempotency(self, tmp_removable, mode_enum):
+
+        first = init_internal_dir(tmp_removable / "internal", mode=mode_enum)
+        second = init_internal_dir(tmp_removable / "internal", mode=mode_enum)
+
+        assert first == second
+        assert second.samefile(first)
 
     def test_create_on_readonly_external_directory(self, tmp_removable, mode_enum):
         """
@@ -235,7 +243,7 @@ class TestInitInternalDirectory:
         assert is_mode(parent, mode_enum.value)
 
     @pytest.mark.parametrize("existing_mode", modes)
-    def test_path_is_existing_directory(self, tmp_removable, mode_enum, existing_mode):
+    def test_create_if_path_is_existing_directory(self, tmp_removable, mode_enum, existing_mode):
 
         existing = tmp_removable / "existing"
         existing.mkdir(mode=existing_mode)
@@ -245,13 +253,15 @@ class TestInitInternalDirectory:
         assert internal.exists()
         assert internal.is_dir()
         assert internal.samefile(existing)
+
+        # overrides mode of existing directory:
         assert is_mode(internal, mode=mode_enum.value)
 
     def test_raises_if_parent_does_not_exist(self, tmp_removable, mode_enum):
 
         parent = tmp_removable / "parent"
 
-        with pytest.raises(IoError, match=self.err_msg_prefix):
+        with pytest.raises(IoError, match=self.err_prefix):
             _ = init_internal_dir(parent / "internal", mode=mode_enum)
 
     def test_raises_if_parent_is_a_file(self, tmp_removable, mode_enum):
@@ -259,7 +269,7 @@ class TestInitInternalDirectory:
         parent = tmp_removable / "parent"
         parent.touch()
 
-        with pytest.raises(IoError, match=self.err_msg_prefix):
+        with pytest.raises(IoError, match=self.err_prefix):
             _ = init_internal_dir(parent / "internal", mode=mode_enum)
 
     def test_raises_if_parent_is_a_symlink(self, tmp_removable, mode_enum):
@@ -270,7 +280,7 @@ class TestInitInternalDirectory:
         link = tmp_removable / "link"
         link.symlink_to(parent)
 
-        with pytest.raises(IoError, match=self.err_msg_prefix):
+        with pytest.raises(IoError, match=self.err_prefix):
             _ = init_internal_dir(link / "internal", mode=mode_enum)
 
     def test_raises_if_path_is_file(self, tmp_removable, mode_enum):
@@ -278,7 +288,7 @@ class TestInitInternalDirectory:
         existing = tmp_removable / "existing"
         existing.touch()
 
-        with pytest.raises(IoError, match=self.err_msg_prefix):
+        with pytest.raises(IoError, match=self.err_prefix):
             _ = init_internal_dir(existing, mode=mode_enum)
 
     def test_raises_if_path_is_symlink(self, tmp_removable, mode_enum):
@@ -289,7 +299,7 @@ class TestInitInternalDirectory:
         link = tmp_removable / "link"
         link.symlink_to(existing)
 
-        with pytest.raises(IoError, match=self.err_msg_prefix):
+        with pytest.raises(IoError, match=self.err_prefix):
             _ = init_internal_dir(link, mode=mode_enum)
 
 
