@@ -48,11 +48,22 @@ class PathMode(Enum):
 def init_internal_dir(path: Path, *, mode: PathMode) -> Path:
     """
     Create an internally managed directory, applying the specified permission mode.
+
+    If path already exists, return resolved path with passed mode.
+
     Raises an IoError if path parent is not an existing directory or
     an IoPermissionError if parent permissions cannot be relaxed.
     """
 
     err_msg = "Internal directory cannot be created"
+
+    if path.exists(follow_symlinks=False):
+        if path.is_symlink():
+            raise IoError(f"{err_msg}; path is a symlink: {path}")
+        if not path.is_dir(follow_symlinks=False):
+            raise IoError(f"{err_msg}; path exists and is not a directory: {path}")
+        os.chmod(path, mode=mode.value)
+        return path.resolve()
 
     parent = path.parent
     if not parent.exists():
@@ -60,21 +71,14 @@ def init_internal_dir(path: Path, *, mode: PathMode) -> Path:
     if not parent.is_dir(follow_symlinks=False):
         raise IoError(f"{err_msg}; path parent is not a directory: {parent}")
 
-    if path.is_symlink():
-        raise IoError(f"{err_msg}; path is a symlink: {path}")
-    if path.exists() and not path.is_dir(follow_symlinks=False):
-        raise IoError(f"{err_msg}; path exists and is not a directory: {path}")
-
     with temporarily_writable(parent):
         try:
-            if not path.exists():
-                path.mkdir()
+            path.mkdir()
         except PermissionError as err:
             msg = f"{err_msg}; path is not writable: {parent}"
             raise IoPermissionError(msg) from err
 
     os.chmod(path, mode=mode.value)
-
     return path.resolve()
 
 
