@@ -11,6 +11,8 @@ from unittest.mock import patch
 import pytest
 
 from billcruncher.io.filesystem import (
+    get_canonical_mode,
+    IoPathModeError,
     temporarily_writable,
     init_internal_dir,
     PathMode,
@@ -104,6 +106,31 @@ modes = [
 ]
 
 mode_enums = [PathMode.READ, PathMode.WRITE]
+
+modes_non_canonical = [m for m in modes if m not in PathMode]
+assert modes_non_canonical, f"List modes_non_canonical is empty: {modes_non_canonical}"
+
+
+@pytest.mark.parametrize("mode_enum", mode_enums)
+class TestGetCanonicalMode:
+
+    err_match = "non-canonical mode"
+
+    def test_get_canonical_mode(self, mode_enum, internal_tree):
+
+        internal_tree.chmod(mode_enum.value)
+        extracted_mode_enum = get_canonical_mode(internal_tree)
+        assert extracted_mode_enum == mode_enum
+
+    @pytest.mark.parametrize("invalid_mode", modes_non_canonical)
+    def test_raises_if_not_canonical_mode(self, invalid_mode, internal_tree):
+
+        internal_tree.chmod(invalid_mode)
+
+        with pytest.raises(IoPathModeError, match=self.err_match):
+            get_canonical_mode(internal_tree)
+
+        assert is_mode(internal_tree, invalid_mode)
 
 
 class TestTemporarilyWritable:

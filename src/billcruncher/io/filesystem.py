@@ -20,6 +20,10 @@ class IoPermissionError(IoError):
     """Raised when the user does not have authorization to modify the filesystem."""
 
 
+class IoPathModeError(IoError):
+    """Raised when an internal directory or file has a non-canonical mode."""
+
+
 class DirScope(Enum):
     """
     Classification of directories as managed ('INTERNAL') or external
@@ -43,6 +47,19 @@ class PathMode(Enum):
 
     READ = 0o500
     WRITE = 0o700
+
+
+def get_canonical_mode(path: Path) -> PathMode:
+    """
+    Return path canonical PathMode, or raise IoPathModeError if mode is non-canonical
+    """
+
+    mode = path.lstat().st_mode & 0o777
+
+    if mode not in PathMode:
+        raise IoPathModeError(f"Internal directory/file path non-canonical mode: {path}")
+
+    return PathMode(mode)
 
 
 def init_internal_dir(path: Path, *, mode: PathMode) -> Path:
