@@ -1,0 +1,112 @@
+{
+  "bill_type": "solar",
+  "type_label": "Painel Solar",
+  "supplier": {
+    "key": "solar",
+    "name": "SolarVale",
+    "legal_name": "SolarVale Autoconsumo, Lda. (empresa fictícia)",
+    "type_label": "Painel Solar",
+    "address": "Rua do Sol, 9",
+    "postal_code": "8000-007",
+    "city": "Faro",
+    "phone": "+351 210 000 006",
+    "email": "apoio@solarvale.example",
+    "website": "www.solarvale.example",
+    "payment_entity": "00006"
+  },
+  "customer": {
+    "name": "João Miguel Ferreira",
+    "nif": "236541986",
+    "address": "Rua das Amendoeiras, 27, 2.º Esq.",
+    "postal_code": "1250-102",
+    "city": "Lisboa",
+    "phone": "+351 912 345 678",
+    "email": "joao.ferreira@example.com"
+  },
+  "document": {
+    "number": "SV 2023/100003",
+    "billing_month": "2023-02",
+    "issue_date": "2023-03-05",
+    "due_date": "2023-03-25",
+    "period_start": "2023-02-01",
+    "period_end": "2023-02-28",
+    "customer_number": "03728451",
+    "contract_number": "C-2019-441908"
+  },
+  "line_items": [
+    {
+      "description": "Aluguer mensal do sistema solar",
+      "detail": "Equipamento e manutenção",
+      "amount": "26.89",
+      "vat_rate": "0.23"
+    },
+    {
+      "description": "Taxa de gestão de autoconsumo",
+      "detail": "Serviço de monitorização",
+      "amount": "2.70",
+      "vat_rate": "0.23"
+    },
+    {
+      "description": "Crédito de excedente injetado na rede",
+      "detail": "92 kWh x tarifa de injeção",
+      "amount": "-3.68",
+      "vat_rate": "0.23"
+    }
+  ],
+  "totals": {
+    "net": "25.91",
+    "vat": "5.96",
+    "total": "31.87",
+    "currency": "EUR",
+    "vat_breakdown": [
+      {
+        "rate": "0.23",
+        "net": "25.91",
+        "vat": "5.96"
+      }
+    ]
+  },
+  "details": [
+    {
+      "label": "Número de painéis",
+      "value": "12"
+    },
+    {
+      "label": "Potência instalada",
+      "value": "5,40 kWp"
+    },
+    {
+      "label": "Produção do período",
+      "value": "256 kWh"
+    },
+    {
+      "label": "Autoconsumo",
+      "value": "164 kWh"
+    },
+    {
+      "label": "Excedente injetado",
+      "value": "92 kWh"
+    },
+    {
+      "label": "Inversor",
+      "value": "INV-441908"
+    },
+    {
+      "label": "CO2 evitado",
+      "value": "64 kg"
+    }
+  ],
+  "payment": {
+    "entity": "00006",
+    "reference": "692 616 814",
+    "method": "Referência Multibanco",
+    "iban": "PT50 0000 0000 0000 0000 0000 0"
+  },
+  "notes": [
+    "Documento fictício gerado para testes de software.",
+    "Fatura mensal simulada de 02/2023.",
+    "Dados de produção solar simulados para testes de parsing.",
+    "O sistema, o inversor e os consumos são fictícios."
+  ],
+  "disclaimer": "Fictional sample document generated for software testing. Not a real invoice and not valid for payment."
+}

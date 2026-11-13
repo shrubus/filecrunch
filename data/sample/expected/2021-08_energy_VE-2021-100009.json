@@ -1,0 +1,132 @@
+{
+  "bill_type": "energy",
+  "type_label": "Eletricidade e Gás",
+  "supplier": {
+    "key": "energy",
+    "name": "VoltVale Energia",
+    "legal_name": "VoltVale Comercialização de Energia, S.A. (empresa fictícia)",
+    "type_label": "Eletricidade e Gás",
+    "address": "Avenida da Energia, 42",
+    "postal_code": "1000-001",
+    "city": "Lisboa",
+    "phone": "+351 210 000 001",
+    "email": "clientes@voltvale.example",
+    "website": "www.voltvale.example",
+    "payment_entity": "00001"
+  },
+  "customer": {
+    "name": "João Miguel Ferreira",
+    "nif": "236541986",
+    "address": "Rua das Amendoeiras, 27, 2.º Esq.",
+    "postal_code": "1250-102",
+    "city": "Lisboa",
+    "phone": "+351 912 345 678",
+    "email": "joao.ferreira@example.com"
+  },
+  "document": {
+    "number": "VE 2021/100009",
+    "billing_month": "2021-08",
+    "issue_date": "2021-09-05",
+    "due_date": "2021-09-25",
+    "period_start": "2021-08-01",
+    "period_end": "2021-08-31",
+    "customer_number": "48201937",
+    "contract_number": "C-2019-004217"
+  },
+  "line_items": [
+    {
+      "description": "Energia elétrica",
+      "detail": "209 kWh x 0,1491 €/kWh",
+      "amount": "31.16",
+      "vat_rate": "0.23"
+    },
+    {
+      "description": "Potência contratada",
+      "detail": "6,90 kVA x 31 dias x 0,1123 €",
+      "amount": "24.02",
+      "vat_rate": "0.23"
+    },
+    {
+      "description": "Acesso às redes",
+      "detail": "Taxa de acesso e utilização",
+      "amount": "4.68",
+      "vat_rate": "0.23"
+    },
+    {
+      "description": "Gás natural",
+      "detail": "5 m³ x 0,0859 €/m³",
+      "amount": "0.43",
+      "vat_rate": "0.23"
+    },
+    {
+      "description": "Termo fixo de gás",
+      "detail": "31 dias x 0,1945 €",
+      "amount": "6.03",
+      "vat_rate": "0.23"
+    }
+  ],
+  "totals": {
+    "net": "66.32",
+    "vat": "15.25",
+    "total": "81.57",
+    "currency": "EUR",
+    "vat_breakdown": [
+      {
+        "rate": "0.23",
+        "net": "66.32",
+        "vat": "15.25"
+      }
+    ]
+  },
+  "details": [
+    {
+      "label": "Contador de eletricidade",
+      "value": "83197857"
+    },
+    {
+      "label": "Leitura anterior eletricidade",
+      "value": "23138 kWh"
+    },
+    {
+      "label": "Leitura atual eletricidade",
+      "value": "23347 kWh"
+    },
+    {
+      "label": "Consumo de eletricidade",
+      "value": "209 kWh"
+    },
+    {
+      "label": "Contador de gás",
+      "value": "21668732"
+    },
+    {
+      "label": "Leitura anterior de gás",
+      "value": "2642 m³"
+    },
+    {
+      "label": "Leitura atual de gás",
+      "value": "2647 m³"
+    },
+    {
+      "label": "Consumo de gás",
+      "value": "5 m³"
+    },
+    {
+      "label": "Potência contratada",
+      "value": "6,90 kVA"
+    }
+  ],
+  "payment": {
+    "entity": "00001",
+    "reference": "295 130 056",
+    "method": "Débito direto",
+    "iban": "PT50 0000 0000 0000 0000 0000 0"
+  },
+  "notes": [
+    "Documento fictício gerado para testes de software.",
+    "Fatura mensal simulada de 08/2021.",
+    "Perfil de consumo simulado com variação sazonal para testes de parsing.",
+    "Este documento não corresponde a um fornecimento real de energia."
+  ],
+  "disclaimer": "Fictional sample document generated for software testing. Not a real invoice and not valid for payment."
+}

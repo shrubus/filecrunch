@@ -1,0 +1,96 @@
+{
+  "bill_type": "mobile",
+  "type_label": "Telemóvel",
+  "supplier": {
+    "key": "mobile",
+    "name": "MoviTel",
+    "legal_name": "MoviTel Comunicações, S.A. (empresa fictícia)",
+    "type_label": "Telemóvel",
+    "address": "Rua das Ondas, 55",
+    "postal_code": "4100-005",
+    "city": "Porto",
+    "phone": "+351 210 000 004",
+    "email": "apoio@movitel.example",
+    "website": "www.movitel.example",
+    "payment_entity": "00004"
+  },
+  "customer": {
+    "name": "João Miguel Ferreira",
+    "nif": "236541986",
+    "address": "Rua das Amendoeiras, 27, 2.º Esq.",
+    "postal_code": "1250-102",
+    "city": "Lisboa",
+    "phone": "+351 912 345 678",
+    "email": "joao.ferreira@example.com"
+  },
+  "document": {
+    "number": "MT 2021/100010",
+    "billing_month": "2021-09",
+    "issue_date": "2021-10-05",
+    "due_date": "2021-10-25",
+    "period_start": "2021-09-01",
+    "period_end": "2021-09-30",
+    "customer_number": "81562043",
+    "contract_number": "C-2019-772310"
+  },
+  "line_items": [
+    {
+      "description": "Plano mensal - Móvel 30 GB",
+      "detail": "Período mensal",
+      "amount": "20.79",
+      "vat_rate": "0.23"
+    }
+  ],
+  "totals": {
+    "net": "20.79",
+    "vat": "4.78",
+    "total": "25.57",
+    "currency": "EUR",
+    "vat_breakdown": [
+      {
+        "rate": "0.23",
+        "net": "20.79",
+        "vat": "4.78"
+      }
+    ]
+  },
+  "details": [
+    {
+      "label": "Número de telemóvel",
+      "value": "+351 96 204 118"
+    },
+    {
+      "label": "Plano",
+      "value": "Móvel 30 GB"
+    },
+    {
+      "label": "Dados incluídos",
+      "value": "30 GB"
+    },
+    {
+      "label": "Minutos incluídos",
+      "value": "1000 min"
+    },
+    {
+      "label": "Contrato",
+      "value": "C-2019-772310"
+    },
+    {
+      "label": "Fidelização",
+      "value": "24 meses"
+    }
+  ],
+  "payment": {
+    "entity": "00004",
+    "reference": "222 824 732",
+    "method": "Referência Multibanco",
+    "iban": "PT50 0000 0000 0000 0000 0000 0"
+  },
+  "notes": [
+    "Documento fictício gerado para testes de software.",
+    "Fatura mensal simulada de 09/2021.",
+    "Fatura móvel fictícia para validação de parsers.",
+    "O número de telemóvel e o contrato são dados de exemplo."
+  ],
+  "disclaimer": "Fictional sample document generated for software testing. Not a real invoice and not valid for payment."
+}

@@ -1,0 +1,96 @@
+{
+  "bill_type": "internet",
+  "type_label": "Internet",
+  "supplier": {
+    "key": "internet",
+    "name": "FibraNet",
+    "legal_name": "FibraNet Telecomunicações, Lda. (empresa fictícia)",
+    "type_label": "Internet",
+    "address": "Praça da Fibra, 17",
+    "postal_code": "3000-004",
+    "city": "Coimbra",
+    "phone": "+351 210 000 003",
+    "email": "apoio@fibranet.example",
+    "website": "www.fibranet.example",
+    "payment_entity": "00003"
+  },
+  "customer": {
+    "name": "João Miguel Ferreira",
+    "nif": "236541986",
+    "address": "Rua das Amendoeiras, 27, 2.º Esq.",
+    "postal_code": "1250-102",
+    "city": "Lisboa",
+    "phone": "+351 912 345 678",
+    "email": "joao.ferreira@example.com"
+  },
+  "document": {
+    "number": "FN 2022/100001",
+    "billing_month": "2021-12",
+    "issue_date": "2022-01-05",
+    "due_date": "2022-01-25",
+    "period_start": "2021-12-01",
+    "period_end": "2021-12-31",
+    "customer_number": "71304825",
+    "contract_number": "C-2019-220671"
+  },
+  "line_items": [
+    {
+      "description": "Mensalidade - Fibra 1 Gbps",
+      "detail": "Período mensal",
+      "amount": "41.19",
+      "vat_rate": "0.23"
+    }
+  ],
+  "totals": {
+    "net": "41.19",
+    "vat": "9.47",
+    "total": "50.66",
+    "currency": "EUR",
+    "vat_breakdown": [
+      {
+        "rate": "0.23",
+        "net": "41.19",
+        "vat": "9.47"
+      }
+    ]
+  },
+  "details": [
+    {
+      "label": "Serviço",
+      "value": "Fibra 1 Gbps"
+    },
+    {
+      "label": "Velocidade máxima",
+      "value": "1000 Mbps"
+    },
+    {
+      "label": "Equipamento",
+      "value": "Router Wi-Fi 6"
+    },
+    {
+      "label": "Fidelização",
+      "value": "24 meses"
+    },
+    {
+      "label": "Data de instalação",
+      "value": "12/02/2019"
+    },
+    {
+      "label": "Número de contrato",
+      "value": "C-2019-220671"
+    }
+  ],
+  "payment": {
+    "entity": "00003",
+    "reference": "761 330 848",
+    "method": "Débito direto",
+    "iban": "PT50 0000 0000 0000 0000 0000 0"
+  },
+  "notes": [
+    "Documento fictício gerado para testes de software.",
+    "Fatura mensal simulada de 12/2021.",
+    "Serviço de telecomunicações fictício para testes de faturação.",
+    "Valores e números de contrato gerados para esta série de testes."
+  ],
+  "disclaimer": "Fictional sample document generated for software testing. Not a real invoice and not valid for payment."
+}

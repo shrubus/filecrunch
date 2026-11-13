@@ -1,0 +1,114 @@
+{
+  "bill_type": "water",
+  "type_label": "Água",
+  "supplier": {
+    "key": "water",
+    "name": "Águas do Vale",
+    "legal_name": "Águas do Vale, E.M. (empresa fictícia)",
+    "type_label": "Água",
+    "address": "Largo da Fonte, 3",
+    "postal_code": "7000-003",
+    "city": "Évora",
+    "phone": "+351 210 000 002",
+    "email": "clientes@aguasdovale.example",
+    "website": "www.aguasdovale.example",
+    "payment_entity": "00002"
+  },
+  "customer": {
+    "name": "João Miguel Ferreira",
+    "nif": "236541986",
+    "address": "Rua das Amendoeiras, 27, 2.º Esq.",
+    "postal_code": "1250-102",
+    "city": "Lisboa",
+    "phone": "+351 912 345 678",
+    "email": "joao.ferreira@example.com"
+  },
+  "document": {
+    "number": "AV 2022/100007",
+    "billing_month": "2022-06",
+    "issue_date": "2022-07-05",
+    "due_date": "2022-07-25",
+    "period_start": "2022-06-01",
+    "period_end": "2022-06-30",
+    "customer_number": "60918427",
+    "contract_number": "C-2019-118204"
+  },
+  "line_items": [
+    {
+      "description": "Consumo de água",
+      "detail": "11 m³ x 1,2508 €/m³",
+      "amount": "13.76",
+      "vat_rate": "0.06"
+    },
+    {
+      "description": "Saneamento",
+      "detail": "11 m³ x 0,8586 €/m³",
+      "amount": "9.44",
+      "vat_rate": "0.06"
+    },
+    {
+      "description": "Resíduos sólidos",
+      "detail": "Tarifa fixa mensal",
+      "amount": "4.03",
+      "vat_rate": "0.06"
+    },
+    {
+      "description": "Disponibilização do serviço",
+      "detail": "Tarifa fixa mensal",
+      "amount": "5.72",
+      "vat_rate": "0.06"
+    }
+  ],
+  "totals": {
+    "net": "32.95",
+    "vat": "1.98",
+    "total": "34.93",
+    "currency": "EUR",
+    "vat_breakdown": [
+      {
+        "rate": "0.06",
+        "net": "32.95",
+        "vat": "1.98"
+      }
+    ]
+  },
+  "details": [
+    {
+      "label": "Contador de água",
+      "value": "55219902"
+    },
+    {
+      "label": "Leitura anterior",
+      "value": "1567 m³"
+    },
+    {
+      "label": "Leitura atual",
+      "value": "1578 m³"
+    },
+    {
+      "label": "Consumo faturado",
+      "value": "11 m³"
+    },
+    {
+      "label": "Tipo de tarifa",
+      "value": "Doméstica"
+    },
+    {
+      "label": "Zona de abastecimento",
+      "value": "Vale Central"
+    }
+  ],
+  "payment": {
+    "entity": "00002",
+    "reference": "932 894 596",
+    "method": "Referência Multibanco",
+    "iban": "PT50 0000 0000 0000 0000 0000 0"
+  },
+  "notes": [
+    "Documento fictício gerado para testes de software.",
+    "Fatura mensal simulada de 06/2022.",
+    "Consumo e leituras fictícias geradas para testes de parsing.",
+    "A entidade gestora apresentada é uma empresa fictícia."
+  ],
+  "disclaimer": "Fictional sample document generated for software testing. Not a real invoice and not valid for payment."
+}

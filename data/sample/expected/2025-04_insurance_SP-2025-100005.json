@@ -1,0 +1,102 @@
+{
+  "bill_type": "insurance",
+  "type_label": "Seguro",
+  "supplier": {
+    "key": "insurance",
+    "name": "SegurProtege",
+    "legal_name": "SegurProtege Seguros, S.A. (empresa fictícia)",
+    "type_label": "Seguro",
+    "address": "Avenida da Proteção, 120",
+    "postal_code": "1000-006",
+    "city": "Lisboa",
+    "phone": "+351 210 000 005",
+    "email": "apoio@segurprotege.example",
+    "website": "www.segurprotege.example",
+    "payment_entity": "00005"
+  },
+  "customer": {
+    "name": "João Miguel Ferreira",
+    "nif": "236541986",
+    "address": "Rua das Amendoeiras, 27, 2.º Esq.",
+    "postal_code": "1250-102",
+    "city": "Lisboa",
+    "phone": "+351 912 345 678",
+    "email": "joao.ferreira@example.com"
+  },
+  "document": {
+    "number": "SP 2025/100005",
+    "billing_month": "2025-04",
+    "issue_date": "2025-05-05",
+    "due_date": "2025-05-25",
+    "period_start": "2025-04-01",
+    "period_end": "2025-04-30",
+    "customer_number": "92617508",
+    "contract_number": "MR-402817"
+  },
+  "line_items": [
+    {
+      "description": "Prémio seguro multirriscos habitação",
+      "detail": "Período mensal",
+      "amount": "27.14",
+      "vat_rate": "0.00"
+    },
+    {
+      "description": "Cobertura de danos por água",
+      "detail": "Garantia adicional",
+      "amount": "4.63",
+      "vat_rate": "0.00"
+    }
+  ],
+  "totals": {
+    "net": "31.77",
+    "vat": "0.00",
+    "total": "31.77",
+    "currency": "EUR",
+    "vat_breakdown": [
+      {
+        "rate": "0.00",
+        "net": "31.77",
+        "vat": "0.00"
+      }
+    ]
+  },
+  "details": [
+    {
+      "label": "Apólice",
+      "value": "MR-402817"
+    },
+    {
+      "label": "Ramo",
+      "value": "Multirriscos habitação"
+    },
+    {
+      "label": "Capital seguro",
+      "value": "200000 €"
+    },
+    {
+      "label": "Franquia",
+      "value": "500 €"
+    },
+    {
+      "label": "Início do contrato",
+      "value": "01/02/2019"
+    },
+    {
+      "label": "Fim do contrato",
+      "value": "31/01/2027"
+    }
+  ],
+  "payment": {
+    "entity": "00005",
+    "reference": "706 118 438",
+    "method": "Débito direto",
+    "iban": "PT50 0000 0000 0000 0000 0000 0"
+  },
+  "notes": [
+    "Documento fictício gerado para testes de software.",
+    "Fatura mensal simulada de 04/2025.",
+    "Apólice fictícia gerada apenas para testes de software.",
+    "Este documento não tem cobertura nem valor contratual."
+  ],
+  "disclaimer": "Fictional sample document generated for software testing. Not a real invoice and not valid for payment."
+}

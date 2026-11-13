@@ -1,7 +1,7 @@
 # Project specific data directories 
 data/*
-!data/samples/
-!data/samples/**
+!data/sample/
+!data/sample/**
 .state/*
 
 # Jupyter notebooks (VC only the jupytext paired .py file)
