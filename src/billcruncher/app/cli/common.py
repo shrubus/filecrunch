@@ -6,13 +6,15 @@ consistent argument handling, output behavior, and error reporting, without
 embedding domain logic or mutating application state.
 """
 
-import argparse  # pylint: disable=unused-import
+import argparse
 from typing import Callable
 
 from tqdm import tqdm
 
+from ..runtime import AppContext
+
 type DomainType = "argparse._SubParsersAction[argparse.ArgumentParser]"
-type BillCruncherAction = Callable[[argparse.Namespace], None]
+type CliAction[T] = Callable[[AppContext[T], argparse.Namespace], None]
 
 
 def make_progress_bar(total: int) -> Callable[[int], None]:

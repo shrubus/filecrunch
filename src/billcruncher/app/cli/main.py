@@ -13,21 +13,12 @@ from pathlib import Path
 import argparse
 from importlib.metadata import version
 
-from pydantic import BaseModel
-
 from billcruncher.logging import setup_logging
 from billcruncher.io import PathMode
-from billcruncher.io.storage import FileRepo, DataRepo, setup_database
-from billcruncher.parse import load_layouts
+from billcruncher.domain import bills
 from billcruncher.domain.bills import layouts
-from billcruncher.domain.bills.models import InvoiceModel, InvoiceTable
 
-from ..runtime import (
-    RuntimeConfig,
-    EnvConfig,
-    build_state_root_service,
-    build_user_home_service,
-)
+from ..runtime import RuntimeConfig, DomainPlugin, build_app_context
 
 from .state import resolve_state_root
 from . import admin, file, home
@@ -50,23 +41,21 @@ def build_cli_argparser() -> argparse.ArgumentParser:
     return argparser
 
 
-def build_runtime_config[DataModel: BaseModel](
-    state_root_name: str,
-    model_cls: type[DataModel],
-) -> RuntimeConfig[DataModel]:
-    """TODO"""
-    return RuntimeConfig(
-        env=EnvConfig(
-            state_root_path=resolve_state_root(name=state_root_name),
-            user_home_path=Path.home(),
-            user_home_name="billcrunched",
-            mode=PathMode.READ,
-        ),
-        file_repo_cls=FileRepo,
-        data_repo_cls=DataRepo[DataModel],
-        file_ext="pdf",
-        model_cls=model_cls,
-    )
+rc = RuntimeConfig(
+    state_root_path=resolve_state_root(name="billcruncher"),
+    user_home_path=Path.home(),
+    user_home_name="billcrunched",
+    mode=PathMode.READ,
+)
+
+domain_plugin = DomainPlugin(
+    name="billcruncher",
+    model_cls=bills.models.InvoiceModel,
+    table_cls=bills.models.InvoiceTable,
+    file_ext="pdf",
+    layouts_pkg=layouts,
+    project_file=bills.projection.project_bill_file,
+)
 
 
 def main() -> None:
@@ -75,27 +64,12 @@ def main() -> None:
     cli_argparser = build_cli_argparser()
     args = cli_argparser.parse_args()
 
-    rc = build_runtime_config(state_root_name="billcruncher", model_cls=InvoiceModel)
+    ctx = build_app_context(rc=rc, domain_plugin=domain_plugin)
 
-    args.file_ext = rc.file_ext
-    args.model_cls = rc.model_cls
-
-    args.state_root = build_state_root_service(rc.env)
-    setup_logging(
-        log_dir=args.state_root.get_paths().logs, file="billcruncher.log", debug=args.debug
-    )
-
-    args.home_service = build_user_home_service(rc.env, args.state_root)
-
-    data_root = args.state_root.get_paths().data
-    engine = setup_database(root=data_root)
-    args.file_repo = rc.file_repo_cls(root=data_root, engine=engine)
-    args.data_repo = rc.data_repo_cls(engine=engine, model_cls=rc.model_cls, table_cls=InvoiceTable)
-
-    args.parser_registry = load_layouts(layouts)
+    setup_logging(log_dir=ctx.state_root.get_paths().logs, file="runtime.log", debug=args.debug)
 
     try:
-        args.func(args)  # dispatch
+        args.func(ctx, args)  # dispatch
     except Exception as exc:  # pylint: disable=broad-except
         logger.error(exc)
         cli_argparser.error(str(exc))

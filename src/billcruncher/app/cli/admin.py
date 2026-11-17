@@ -12,20 +12,19 @@ import logging
 from dataclasses import fields
 from pprint import pprint
 from functools import wraps
-from typing import Callable
+
+from pydantic import BaseModel
 
 from billcruncher.io.services import StateRootError
 from billcruncher.io.services.state_root import StateRootPaths
 
-from .common import DomainType
+from ..runtime import AppContext
+from .common import DomainType, CliAction
 
 logger = logging.getLogger(__name__)
 
 
-type AdminAction = Callable[[argparse.Namespace], None]
-
-
-def state_root_exception_handler(admin_action: AdminAction) -> AdminAction:
+def state_root_exception_handler[T: BaseModel](admin_action: CliAction[T]) -> CliAction[T]:
     """
     Decorator that handles domain-level exceptions for state-root operations.
 
@@ -34,10 +33,10 @@ def state_root_exception_handler(admin_action: AdminAction) -> AdminAction:
     """
 
     @wraps(admin_action)
-    def inner(args: argparse.Namespace) -> None:
+    def inner(ctx: AppContext[T], args: argparse.Namespace) -> None:
 
         try:
-            admin_action(args)
+            admin_action(ctx, args)
         except StateRootError as err:
             logger.error(err)
             print(err, file=sys.stderr)
@@ -49,10 +48,10 @@ def state_root_exception_handler(admin_action: AdminAction) -> AdminAction:
 
 
 @state_root_exception_handler
-def reset_state_root(args: argparse.Namespace) -> None:
+def reset_state_root[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
     """Reset internal state-root directories, partially or fully."""
 
-    state_root = args.state_root
+    state_root = ctx.state_root
     if args.data:
         state_root.reset_data(force=args.force)
         print("Successfully deleted data repositories from internal state")
@@ -64,17 +63,17 @@ def reset_state_root(args: argparse.Namespace) -> None:
 
 
 @state_root_exception_handler
-def remove_state_root(args: argparse.Namespace) -> None:
+def remove_state_root[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
     """Remove the internal state-root directory."""
-    state_root = args.state_root
+    state_root = ctx.state_root
     state_root.remove(force=args.force)
     print("Successfully removed the internal state")
 
 
 @state_root_exception_handler
-def show_state_root_paths(args: argparse.Namespace) -> None:
+def show_state_root_paths[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
     """Show paths to the internal state-root directory and subdirectories."""
-    paths = args.state_root.get_paths()
+    paths = ctx.state_root.get_paths()
     if args.path == "all":
         pprint(paths)
     else:

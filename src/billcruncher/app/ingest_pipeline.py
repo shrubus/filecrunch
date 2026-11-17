@@ -24,7 +24,7 @@ def _process_file[DataModel: BaseModel](  # pylint: disable=R0913, R0917
     reparse: bool = False,
 ) -> BaseModel:
     """
-    Parse a file using and injected parser.
+    Parse a file using an injected parser.
 
     If a data record exists, it is loaded unless `reparse=True`, in which case
     the file is re-parsed and the cache is overwritten.
@@ -45,7 +45,7 @@ def _process_file[DataModel: BaseModel](  # pylint: disable=R0913, R0917
 
 def process_files[DataModel: BaseModel](  # pylint: disable=R0913, R0914, R0917
     src: Path,
-    file_ext: str,
+    file_ext: str | None,
     file_repo: FileRepo,
     data_repo: DataRepo[DataModel],
     build_id: Callable[[Path], str],
@@ -54,15 +54,14 @@ def process_files[DataModel: BaseModel](  # pylint: disable=R0913, R0914, R0917
     reparse: bool = False,
     on_progress: Callable[[int], Callable[[int], None]] | None = None,
 ) -> list[BaseModel]:
-    """
-    Parse all files in input directory and subdirectories recursively,
-    extracting data encoded in regex patterns dictionary
-    """
+    """Parse all matching files under ``src`` recursively and return their records."""
     if not src.is_dir():
         raise ValueError(f"Invalid directory: {src.absolute()}")
 
     records = []
-    files = list(src.rglob(f"*.{file_ext}", case_sensitive=False))
+
+    reg_expr = "*" if not file_ext else f"*.{file_ext}"
+    files = [f for f in src.rglob(reg_expr, case_sensitive=False) if f.is_file()]
 
     progress_bar = None
     if on_progress:

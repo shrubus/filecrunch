@@ -18,16 +18,18 @@ import logging
 from pathlib import Path
 from functools import wraps
 
-from billcruncher.io.services import UserHomeDirException
-from billcruncher.domain.bills import project_bill_file
+from pydantic import BaseModel
 
+from billcruncher.io.services import UserHomeDirException
+
+from ..runtime import AppContext
 from ..home_projection import build_home_dir
-from .common import make_progress_bar, DomainType, BillCruncherAction
+from .common import make_progress_bar, DomainType, CliAction
 
 logger = logging.getLogger(__name__)
 
 
-def exception_handler(home_action: BillCruncherAction) -> BillCruncherAction:
+def exception_handler[T: BaseModel](home_action: CliAction[T]) -> CliAction[T]:
     """
     Decorator that handles domain-level exceptions for user-home CLI commands.
 
@@ -36,10 +38,10 @@ def exception_handler(home_action: BillCruncherAction) -> BillCruncherAction:
     """
 
     @wraps(home_action)
-    def inner(args: argparse.Namespace) -> None:
+    def inner(ctx: AppContext[T], args: argparse.Namespace) -> None:
 
         try:
-            home_action(args)
+            home_action(ctx, args)
         except UserHomeDirException as exc:
             print(exc, file=sys.stderr)
         except Exception as exc:
@@ -50,56 +52,56 @@ def exception_handler(home_action: BillCruncherAction) -> BillCruncherAction:
 
 
 @exception_handler
-def create_home(args: argparse.Namespace) -> None:
+def create_home[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
     """Create the user home directory."""
 
-    home_path = args.home_service.create(args.into, args.name)
+    home_path = ctx.home_service.create(args.into, args.name)
     print(f"Successfully created home directory: {home_path}")
 
 
 @exception_handler
-def remove_home(args: argparse.Namespace) -> None:
+def remove_home[T: BaseModel](ctx: AppContext[T], _args: argparse.Namespace) -> None:
     """Remove the user home directory."""
 
-    args.home_service.remove()
+    ctx.home_service.remove()
     print("Successfully removed home directory")
 
 
 @exception_handler
-def rename_home(args: argparse.Namespace) -> None:
+def rename_home[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
     """Rename the user home directory."""
 
-    default = args.home_service.default_name if args.default else None
-    home_path = args.home_service.rename(name=args.name or default)
+    default = ctx.home_service.default_name if args.default else None
+    home_path = ctx.home_service.rename(name=args.name or default)
     print(f"Successfully renamed the home directory: {home_path}")
 
 
 @exception_handler
-def move_home(args: argparse.Namespace) -> None:
+def move_home[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
     """Move the user home directory to a new parent directory."""
 
-    default = args.home_service.default_dst if args.to_default else None
-    home_path = args.home_service.move(into=args.into or default)
+    default = ctx.home_service.default_dst if args.to_default else None
+    home_path = ctx.home_service.move(into=args.into or default)
     print(f"Successfully moved the home directory: {home_path}")
 
 
 @exception_handler
-def update_home(args: argparse.Namespace) -> None:
+def update_home[T: BaseModel](ctx: AppContext[T], _args: argparse.Namespace) -> None:
     """Rebuild the contents of the home directory."""
     build_home_dir(
-        home_service=args.home_service,
-        file_repo=args.file_repo,
-        data_repo=args.data_repo,
-        project_file=project_bill_file,
+        home_service=ctx.home_service,
+        file_repo=ctx.file_repo,
+        data_repo=ctx.data_repo,
+        project_file=ctx.project_file,
         on_progress=make_progress_bar,
     )
 
 
 @exception_handler
-def show_home(args: argparse.Namespace) -> None:
+def show_home[T: BaseModel](ctx: AppContext[T], _args: argparse.Namespace) -> None:
     """Show the path of the user home directory."""
 
-    home_path = args.home_service.get_path()
+    home_path = ctx.home_service.get_path()
     sys.stdout.write(f"{home_path}\n")
 
 
