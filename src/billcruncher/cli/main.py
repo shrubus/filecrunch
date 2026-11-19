@@ -15,11 +15,10 @@ from importlib.metadata import version
 from billcruncher.io import PathMode
 from billcruncher.domain import bills
 from billcruncher.domain.bills import layouts
-
-from ..runtime import RuntimeConfig, DomainPlugin, bootstrap, log_unexpected_error
+from billcruncher.app.runtime import RuntimeConfig, DomainPlugin, bootstrap, log_unexpected_error
 
 from .state import resolve_state_root
-from . import admin, file, home
+from . import home, admin, file
 
 
 def build_cli_argparser() -> argparse.ArgumentParser:

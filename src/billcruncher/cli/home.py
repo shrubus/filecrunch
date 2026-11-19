@@ -16,8 +16,9 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from ..runtime import AppContext
-from ..home_projection import build_home_dir
+from billcruncher.app.runtime import AppContext
+from billcruncher.app.home_projection import build_home_dir
+
 from .common import make_progress_bar, DomainType
 
 

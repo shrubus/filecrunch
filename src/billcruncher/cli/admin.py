@@ -12,8 +12,8 @@ from pprint import pprint
 from pydantic import BaseModel
 
 from billcruncher.io.services.state_root import StateRootPaths
+from billcruncher.app.runtime import AppContext
 
-from ..runtime import AppContext
 from .common import DomainType
 
 

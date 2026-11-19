@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.scripts]
-billcruncher = "billcruncher.cli:main"
+billcruncher = "billcruncher.cli.main:main"
 nb-uuid = "nb_uuid:main"
 
 [tool.poetry]

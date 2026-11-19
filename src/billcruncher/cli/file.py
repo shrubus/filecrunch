@@ -12,9 +12,9 @@ from pydantic import BaseModel
 
 from billcruncher.core import gen_id
 from billcruncher.parse import parse_file
+from billcruncher.app.runtime import AppContext
+from billcruncher.app.ingest_pipeline import process_files
 
-from ..runtime import AppContext
-from ..ingest_pipeline import process_files
 from .common import make_progress_bar, DomainType
 
 
