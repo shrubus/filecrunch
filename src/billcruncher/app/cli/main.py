@@ -7,23 +7,19 @@ CLI routing layer only; domain logic is implemented in the underlying
 services and pipelines.
 """
 
-import logging
 from pathlib import Path
 
 import argparse
 from importlib.metadata import version
 
-from billcruncher.logging import setup_logging
 from billcruncher.io import PathMode
 from billcruncher.domain import bills
 from billcruncher.domain.bills import layouts
 
-from ..runtime import RuntimeConfig, DomainPlugin, build_app_context
+from ..runtime import RuntimeConfig, DomainPlugin, bootstrap, log_unexpected_error
 
 from .state import resolve_state_root
 from . import admin, file, home
-
-logger = logging.getLogger(__name__)
 
 
 def build_cli_argparser() -> argparse.ArgumentParser:
@@ -64,12 +60,9 @@ def main() -> None:
     cli_argparser = build_cli_argparser()
     args = cli_argparser.parse_args()
 
-    ctx = build_app_context(rc=rc, domain_plugin=domain_plugin)
-
-    setup_logging(log_dir=ctx.state_root.get_paths().logs, file="runtime.log", debug=args.debug)
-
     try:
-        args.func(ctx, args)  # dispatch
+        ctx = bootstrap(rc=rc, domain_plugin=domain_plugin, debug=args.debug)
+        with log_unexpected_error():
+            args.func(ctx, args)  # dispatch
     except Exception as exc:  # pylint: disable=broad-except
-        logger.error(exc)
-        cli_argparser.error(str(exc))
+        cli_argparser.exit(1, f"{exc}\n")

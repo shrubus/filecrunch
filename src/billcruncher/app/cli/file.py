@@ -6,10 +6,7 @@ CLI access to file ingestion operations.
 """
 
 import argparse
-import logging
-
 from pathlib import Path
-from functools import wraps
 
 from pydantic import BaseModel
 
@@ -18,32 +15,9 @@ from billcruncher.parse import parse_file
 
 from ..runtime import AppContext
 from ..ingest_pipeline import process_files
-from .common import make_progress_bar, DomainType, CliAction
-
-logger = logging.getLogger(__name__)
+from .common import make_progress_bar, DomainType
 
 
-def ingestion_exception_handler[T: BaseModel](file_action: CliAction[T]) -> CliAction[T]:
-    """
-    Decorator that handles domain-level exceptions for file ingestion commands.
-
-    Domain errors are converted into user-facing messages, while
-    unexpected failures terminate the process.
-    """
-
-    @wraps(file_action)
-    def inner(ctx: AppContext[T], args: argparse.Namespace) -> None:
-
-        try:
-            file_action(ctx, args)
-        except Exception as exc:
-            logger.error(exc)
-            raise SystemExit(str(exc)) from exc
-
-    return inner
-
-
-@ingestion_exception_handler
 def process_directory[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
     """Parse and ingest files from the given source directories."""
 

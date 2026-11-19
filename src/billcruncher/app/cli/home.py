@@ -11,47 +11,16 @@ pipeline, which materializes bill data from the application state into the
 canonical workspace layout.
 """
 
-import sys
 import argparse
-import logging
-
 from pathlib import Path
-from functools import wraps
 
 from pydantic import BaseModel
 
-from billcruncher.io.services import UserHomeDirException
-
 from ..runtime import AppContext
 from ..home_projection import build_home_dir
-from .common import make_progress_bar, DomainType, CliAction
-
-logger = logging.getLogger(__name__)
+from .common import make_progress_bar, DomainType
 
 
-def exception_handler[T: BaseModel](home_action: CliAction[T]) -> CliAction[T]:
-    """
-    Decorator that handles domain-level exceptions for user-home CLI commands.
-
-    Domain errors are converted into user-facing messages, while
-    unexpected failures terminate the process.
-    """
-
-    @wraps(home_action)
-    def inner(ctx: AppContext[T], args: argparse.Namespace) -> None:
-
-        try:
-            home_action(ctx, args)
-        except UserHomeDirException as exc:
-            print(exc, file=sys.stderr)
-        except Exception as exc:
-            logger.error(exc)
-            raise SystemExit(str(exc)) from exc
-
-    return inner
-
-
-@exception_handler
 def create_home[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
     """Create the user home directory."""
 
@@ -59,7 +28,6 @@ def create_home[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> N
     print(f"Successfully created home directory: {home_path}")
 
 
-@exception_handler
 def remove_home[T: BaseModel](ctx: AppContext[T], _args: argparse.Namespace) -> None:
     """Remove the user home directory."""
 
@@ -67,7 +35,6 @@ def remove_home[T: BaseModel](ctx: AppContext[T], _args: argparse.Namespace) -> 
     print("Successfully removed home directory")
 
 
-@exception_handler
 def rename_home[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
     """Rename the user home directory."""
 
@@ -76,7 +43,6 @@ def rename_home[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> N
     print(f"Successfully renamed the home directory: {home_path}")
 
 
-@exception_handler
 def move_home[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
     """Move the user home directory to a new parent directory."""
 
@@ -85,7 +51,6 @@ def move_home[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> Non
     print(f"Successfully moved the home directory: {home_path}")
 
 
-@exception_handler
 def update_home[T: BaseModel](ctx: AppContext[T], _args: argparse.Namespace) -> None:
     """Rebuild the contents of the home directory."""
     build_home_dir(
@@ -97,12 +62,11 @@ def update_home[T: BaseModel](ctx: AppContext[T], _args: argparse.Namespace) -> 
     )
 
 
-@exception_handler
 def show_home[T: BaseModel](ctx: AppContext[T], _args: argparse.Namespace) -> None:
     """Show the path of the user home directory."""
 
     home_path = ctx.home_service.get_path()
-    sys.stdout.write(f"{home_path}\n")
+    print(home_path)
 
 
 def register(domains: DomainType) -> None:

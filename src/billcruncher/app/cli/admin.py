@@ -5,49 +5,18 @@ This module defines the `admin` command group and its subcommands, providing
 CLI access to state-root reset operations.
 """
 
-import sys
 import argparse
-import logging
-
 from dataclasses import fields
 from pprint import pprint
-from functools import wraps
 
 from pydantic import BaseModel
 
-from billcruncher.io.services import StateRootError
 from billcruncher.io.services.state_root import StateRootPaths
 
 from ..runtime import AppContext
-from .common import DomainType, CliAction
-
-logger = logging.getLogger(__name__)
+from .common import DomainType
 
 
-def state_root_exception_handler[T: BaseModel](admin_action: CliAction[T]) -> CliAction[T]:
-    """
-    Decorator that handles domain-level exceptions for state-root operations.
-
-    Domain errors are converted into user-facing messages, while unexpected failures
-    just terminate the process.
-    """
-
-    @wraps(admin_action)
-    def inner(ctx: AppContext[T], args: argparse.Namespace) -> None:
-
-        try:
-            admin_action(ctx, args)
-        except StateRootError as err:
-            logger.error(err)
-            print(err, file=sys.stderr)
-        except Exception as exc:
-            logger.error(exc)
-            raise SystemExit(str(exc)) from exc
-
-    return inner
-
-
-@state_root_exception_handler
 def reset_state_root[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
     """Reset internal state-root directories, partially or fully."""
 
@@ -62,7 +31,6 @@ def reset_state_root[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace)
         return
 
 
-@state_root_exception_handler
 def remove_state_root[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
     """Remove the internal state-root directory."""
     state_root = ctx.state_root
@@ -70,14 +38,13 @@ def remove_state_root[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace
     print("Successfully removed the internal state")
 
 
-@state_root_exception_handler
 def show_state_root_paths[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
     """Show paths to the internal state-root directory and subdirectories."""
     paths = ctx.state_root.get_paths()
     if args.path == "all":
         pprint(paths)
     else:
-        sys.stdout.write(f"{getattr(paths, args.path)}\n")
+        print(getattr(paths, args.path))
 
 
 def register(domains: DomainType) -> None:

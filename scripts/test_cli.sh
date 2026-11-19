@@ -66,7 +66,10 @@ test_home_directory_service() {
     loud tree -a $HOME
     loud billcruncher home create 
     loud tree -a $HOME
-    loud billcruncher home create # Idempotency
+    if loud billcruncher home create; then
+        echo "ERROR: duplicate home create should fail" >&2
+        exit 1
+    fi
     loud billcruncher home show
     loud billcruncher home rename bill_deranged
     loud billcruncher home show
@@ -75,7 +78,10 @@ test_home_directory_service() {
     loud billcruncher home show
     loud billcruncher home remove
     loud tree -a $HOME
-    loud billcruncher home remove # Idempotency
+    if loud billcruncher home remove; then
+        echo "ERROR: home remove should fail if home does not exist" >&2
+        exit 1
+    fi
     # Explicitly bypassing HOME defaults
     echo "\nExplicitly bypassing home service defaults.\n"
     loud billcruncher home create --into $HOME/alt --name bill_deranged

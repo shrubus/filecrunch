@@ -6,11 +6,16 @@ from typing import Callable, cast
 
 from pydantic import BaseModel
 
+from billcruncher.exceptions import BillCruncherError
 from billcruncher.core import TextNormalizationError
 from billcruncher.io.storage import FileRepo, DataRepo
 from billcruncher.parse import BaseParser, ParsingException
 
 logger = logging.getLogger(__name__)
+
+
+class IngestionException(BillCruncherError):
+    """Raised when ingestion source directory is invalid."""
 
 
 def _process_file[DataModel: BaseModel](  # pylint: disable=R0913, R0917
@@ -55,8 +60,9 @@ def process_files[DataModel: BaseModel](  # pylint: disable=R0913, R0914, R0917
     on_progress: Callable[[int], Callable[[int], None]] | None = None,
 ) -> list[BaseModel]:
     """Parse all matching files under ``src`` recursively and return their records."""
+
     if not src.is_dir():
-        raise ValueError(f"Invalid directory: {src.absolute()}")
+        raise IngestionException(f"Invalid directory: {src.absolute()}")
 
     records = []
 
@@ -89,7 +95,7 @@ def process_files[DataModel: BaseModel](  # pylint: disable=R0913, R0914, R0917
             logger.error("Text normalization failed %s: %s", relative_path, exc)
             continue
         except Exception as exc:  # pylint: disable=broad-exception-caught
-            logger.exception("Unexpected error parsing %s: %s", relative_path, exc)
+            exc.add_note(f"Unexpected error parsing {relative_path}")
             raise
 
         # record info

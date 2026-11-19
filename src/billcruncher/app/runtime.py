@@ -5,22 +5,25 @@ This module defines the data-only runtime configuration (`RuntimeConfig`), the d
 wiring descriptor (`DomainPlugin`), and the assembled application context (`AppContext`),
 together with the builders that construct them.
 
-`build_app_context` is the single entry point used by composition roots (CLI, tests, future
-entry points) to assemble the state root, home service, storage repositories, and parser
-registry. It must not be called from command handlers, decorators, or domain logic.
+`bootstrap` is the single entry point used by composition roots (CLI, tests, future
+entry points) to assemble the state root, logging, home service, storage repositories, and
+parser registry. It must not be called from command handlers, decorators, or domain logic.
 """
 
 import logging
 from pathlib import Path
 from dataclasses import dataclass
+from contextlib import contextmanager
 from types import ModuleType
+from typing import Generator
 
 from pydantic import BaseModel
 
+from billcruncher.logging import setup_logging
+from billcruncher.exceptions import BillCruncherError
 from billcruncher.io import PathMode
 from billcruncher.io.storage import FileRepo, DataRepo, DataBaseSchema, setup_database
-from billcruncher.io.services import StateRootService, UserHomeService
-from billcruncher.io.services import StateRootError
+from billcruncher.io.services import StateRootService, UserHomeService, StateRootError
 from billcruncher.parse import BaseParser, load_layouts
 
 from .protocols import ProjectFile
@@ -63,8 +66,8 @@ class AppContext[DataModel: BaseModel]:
     project_file: ProjectFile[DataModel]
 
 
-def _build_state_root_service(rc: RuntimeConfig) -> StateRootService:
-    """Build and validate the state root, exiting the process on any failure."""
+def _build_state_root(rc: RuntimeConfig) -> StateRootService:
+    """Build the state root from runtime configuration."""
 
     try:
         state_root_service = StateRootService(
@@ -72,9 +75,7 @@ def _build_state_root_service(rc: RuntimeConfig) -> StateRootService:
             mode=rc.mode,
         )
     except StateRootError as err:
-        raise SystemExit(str(err)) from err
-    except Exception as exc:
-        raise SystemExit(str(exc)) from exc
+        raise RuntimeError(str(err)) from err
 
     return state_root_service
 
@@ -109,13 +110,13 @@ def _build_storage[DataModel: BaseModel](
     return file_repo, data_repo
 
 
-def build_app_context[DataModel: BaseModel](
+def _build_app_context[DataModel: BaseModel](
+    state_root: StateRootService,
     rc: RuntimeConfig,
     domain_plugin: DomainPlugin[DataModel],
 ) -> AppContext[DataModel]:
     """Assemble the application context from runtime config and the domain plugin."""
 
-    state_root = _build_state_root_service(rc)
     home_service = _build_home_service(rc, state_root)
     file_repo, data_repo = _build_storage(state_root, domain_plugin)
     parser_registry = load_layouts(domain_plugin.layouts_pkg)
@@ -129,3 +130,29 @@ def build_app_context[DataModel: BaseModel](
         file_ext=domain_plugin.file_ext,
         project_file=domain_plugin.project_file,
     )
+
+
+@contextmanager
+def log_unexpected_error() -> Generator[None]:
+    """Context Manager to log non-domain Exceptions"""
+    try:
+        yield
+    except BillCruncherError:
+        raise
+    except Exception as exc:
+        logger.exception("Unhandled error while executing command: %s", exc)
+        raise
+
+
+def bootstrap[DataModel: BaseModel](
+    rc: RuntimeConfig,
+    domain_plugin: DomainPlugin[DataModel],
+    debug: bool = False,
+) -> AppContext[DataModel]:
+    """Startup routine"""
+
+    state_root = _build_state_root(rc)
+    setup_logging(log_dir=state_root.get_paths().logs, file="runtime.log", debug=debug)
+
+    with log_unexpected_error():
+        return _build_app_context(state_root=state_root, rc=rc, domain_plugin=domain_plugin)
