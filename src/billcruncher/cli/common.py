@@ -7,7 +7,7 @@ from typing import Callable
 
 from tqdm import tqdm
 
-type DomainType = "argparse._SubParsersAction[argparse.ArgumentParser]"
+type SubParsersAction = "argparse._SubParsersAction[argparse.ArgumentParser]"
 
 
 def make_progress_bar(total: int) -> Callable[[int], None]:

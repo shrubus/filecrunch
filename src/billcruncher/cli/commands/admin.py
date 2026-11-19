@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from billcruncher.io.services.state_root import StateRootPaths
 from billcruncher.app.runtime import AppContext
 
-from .common import DomainType
+from ..common import SubParsersAction
 
 
 def reset_state_root[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
@@ -47,10 +47,10 @@ def show_state_root_paths[T: BaseModel](ctx: AppContext[T], args: argparse.Names
         print(getattr(paths, args.path))
 
 
-def register(domains: DomainType) -> None:
+def register(commands: SubParsersAction) -> None:
     """Register the `admin` command group and its subcommands."""
 
-    admin = domains.add_parser("admin", help="Administrative tools: use carefully")
+    admin = commands.add_parser("admin", help="Administrative tools: use carefully")
     verbs = admin.add_subparsers(dest="verb", required=True, metavar="command")
 
     msg_danger = "DANGER: deletes all data internal repositories."

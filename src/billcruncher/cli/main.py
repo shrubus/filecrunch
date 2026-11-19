@@ -17,8 +17,8 @@ from billcruncher.domain import bills
 from billcruncher.domain.bills import layouts
 from billcruncher.app.runtime import RuntimeConfig, DomainPlugin, bootstrap, log_unexpected_error
 
+from .commands import admin, file, home
 from .state import resolve_state_root
-from . import home, admin, file
 
 
 def build_cli_argparser() -> argparse.ArgumentParser:
@@ -27,11 +27,11 @@ def build_cli_argparser() -> argparse.ArgumentParser:
     argparser = argparse.ArgumentParser()
     argparser.add_argument("-v", "--version", action="version", version=version("billcruncher"))
     argparser.add_argument("--debug", action="store_true", help="Debug mode")
-    domains = argparser.add_subparsers(dest="domain", required=True, metavar="COMMAND")
+    commands = argparser.add_subparsers(dest="command", required=True, metavar="COMMAND")
 
-    admin.register(domains)
-    home.register(domains)
-    file.register(domains)
+    admin.register(commands)
+    home.register(commands)
+    file.register(commands)
 
     return argparser
 

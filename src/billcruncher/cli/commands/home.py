@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from billcruncher.app.runtime import AppContext
 from billcruncher.app.home_projection import build_home_dir
 
-from .common import make_progress_bar, DomainType
+from ..common import make_progress_bar, SubParsersAction
 
 
 def create_home[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
@@ -70,10 +70,10 @@ def show_home[T: BaseModel](ctx: AppContext[T], _args: argparse.Namespace) -> No
     print(home_path)
 
 
-def register(domains: DomainType) -> None:
+def register(commands: SubParsersAction) -> None:
     """Register the `home` command group and its subcommands."""
 
-    home = domains.add_parser("home", help="Manage the home directory")
+    home = commands.add_parser("home", help="Manage the home directory")
     verbs = home.add_subparsers(dest="verb", required=True, metavar="command")
 
     create = verbs.add_parser("create", help="Create the home directory")

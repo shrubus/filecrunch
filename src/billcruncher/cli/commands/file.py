@@ -15,7 +15,7 @@ from billcruncher.parse import parse_file
 from billcruncher.app.runtime import AppContext
 from billcruncher.app.ingest_pipeline import process_files
 
-from .common import make_progress_bar, DomainType
+from ..common import make_progress_bar, SubParsersAction
 
 
 def process_directory[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
@@ -35,10 +35,10 @@ def process_directory[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace
         )
 
 
-def register(domains: DomainType) -> None:
+def register(commands: SubParsersAction) -> None:
     """Register the `file` command group and its subcommands."""
 
-    file = domains.add_parser("file", help="")
+    file = commands.add_parser("file", help="")
     verbs = file.add_subparsers(dest="verb", required=True, metavar="command")
 
     process = verbs.add_parser("process", help="Low-level ingestion entry point (testing)")
