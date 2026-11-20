@@ -194,9 +194,9 @@ def remove_internal_tree(path: Path) -> None:
         path.rmdir()
 
 
-def move_internal_dir(src: Path, dst: Path) -> Path:
+def move_internal_tree(src: Path, dst: Path) -> Path:
     """
-    Move or rename a managed directory (not a symlink).
+    Move or rename an internally managed directory tree (not a symlink).
 
     Source parent directory permissions are temporarily relaxed, to allow the
     renaming operation. Destination path must not exist and its parent should

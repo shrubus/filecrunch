@@ -13,7 +13,7 @@ from ..filesystem import (
     PathMode,
     init_internal_dir,
     remove_internal_tree,
-    move_internal_dir,
+    move_internal_tree,
 )
 from ..config import read_config, write_config
 
@@ -173,7 +173,7 @@ class UserHomeService:
             msg = f"Cannot move the home directory inside itself: {dst}"
             raise UserHomeDirException(msg)
 
-        new_home = move_internal_dir(cfg_home, new_home)
+        new_home = move_internal_tree(cfg_home, new_home)
         self._set_config(dst, cfg_name)
         return new_home
 
@@ -223,6 +223,6 @@ class UserHomeService:
             msg = f"Rename failed: target path already exists: {new_home}"
             raise UserHomeDirException(msg)
 
-        new_home = move_internal_dir(cfg_home, new_home)
+        new_home = move_internal_tree(cfg_home, new_home)
         self._set_config(cfg_dst, name)
         return new_home

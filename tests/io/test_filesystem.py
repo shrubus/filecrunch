@@ -19,7 +19,7 @@ from billcruncher.io.filesystem import (
     PathMode,
     IoPermissionError,
     remove_internal_tree,
-    move_internal_dir,
+    move_internal_tree,
     project_directories,
 )
 from billcruncher.io import IoError
@@ -438,7 +438,7 @@ class TestProjectDirectories:
     @pytest.mark.parametrize("invalid", invalid_relative)
     def test_raises_if_relative_contains_forbidden_symbols(self, invalid, into):
 
-        tree_signature = TestMoveInternalDir.tree_signature
+        tree_signature = TestMoveInternalTree.tree_signature
         before = tree_signature(into.parent)
 
         with pytest.raises(IoError, match=self.ERR_PREFIX):
@@ -648,7 +648,7 @@ class TestRemoveInternalTree:
 
 
 @pytest.mark.parametrize("mode_enum", mode_enums)
-class TestMoveInternalDir:
+class TestMoveInternalTree:
 
     ERR_PREFIX = "Cannot move internal directory"
 
@@ -713,7 +713,7 @@ class TestMoveInternalDir:
 
         expected_signature = self.tree_signature(internal_tree)
 
-        move_internal_dir(internal_tree, dst)
+        move_internal_tree(internal_tree, dst)
 
         assert dst.is_dir()
         assert not internal_tree.exists()
@@ -725,7 +725,7 @@ class TestMoveInternalDir:
         expected_signature = self.tree_signature(internal_tree)
 
         internal_tree.parent.chmod(0o500)  # read only
-        move_internal_dir(internal_tree, dst)
+        move_internal_tree(internal_tree, dst)
 
         assert is_mode(internal_tree.parent, 0o500)
 
@@ -741,7 +741,7 @@ class TestMoveInternalDir:
         dst.parent.chmod(0o500)
 
         with pytest.raises(IoPermissionError, match=self.ERR_PREFIX):
-            move_internal_dir(internal_tree, dst)
+            move_internal_tree(internal_tree, dst)
 
         assert internal_tree.exists()
         assert not dst.exists()
@@ -753,7 +753,7 @@ class TestMoveInternalDir:
         file.write_text("src is file")
 
         with pytest.raises(IoError, match=self.ERR_PREFIX):
-            move_internal_dir(file, dst)
+            move_internal_tree(file, dst)
 
         assert file.read_text() == "src is file"
         assert not dst.exists()
@@ -765,7 +765,7 @@ class TestMoveInternalDir:
         expected_signature = self.tree_signature(internal_tree)
 
         with pytest.raises(IoError, match=self.ERR_PREFIX):
-            move_internal_dir(link, dst)
+            move_internal_tree(link, dst)
 
         assert link.is_symlink() and link.resolve() == internal_tree.resolve()
         assert not dst.exists()
@@ -776,7 +776,7 @@ class TestMoveInternalDir:
         src_not_exists = internal_tree.parent / "src_not_exists"
 
         with pytest.raises(IoError, match=self.ERR_PREFIX):
-            move_internal_dir(src_not_exists, dst)
+            move_internal_tree(src_not_exists, dst)
 
         assert not src_not_exists.exists()
         assert not dst.exists()
@@ -788,7 +788,7 @@ class TestMoveInternalDir:
         expected_internal_tree = self.tree_signature(internal_tree)
 
         with pytest.raises(IoError, match=self.ERR_PREFIX):
-            move_internal_dir(internal_tree, dst)
+            move_internal_tree(internal_tree, dst)
 
         assert self.tree_signature(dst) == expected_dst
         assert self.tree_signature(internal_tree) == expected_internal_tree
@@ -799,7 +799,7 @@ class TestMoveInternalDir:
         expected_internal_tree = self.tree_signature(internal_tree)
 
         with pytest.raises(IoError, match=self.ERR_PREFIX):
-            move_internal_dir(internal_tree, dst)
+            move_internal_tree(internal_tree, dst)
 
         assert not dst.parent.exists() and not dst.exists()
         assert self.tree_signature(internal_tree) == expected_internal_tree
@@ -811,7 +811,7 @@ class TestMoveInternalDir:
         expected_internal_tree = self.tree_signature(internal_tree)
 
         with pytest.raises(IoError, match=self.ERR_PREFIX):
-            move_internal_dir(internal_tree, dst)
+            move_internal_tree(internal_tree, dst)
 
         assert dst.parent.is_file()
         assert not dst.exists()
@@ -828,7 +828,7 @@ class TestMoveInternalDir:
         expected_internal_tree = self.tree_signature(internal_tree)
 
         with pytest.raises(IoError, match=self.ERR_PREFIX):
-            move_internal_dir(internal_tree, dst)
+            move_internal_tree(internal_tree, dst)
 
         assert dst.parent.is_symlink() and dst.parent.resolve() == random_dir.resolve()
         assert not dst.exists()
