@@ -6,10 +6,10 @@ from pydantic import BaseModel
 
 from .pdf_extract import extract_pdf_text
 from .base import BaseParser
-from .exceptions import ParsingException
+from .exceptions import ParsingError
 
 
-class MissingLayoutException(ParsingException):
+class MissingLayoutError(ParsingError):
     """Raised when no registered parser matches the bill's layout."""
 
 
@@ -24,7 +24,7 @@ def _select_parser(
         parser: BaseParser = ParserClass(pdf_text, pdf_path_str)
         if parser.is_match():
             return parser
-    raise MissingLayoutException(f"No layout for bill{pdf_path_str}")
+    raise MissingLayoutError(f"No layout for bill{pdf_path_str}")
 
 
 def parse_file(parser_registry: list[type[BaseParser]], pdf_path: Path, src: Path) -> BaseModel:

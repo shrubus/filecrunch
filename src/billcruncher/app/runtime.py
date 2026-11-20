@@ -20,10 +20,10 @@ from typing import Generator
 from pydantic import BaseModel
 
 from billcruncher.logging import setup_logging
-from billcruncher.exceptions import BillCruncherError
+from billcruncher.exceptions import UsageError
 from billcruncher.io import PathMode
 from billcruncher.io.storage import FileRepo, DataRepo, DataBaseSchema, setup_database
-from billcruncher.io.services import StateRootService, UserHomeService, StateRootError
+from billcruncher.io.services import StateRootService, UserHomeService
 from billcruncher.parse import BaseParser, load_layouts
 
 from .protocols import ProjectFile
@@ -69,15 +69,10 @@ class AppContext[DataModel: BaseModel]:
 def _build_state_root(rc: RuntimeConfig) -> StateRootService:
     """Build the state root from runtime configuration."""
 
-    try:
-        state_root_service = StateRootService(
-            root=rc.state_root_path,
-            mode=rc.mode,
-        )
-    except StateRootError as err:
-        raise RuntimeError(str(err)) from err
-
-    return state_root_service
+    return StateRootService(
+        root=rc.state_root_path,
+        mode=rc.mode,
+    )
 
 
 def _build_home_service(
@@ -134,10 +129,10 @@ def _build_app_context[DataModel: BaseModel](
 
 @contextmanager
 def log_unexpected_error() -> Generator[None]:
-    """Context Manager to log non-domain Exceptions"""
+    """Context Manager to log non-usage related Exceptions"""
     try:
         yield
-    except BillCruncherError:
+    except UsageError:
         raise
     except Exception as exc:
         logger.exception("Unhandled error while executing command: %s", exc)

@@ -6,7 +6,7 @@ These are low-level building blocks used by parsing strategies.
 import re
 import pandas as pd
 
-from ..exceptions import DateConverterException, NumberConverterException
+from ..exceptions import DateConverterError, NumberConverterError
 
 PT_MONTH = {
     "jan": "01",
@@ -78,7 +78,7 @@ def to_float(value: str | None) -> float | None:
     try:
         return float(cleaned)
     except Exception as exc:
-        raise NumberConverterException(value) from exc
+        raise NumberConverterError(value) from exc
 
 
 def to_float_dot(value: str) -> float:
@@ -95,7 +95,7 @@ def to_float_dot(value: str) -> float:
     try:
         return float(cleaned)
     except Exception as exc:
-        raise NumberConverterException(value) from exc
+        raise NumberConverterError(value) from exc
 
 
 def to_ddmmyyyy(value: str | None) -> pd.Timestamp | None:
@@ -108,7 +108,7 @@ def to_ddmmyyyy(value: str | None) -> pd.Timestamp | None:
     try:
         return pd.to_datetime(value, dayfirst=True, yearfirst=False)
     except Exception as exc:
-        raise DateConverterException(value) from exc
+        raise DateConverterError(value) from exc
 
 
 def to_yyyymmdd(value: str | None) -> pd.Timestamp | None:
@@ -121,7 +121,7 @@ def to_yyyymmdd(value: str | None) -> pd.Timestamp | None:
     try:
         return pd.to_datetime(value, dayfirst=False, yearfirst=True)
     except Exception as exc:
-        raise DateConverterException(value) from exc
+        raise DateConverterError(value) from exc
 
 
 def to_dd_month_yyyy(value: str | None) -> pd.Timestamp | None:
@@ -149,16 +149,16 @@ def to_dd_month_yyyy(value: str | None) -> pd.Timestamp | None:
 
     m = pattern.search(value)
     if m is None:
-        raise DateConverterException(value)
+        raise DateConverterError(value)
 
     day, mon_pt, year = m.groups()
 
     try:
         mon = PT_MONTH[mon_pt[:3].lower()]
     except KeyError as exc:
-        raise DateConverterException(value) from exc
+        raise DateConverterError(value) from exc
 
     try:
         return pd.to_datetime(f"{day}-{mon}-{year}", format="%d-%m-%Y")
     except Exception as exc:
-        raise DateConverterException(value) from exc
+        raise DateConverterError(value) from exc

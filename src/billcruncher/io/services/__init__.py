@@ -5,7 +5,7 @@ composition roots.
 
 # Exceptions (public)
 from .state_root import StateRootError
-from .user_home import UserHomeDirException
+from .user_home import UserHomeDirError
 
 # Core services
 from .state_root import StateRootService
@@ -14,7 +14,7 @@ from .user_home import UserHomeService
 __all__ = [
     # Exceptions (public)
     "StateRootError",
-    "UserHomeDirException",
+    "UserHomeDirError",
     # Core services
     "StateRootService",
     "UserHomeService",

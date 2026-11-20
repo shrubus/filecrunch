@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 from billcruncher.app.ingest_pipeline import _process_file
 from billcruncher.parse import load_layouts, parse_file
-from billcruncher.parse.parser import MissingLayoutException
+from billcruncher.parse.parser import MissingLayoutError
 from billcruncher.parse.pdf_extract import extract_pdf_text, PdfReadingError
 from billcruncher.domain.bills import layouts
 from billcruncher.core import gen_id
@@ -125,7 +125,7 @@ def find_no_layout_bill[DataModel: BaseModel](  # pylint: disable=R0913, R0917
                 reparse=reparse,
             )
 
-        except MissingLayoutException:
+        except MissingLayoutError:
 
             open_file_in_vscode(pdf_path)
             if not prompt_is_bill(not_bills, pdf_path, state_root):

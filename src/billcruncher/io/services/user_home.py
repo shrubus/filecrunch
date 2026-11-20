@@ -7,7 +7,7 @@ user-specific home directory.
 
 from pathlib import Path
 
-from billcruncher import BillCruncherError
+from billcruncher import UsageError
 
 from ..filesystem import (
     PathMode,
@@ -18,7 +18,7 @@ from ..filesystem import (
 from ..config import read_config, write_config
 
 
-class UserHomeDirException(BillCruncherError):
+class UserHomeDirError(UsageError):
     """Raised when user home directory operations fail."""
 
 
@@ -26,7 +26,7 @@ class UserHomeService:
     """
     Manage resolution, creation, removal, renaming, and relocation of the user-specific
     BillCruncher home directory. The home directory is defined by a parent directory and
-    a name, both stored in `state_root/persistent/config.json`.
+    a name, both stored in `state_root/config.json`.
     """
 
     def __init__(
@@ -45,11 +45,11 @@ class UserHomeService:
         """
         Return the resolved user home directory <dst>/<name>.
 
-        Raises UserHomeDirException if no canonical home exists.
+        Raises UserHomeDirError if no canonical home exists.
         """
         dst, name = self._get_config()
         if dst is None or name is None:
-            raise UserHomeDirException("The home directory does not exist")
+            raise UserHomeDirError("The home directory does not exist")
         return dst / name
 
     def _is_user_dir(self, path: Path | None) -> Path | None:
@@ -61,11 +61,11 @@ class UserHomeService:
 
         if not path.exists():
             msg = f"The home parent directory does not exist: {path}"
-            raise UserHomeDirException(msg)
+            raise UserHomeDirError(msg)
 
         if not path.is_dir():
             msg = f"The home parent directory is not a directory: {path}"
-            raise UserHomeDirException(msg)
+            raise UserHomeDirError(msg)
 
         return path
 
@@ -118,7 +118,7 @@ class UserHomeService:
         cfg_home = cfg_dst / cfg_name if (cfg_dst and cfg_name) else None
         if cfg_home:
             msg = f"The home directory already exists: {cfg_home}"
-            raise UserHomeDirException(msg)
+            raise UserHomeDirError(msg)
 
         dst = self._is_user_dir(path=into) or self.default_dst
         name = user_name or self.default_name
@@ -128,12 +128,12 @@ class UserHomeService:
                 "Cannot create the home directory. Provide both an existing destination path "
                 "and a home directory name explicitly, or configure defaults."
             )
-            raise UserHomeDirException(msg)
+            raise UserHomeDirError(msg)
 
         home = dst / name
         if home.exists():
             msg = f"The home directory path provided already exists: {home}"
-            raise UserHomeDirException(msg)
+            raise UserHomeDirError(msg)
 
         init_internal_dir(home, mode=self.mode)
         self._set_config(dst, name)
@@ -151,7 +151,7 @@ class UserHomeService:
         """
         cfg_parent, cfg_name = self._get_config()
         if cfg_parent is None or cfg_name is None:
-            raise UserHomeDirException(
+            raise UserHomeDirError(
                 "The home directory does not exist yet or its configuration is corrupted: "
                 "nothing to move"
             )
@@ -159,7 +159,7 @@ class UserHomeService:
 
         dst = self._is_user_dir(path=into)
         if dst is None:
-            raise UserHomeDirException("A destination directory must be provided.")
+            raise UserHomeDirError("A destination directory must be provided.")
 
         if dst == cfg_parent:
             return cfg_home
@@ -167,11 +167,11 @@ class UserHomeService:
         new_home = dst / cfg_name
         if new_home.exists():
             msg = f"The home directory target path already exists: {new_home}"
-            raise UserHomeDirException(msg)
+            raise UserHomeDirError(msg)
 
         if dst.is_relative_to(cfg_home):
             msg = f"Cannot move the home directory inside itself: {dst}"
-            raise UserHomeDirException(msg)
+            raise UserHomeDirError(msg)
 
         new_home = move_internal_tree(cfg_home, new_home)
         self._set_config(dst, cfg_name)
@@ -189,7 +189,7 @@ class UserHomeService:
 
         if cfg_home is None:
             msg = "The home directory does not exist: nothing to remove"
-            raise UserHomeDirException(msg)
+            raise UserHomeDirError(msg)
 
         remove_internal_tree(cfg_home)
         self._set_config(None, None)
@@ -204,11 +204,11 @@ class UserHomeService:
         """
 
         if not name:
-            raise UserHomeDirException("Rename failed: a name should be passed")
+            raise UserHomeDirError("Rename failed: a name should be passed")
 
         cfg_dst, cfg_name = self._get_config()
         if cfg_dst is None or cfg_name is None:
-            raise UserHomeDirException(
+            raise UserHomeDirError(
                 "The home directory does not exist or its configuration is corrupted: "
                 "nothing to rename"
             )
@@ -221,7 +221,7 @@ class UserHomeService:
 
         if new_home.exists():
             msg = f"Rename failed: target path already exists: {new_home}"
-            raise UserHomeDirException(msg)
+            raise UserHomeDirError(msg)
 
         new_home = move_internal_tree(cfg_home, new_home)
         self._set_config(cfg_dst, name)

@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 
-def resolve_state_root(*, name: str) -> Path:
+def resolve_cli_data_path(*, name: str) -> Path:
     """
     Resolve the default state root directory path for CLI usage.
 

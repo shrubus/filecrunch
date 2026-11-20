@@ -7,11 +7,11 @@ import pandas as pd
 from billcruncher import BillCruncherError
 
 
-class ParsingException(BillCruncherError):
+class ParsingError(BillCruncherError):
     """Raised when a bill cannot be parsed"""
 
 
-class FieldParsingException(ParsingException):
+class FieldParsingError(ParsingError):
     """Raised when a field value cannot be parsed."""
 
     def __init__(self, field: str | None = None):
@@ -24,7 +24,7 @@ class FieldParsingException(ParsingException):
         return "Failed to parse field"
 
 
-class ConverterException(FieldParsingException):
+class ConverterError(FieldParsingError):
     """Raised when a string value cannot be converted to a suitable type."""
 
     def __init__(self, value: str, target_type: type):
@@ -36,21 +36,21 @@ class ConverterException(FieldParsingException):
         return f"Failed to convert {self.value} to {self.target_type}"
 
 
-class DateConverterException(ConverterException):
+class DateConverterError(ConverterError):
     """Raised when a string date cannot be converted to a pandas.Timestamp."""
 
     def __init__(self, value: str):
         super().__init__(value, pd.Timestamp)
 
 
-class NumberConverterException(ConverterException):
+class NumberConverterError(ConverterError):
     """Raised when a string number cannot be converted to a python float."""
 
     def __init__(self, value: str):
         super().__init__(value, float)
 
 
-class PostprocessException(FieldParsingException):
+class PostprocessError(FieldParsingError):
     """Raised when values cannot postprocessed into suitable fields from extracted raw data."""
 
     def __init__(self, msg: str):

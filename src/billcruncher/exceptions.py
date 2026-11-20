@@ -1,10 +1,11 @@
 """
 Base exception types for BillCruncher.
-
-Defines `BillCruncherError`, the root of the package-wide exception
-hierarchy from which all BillCruncher-specific errors inherit.
 """
 
 
 class BillCruncherError(Exception):
     """Base class for all BillCruncher-specific exceptions."""
+
+
+class UsageError(BillCruncherError):
+    """Base class for expected failures caused by invalid command invocation or user args."""

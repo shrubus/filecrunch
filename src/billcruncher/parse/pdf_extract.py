@@ -6,10 +6,10 @@ import pdfplumber
 
 from billcruncher.core import normalize_pdf_text
 
-from .exceptions import ParsingException
+from .exceptions import ParsingError
 
 
-class PdfReadingError(ParsingException):
+class PdfReadingError(ParsingError):
     """Raised when PDF text cannot be extracted."""
 
 

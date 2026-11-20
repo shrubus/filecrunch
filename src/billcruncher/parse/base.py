@@ -8,7 +8,7 @@ import logging
 from pydantic import BaseModel, ValidationError
 from billcruncher.core import is_word_in_text
 
-from .exceptions import FieldParsingException, PostprocessException  # , ConverterException
+from .exceptions import FieldParsingError, PostprocessError  # , ConverterError
 
 type Converter = Callable[[str], Any]
 type ConverterMap = dict[type, Converter | None]
@@ -71,8 +71,8 @@ class BaseParser(ABC):
         raw_data["is_credit"] = self.is_credit
         try:
             raw_data = self.postprocess(raw_data)
-        except PostprocessException as exc:
-            raise FieldParsingException("Failed postprocessing raw data") from exc
+        except PostprocessError as exc:
+            raise FieldParsingError("Failed postprocessing raw data") from exc
 
         self._data = self.data_model(**raw_data)
         return self._data
@@ -85,7 +85,7 @@ class BaseParser(ABC):
 
         try:
             self.parse()
-        except FieldParsingException as exc:
+        except FieldParsingError as exc:
             logger.debug("Layout mismatch for %s: %s", self.pdf_path_str, exc)
             return False
         except ValidationError:

@@ -9,11 +9,11 @@ implementation details.
 from .base import BaseParser
 from .parser import parse_file
 from .registry import load_layouts
-from .exceptions import ParsingException
+from .exceptions import ParsingError
 
 __all__ = [
     "BaseParser",
     "parse_file",
     "load_layouts",
-    "ParsingException",
+    "ParsingError",
 ]

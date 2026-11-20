@@ -6,15 +6,15 @@ from typing import Callable, cast
 
 from pydantic import BaseModel
 
-from billcruncher.exceptions import BillCruncherError
+from billcruncher.exceptions import UsageError
 from billcruncher.core import TextNormalizationError
 from billcruncher.io.storage import FileRepo, DataRepo
-from billcruncher.parse import BaseParser, ParsingException
+from billcruncher.parse import BaseParser, ParsingError
 
 logger = logging.getLogger(__name__)
 
 
-class IngestionException(BillCruncherError):
+class IngestionSourceError(UsageError):
     """Raised when ingestion source directory is invalid."""
 
 
@@ -62,7 +62,7 @@ def process_files[DataModel: BaseModel](  # pylint: disable=R0913, R0914, R0917
     """Parse all matching files under ``src`` recursively and return their records."""
 
     if not src.is_dir():
-        raise IngestionException(f"Invalid directory: {src.absolute()}")
+        raise IngestionSourceError(f"Invalid directory: {src.absolute()}")
 
     records = []
 
@@ -88,7 +88,7 @@ def process_files[DataModel: BaseModel](  # pylint: disable=R0913, R0914, R0917
                 parser_registry=parser_registry,
                 reparse=reparse,
             )
-        except ParsingException as exc:
+        except ParsingError as exc:
             logger.error("Failed parsing file %s", exc)
             continue
         except TextNormalizationError as exc:
