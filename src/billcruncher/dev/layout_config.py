@@ -97,8 +97,7 @@ def find_no_layout_bill[DataModel: BaseModel](  # pylint: disable=R0913, R0917
 
         # load pdf content
         try:
-            pdf_path_str = str(pdf_path.relative_to(src))
-            pdf_text = extract_pdf_text(pdf_path, pdf_path_str)
+            pdf_text = extract_pdf_text(pdf_path)
         except PdfReadingError as exc:
             print(f"{exc.__class__.__name__}: {pdf_path.relative_to(src)}")
             open_file_in_vscode(pdf_path)
@@ -116,7 +115,6 @@ def find_no_layout_bill[DataModel: BaseModel](  # pylint: disable=R0913, R0917
         try:
             _process_file(
                 file_path=pdf_path,
-                src=src,
                 file_repo=file_repo,
                 data_repo=data_repo,
                 build_id=gen_id,

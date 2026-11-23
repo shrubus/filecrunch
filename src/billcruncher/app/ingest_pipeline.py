@@ -20,11 +20,10 @@ class IngestionSourceError(UsageError):
 
 def _process_file[DataModel: BaseModel](  # pylint: disable=R0913, R0917
     file_path: Path,
-    src: Path,
     file_repo: FileRepo,
     data_repo: DataRepo[DataModel],
     build_id: Callable[[Path], str],
-    parse_file: Callable[[list[type[BaseParser]], Path, Path], BaseModel],
+    parse_file: Callable[[list[type[BaseParser]], Path], BaseModel],
     parser_registry: list[type[BaseParser]],
     reparse: bool = False,
 ) -> BaseModel:
@@ -39,7 +38,7 @@ def _process_file[DataModel: BaseModel](  # pylint: disable=R0913, R0917
 
     record: DataModel | None = data_repo.load(file_id)
     if record is None or reparse:
-        record = cast(DataModel, parse_file(parser_registry, file_path, src))
+        record = cast(DataModel, parse_file(parser_registry, file_path))
         data_repo.dump(file_id, data=record)
 
     if not file_repo.exists(file_id):
@@ -54,7 +53,7 @@ def process_files[DataModel: BaseModel](  # pylint: disable=R0913, R0914, R0917
     file_repo: FileRepo,
     data_repo: DataRepo[DataModel],
     build_id: Callable[[Path], str],
-    parse_file: Callable[[list[type[BaseParser]], Path, Path], BaseModel],
+    parse_file: Callable[[list[type[BaseParser]], Path], BaseModel],
     parser_registry: list[type[BaseParser]],
     reparse: bool = False,
     on_progress: Callable[[int], Callable[[int], None]] | None = None,
@@ -80,7 +79,6 @@ def process_files[DataModel: BaseModel](  # pylint: disable=R0913, R0914, R0917
                 progress_bar(i)
             record = _process_file(
                 file_path=file_path,
-                src=src,
                 file_repo=file_repo,
                 data_repo=data_repo,
                 build_id=build_id,
@@ -89,7 +87,7 @@ def process_files[DataModel: BaseModel](  # pylint: disable=R0913, R0914, R0917
                 reparse=reparse,
             )
         except ParsingError as exc:
-            logger.error("Failed parsing file %s", exc)
+            logger.error("Failed parsing file %s: %s", relative_path, exc)
             continue
         except TextNormalizationError as exc:
             logger.error("Text normalization failed %s: %s", relative_path, exc)

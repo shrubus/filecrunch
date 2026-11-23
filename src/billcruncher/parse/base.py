@@ -1,6 +1,7 @@
 """Base class template to create parsing strategies"""
 
 import re
+from pathlib import Path
 from abc import ABC, abstractmethod
 from typing import Callable, Any
 import logging
@@ -24,9 +25,9 @@ class BaseParser(ABC):
     data_model: type[BaseModel]
     is_credit: bool = False
 
-    def __init__(self, pdf_text: str, pdf_path_str: str) -> None:
+    def __init__(self, pdf_text: str, pdf_path: Path) -> None:
         self.pdf_text = pdf_text
-        self.pdf_path_str = pdf_path_str
+        self.pdf_path = pdf_path
         self._data: BaseModel | None = None
 
     # ------------------------------------------------------------
@@ -86,7 +87,7 @@ class BaseParser(ABC):
         try:
             self.parse()
         except FieldParsingError as exc:
-            logger.debug("Layout mismatch for %s: %s", self.pdf_path_str, exc)
+            logger.debug("Layout mismatch for %s: %s", self.pdf_path, exc)
             return False
         except ValidationError:
             return False
