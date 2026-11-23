@@ -8,7 +8,10 @@ logger = logging.getLogger("billcruncher")
 
 
 def setup_logging(file: Path, debug: bool = False) -> None:
-    """Attach a rotating file handler under `log_dir` and configure log levels."""
+    """Attach a rotating file handler to `file` and configure log levels."""
+
+    level = logging.DEBUG if debug else logging.INFO
+    logger.setLevel(level)
 
     # Avoid duplicate handlers if setup_logging is called multiple times
     if logger.handlers:
@@ -18,7 +21,7 @@ def setup_logging(file: Path, debug: bool = False) -> None:
 
     # Rotate at ~5MB, keep 3 backups
     handler = RotatingFileHandler(file, maxBytes=5_000_000, backupCount=3)
-    handler.setLevel(logging.DEBUG if debug else logging.INFO)
+    handler.setLevel(level)
     handler.setFormatter(formatter)
 
     logger.addHandler(handler)
