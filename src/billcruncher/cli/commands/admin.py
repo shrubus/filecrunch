@@ -2,49 +2,56 @@
 Command-line interface for BillCruncher system administration.
 
 This module defines the `admin` command group and its subcommands, providing
-CLI access to state-root reset operations.
+CLI access to internal app path reset, removal, and inspection operations.
 """
 
 import argparse
-from dataclasses import fields
-from pprint import pprint
 
 from pydantic import BaseModel
 
-from billcruncher.io.services.state_root import StateRootPaths
 from billcruncher.app.runtime import AppContext
 
 from ..common import SubParsersAction
 
 
-def reset_state_root[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
-    """Reset internal state-root directories, partially or fully."""
+def reset_app_paths[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
+    """Reset a selected internal app path."""
 
-    state_root = ctx.state_root
     if args.data:
-        state_root.reset_data(force=args.force)
-        print("Successfully deleted data repositories from internal state")
-        return
-    if args.all:
-        state_root.reset(force=args.force)
-        print("Successfully reset internal state")
-        return
+        ctx.app_paths.reset_data(force=args.force)
+        print("Successfully deleted internal data directory")
+
+    if args.log:
+        ctx.app_paths.reset_log()
+        print("Successfully deleted the log file")
+
+    if args.config:
+        ctx.app_paths.reset_config()
+        print("Successfully deleted the configuration file")
 
 
-def remove_state_root[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
-    """Remove the internal state-root directory."""
-    state_root = ctx.state_root
-    state_root.remove(force=args.force)
-    print("Successfully removed the internal state")
+def remove_app_paths[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
+    """Remove internal data, config, and state directories."""
+    ctx.app_paths.remove(force=args.force)
+    print("Successfully removed data, config and state internal directories")
 
 
-def show_state_root_paths[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
-    """Show paths to the internal state-root directory and subdirectories."""
-    paths = ctx.state_root.get_paths()
+def show_app_paths[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
+    """Show internal app paths."""
+
+    paths = {
+        "data": ctx.app_paths.data,
+        "log": ctx.app_paths.log,
+        "config": ctx.app_paths.config,
+    }
+
     if args.path == "all":
-        pprint(paths)
-    else:
-        print(getattr(paths, args.path))
+        print("Application paths")
+        for name, path in paths.items():
+            print(f"{name}: {path}")
+        return
+
+    print(paths[args.path])
 
 
 def register(commands: SubParsersAction) -> None:
@@ -53,23 +60,26 @@ def register(commands: SubParsersAction) -> None:
     admin = commands.add_parser("admin", help="Administrative tools: use carefully")
     verbs = admin.add_subparsers(dest="verb", required=True, metavar="command")
 
-    msg_danger = "DANGER: deletes all data internal repositories."
+    danger_data = "DANGER: deletes internal data, including databases and repositories."
+    danger_log = "DANGER: deletes the runtime log file."
+    danger_config = "DANGER: deletes the configuration file."
 
-    reset_msg = "Reset internal state."
-    reset = verbs.add_parser("reset", help=f"{reset_msg}, partially or totally")
+    reset = verbs.add_parser("reset", help="DANGER: resets selected internal app paths")
     reset_excl_group = reset.add_mutually_exclusive_group(required=True)
-    reset_excl_group.add_argument("--data", action="store_true", help=msg_danger)
-    reset_excl_group.add_argument("--all", action="store_true", help=f"{reset_msg} {msg_danger}")
-    reset.add_argument("--force", action="store_true", help=f"Skip prompt. {msg_danger}")
-    reset.set_defaults(func=reset_state_root)
+    reset_excl_group.add_argument("--data", action="store_true", help=danger_data)
+    reset_excl_group.add_argument("--log", action="store_true", help=danger_log)
+    reset_excl_group.add_argument("--config", action="store_true", help=danger_config)
+    reset.add_argument("--force", action="store_true", help="Skip confirmation prompt")
+    reset.set_defaults(func=reset_app_paths)
 
-    remove_msg = "Remove the internal state directory"
-    remove = verbs.add_parser("remove", help=remove_msg)
-    remove.add_argument("--force", action="store_true", help=f"Skip prompt. {msg_danger}")
-    remove.set_defaults(func=remove_state_root)
+    danger_remove = "DANGER: removes internal data, config, and state directories"
 
-    show = verbs.add_parser("show", help="Inspect internal state and configuration")
-    path_choices = ["all"] + [f.name for f in fields(StateRootPaths)]
-    path_help = "Show a specific path from the internal state-root layout"
+    remove = verbs.add_parser("remove", help=danger_remove)
+    remove.add_argument("--force", action="store_true", help="Skip confirmation prompt")
+    remove.set_defaults(func=remove_app_paths)
+
+    show = verbs.add_parser("show", help="Inspect internal app paths")
+    path_help = "Show a specific path from the internal app layout"
+    path_choices = ["all", "data", "log", "config"]
     show.add_argument("--path", choices=path_choices, required=True, help=path_help)
-    show.set_defaults(func=show_state_root_paths)
+    show.set_defaults(func=show_app_paths)

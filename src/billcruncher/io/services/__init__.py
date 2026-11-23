@@ -4,18 +4,16 @@ composition roots.
 """
 
 # Exceptions (public)
-from .state_root import StateRootError
 from .user_home import UserHomeDirError
 
 # Core services
-from .state_root import StateRootService
+from .app_paths import AppPathsService
 from .user_home import UserHomeService
 
 __all__ = [
     # Exceptions (public)
-    "StateRootError",
     "UserHomeDirError",
     # Core services
-    "StateRootService",
+    "AppPathsService",
     "UserHomeService",
 ]

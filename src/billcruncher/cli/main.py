@@ -18,7 +18,7 @@ from billcruncher.domain.bills import layouts
 from billcruncher.app.runtime import RuntimeConfig, DomainPlugin, bootstrap, log_unexpected_error
 
 from .commands import admin, file, home
-from .state import resolve_cli_data_path
+from .state import resolve_cli_data_root, resolve_cli_config_root, resolve_cli_state_root
 
 
 def build_cli_argparser() -> argparse.ArgumentParser:
@@ -37,14 +37,16 @@ def build_cli_argparser() -> argparse.ArgumentParser:
 
 
 rc = RuntimeConfig(
-    state_root_path=resolve_cli_data_path(name="billcruncher"),
+    app_name="billcruncher",
+    env_data_root=resolve_cli_data_root(),
+    env_config_root=resolve_cli_config_root(),
+    env_state_root=resolve_cli_state_root(),
     user_home_path=Path.home(),
     user_home_name="billcrunched",
     mode=PathMode.READ,
 )
 
 domain_plugin = DomainPlugin(
-    name="billcruncher",
     model_cls=bills.models.InvoiceModel,
     table_cls=bills.models.InvoiceTable,
     file_ext="pdf",

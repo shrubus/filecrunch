@@ -113,10 +113,11 @@ test_data_processing() {
     [ "$count" -eq 72 ] || { echo "ERROR: expected 72 files, got $count" >&2; exit 1; }
 }
 
-test_state_root_reset_and_clean_up() {
-    block "TEST ADMIN STATE-ROOT RESET AND CLEAN UP"
-    loud billcruncher admin reset --data --force 
-    loud billcruncher admin reset --all --force
+test_app_paths_reset_and_cleanup() {
+    block "TEST ADMIN APP PATH RESET AND CLEAN UP"
+    loud billcruncher admin reset --data --force
+    loud billcruncher admin reset --log
+    loud billcruncher admin reset --config
 
     loud billcruncher admin remove --force
 } 
@@ -129,7 +130,7 @@ run_all() {
     check_version_flag
     test_home_directory_service
     test_data_processing
-    test_state_root_reset_and_clean_up
+    test_app_paths_reset_and_cleanup
 
     block "SMOKE TEST RUN SUCCESSFULLY"
     remove_env

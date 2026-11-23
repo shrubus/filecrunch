@@ -2,7 +2,7 @@
 Helpers for reading and writing the BillCruncher configuration file.
 
 This module provides minimal filesystem utilities for loading and saving a
-JSON configuration stored under a given `state_root` directory.
+JSON configuration file.
 """
 
 import json
@@ -36,7 +36,7 @@ def _move_corrupted_config(config_file: Path, sha: str) -> None:
 
 def read_config(config_file: Path) -> dict[str, Any]:
     """
-    Load and return the JSON configuration stored under `state_root`.
+    Load and return the JSON configuration stored in `config_file`.
 
     If the config file does not exist, return an empty dictionary.
 
@@ -71,8 +71,8 @@ def read_config(config_file: Path) -> dict[str, Any]:
 
 def write_config(config_file: Path, config: dict[str, Any]) -> Path:
     """
-    Write the passed configuration dictionary to JSON config file under
-    the `state_root` directory and return the config file path.
+    Write the passed configuration dictionary to `config_file` and return
+    the config file path.
     """
     with temporarily_writable(config_file.parent):
         with config_file.open("w", encoding="utf-8") as f:

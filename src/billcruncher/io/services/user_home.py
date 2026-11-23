@@ -26,7 +26,7 @@ class UserHomeService:
     """
     Manage resolution, creation, removal, renaming, and relocation of the user-specific
     BillCruncher home directory. The home directory is defined by a parent directory and
-    a name, both stored in `state_root/config.json`.
+    a name, both stored in the app config file.
     """
 
     def __init__(

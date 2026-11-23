@@ -51,7 +51,7 @@ class NumberConverterError(ConverterError):
 
 
 class PostprocessError(FieldParsingError):
-    """Raised when values cannot postprocessed into suitable fields from extracted raw data."""
+    """Raised when values cannot be postprocessed into suitable fields from extracted raw data."""
 
     def __init__(self, msg: str):
         super().__init__()
