@@ -10,7 +10,7 @@ from collections.abc import Generator
 from pydantic import BaseModel
 
 from billcruncher.app.ingest_pipeline import _process_file
-from billcruncher.parse import load_layouts, parse_file
+from billcruncher.parse import load_layouts
 from billcruncher.parse.parser import MissingLayoutError
 from billcruncher.parse.pdf_extract import extract_pdf_text, PdfReadingError
 from billcruncher.domain.bills import layouts
@@ -118,7 +118,6 @@ def find_no_layout_bill[DataModel: BaseModel](  # pylint: disable=R0913, R0917
                 file_repo=file_repo,
                 data_repo=data_repo,
                 build_id=gen_id,
-                parse_file=parse_file,
                 parser_registry=load_layouts(pkg=layouts),
                 reparse=reparse,
             )

@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from billcruncher.exceptions import UsageError
 from billcruncher.core import TextNormalizationError
 from billcruncher.io.storage import FileRepo, DataRepo
-from billcruncher.parse import BaseParser, ParsingError
+from billcruncher.parse import BaseParser, ParsingError, parse_file
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +23,6 @@ def _process_file[DataModel: BaseModel](  # pylint: disable=R0913, R0917
     file_repo: FileRepo,
     data_repo: DataRepo[DataModel],
     build_id: Callable[[Path], str],
-    parse_file: Callable[[list[type[BaseParser]], Path], BaseModel],
     parser_registry: list[type[BaseParser]],
     reparse: bool = False,
 ) -> BaseModel:
@@ -53,7 +52,6 @@ def process_files[DataModel: BaseModel](  # pylint: disable=R0913, R0914, R0917
     file_repo: FileRepo,
     data_repo: DataRepo[DataModel],
     build_id: Callable[[Path], str],
-    parse_file: Callable[[list[type[BaseParser]], Path], BaseModel],
     parser_registry: list[type[BaseParser]],
     reparse: bool = False,
     on_progress: Callable[[int], Callable[[int], None]] | None = None,
@@ -82,7 +80,6 @@ def process_files[DataModel: BaseModel](  # pylint: disable=R0913, R0914, R0917
                 file_repo=file_repo,
                 data_repo=data_repo,
                 build_id=build_id,
-                parse_file=parse_file,
                 parser_registry=parser_registry,
                 reparse=reparse,
             )
