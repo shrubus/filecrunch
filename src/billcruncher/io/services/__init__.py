@@ -1,9 +1,9 @@
 """
-Public export surface for I/O service classes and exceptions used by application
-composition roots.
+Public API surface for IO services.
 """
 
 # Exceptions (public)
+from ..config import ConfigError
 from .user_home import UserHomeDirError
 
 # Core services
@@ -12,6 +12,7 @@ from .user_home import UserHomeService
 
 __all__ = [
     # Exceptions (public)
+    "ConfigError",
     "UserHomeDirError",
     # Core services
     "AppPathsService",

@@ -12,7 +12,7 @@ from pathlib import Path
 import argparse
 from importlib.metadata import version
 
-from billcruncher.io import PathMode
+from billcruncher.io.filesystem import PathMode
 from billcruncher.domain import bills
 from billcruncher.domain.bills import layouts
 from billcruncher.app.runtime import RuntimeConfig, DomainPlugin, bootstrap, log_unexpected_error

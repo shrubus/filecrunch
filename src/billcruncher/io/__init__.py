@@ -1,22 +1,37 @@
 """
-Public API surface for IO filesystem primitives.
+Public API surface for the IO layer.
 """
 
-# Exceptions (public)
+from .config import ConfigError
 from .exceptions import IoError
-
-# Filesystem permission policy
-from .filesystem import PathMode
-
-# Filesystem primitives
-from .filesystem import project_directories, temporarily_writable
+from .filesystem import (
+    IoPathModeError,
+    IoPermissionError,
+    PathMode,
+    project_directories,
+    temporarily_writable,
+)
+from .services import AppPathsService, UserHomeDirError, UserHomeService
+from .storage import DataBaseSchema, DataRepo, FileRepo, StorageError, setup_database
 
 __all__ = [
-    # Exceptions
-    "IoError",
-    # Filesystem permission policy
+    # filesystem
     "PathMode",
-    # Filesystem primitives
     "project_directories",
     "temporarily_writable",
+    # services
+    "AppPathsService",
+    "UserHomeService",
+    # storage
+    "DataBaseSchema",
+    "setup_database",
+    "DataRepo",
+    "FileRepo",
+    # exceptions
+    "IoError",
+    "IoPermissionError",
+    "IoPathModeError",
+    "UserHomeDirError",
+    "StorageError",
+    "ConfigError",
 ]

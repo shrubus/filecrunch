@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 import pytest
 
+from billcruncher.io.exceptions import IoError
 from billcruncher.io.filesystem import (
     get_canonical_mode,
     IoPathModeError,
@@ -22,7 +23,6 @@ from billcruncher.io.filesystem import (
     move_internal_tree,
     project_directories,
 )
-from billcruncher.io import IoError
 
 
 def is_mode(path, mode):

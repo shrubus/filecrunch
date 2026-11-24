@@ -21,7 +21,7 @@ from pydantic import BaseModel
 
 from billcruncher.logging import setup_logging
 from billcruncher.exceptions import UsageError
-from billcruncher.io import PathMode
+from billcruncher.io.filesystem import PathMode
 from billcruncher.io.storage import FileRepo, DataRepo, DataBaseSchema, setup_database
 from billcruncher.io.services import AppPathsService, UserHomeService
 from billcruncher.parse import BaseParser, load_layouts
