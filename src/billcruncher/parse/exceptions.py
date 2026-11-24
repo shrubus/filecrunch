@@ -4,7 +4,7 @@ Semantic exceptions raised during field interpretation in the parsing layer.
 
 import pandas as pd
 
-from billcruncher import BillCruncherError
+from billcruncher.exceptions import BillCruncherError
 
 
 class ParsingError(BillCruncherError):

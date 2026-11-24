@@ -3,7 +3,7 @@
 import unicodedata
 import re
 
-from billcruncher import BillCruncherError
+from billcruncher.exceptions import BillCruncherError
 
 
 class TextNormalizationError(BillCruncherError):

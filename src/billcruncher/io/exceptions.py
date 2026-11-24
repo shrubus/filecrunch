@@ -2,7 +2,7 @@
 IO-related operational errors used across the I/O layer.
 """
 
-from billcruncher import BillCruncherError
+from billcruncher.exceptions import BillCruncherError
 
 
 class IoError(BillCruncherError):

@@ -3,7 +3,7 @@
 import re
 import unicodedata
 
-from billcruncher import BillCruncherError
+from billcruncher.exceptions import BillCruncherError
 
 # Windows forbidden characters + null byte
 _INVALID_CHARS = r'<>:"/\\|?*\0'

@@ -7,7 +7,7 @@ user-specific home directory.
 
 from pathlib import Path
 
-from billcruncher import UsageError
+from billcruncher.exceptions import UsageError
 
 from ..filesystem import (
     PathMode,
