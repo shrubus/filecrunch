@@ -10,7 +10,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from billcruncher.core import gen_id
+from billcruncher.core.hash import gen_id
 from billcruncher.app.runtime import AppContext
 from billcruncher.app.ingest_pipeline import process_files
 

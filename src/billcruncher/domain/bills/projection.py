@@ -11,9 +11,9 @@ import os
 
 from pydantic import BaseModel
 
-from billcruncher.core import gen_id
+from billcruncher.core.hash import gen_id
 from billcruncher.io.filesystem import project_directories, temporarily_writable
-from billcruncher.core import sanitize_filesystem_name, FilesystemNameError
+from billcruncher.core.path import sanitize_filesystem_name, FilesystemNameError
 
 from .models import InvoiceModel
 

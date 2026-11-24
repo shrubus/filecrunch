@@ -7,7 +7,7 @@ from typing import Callable, cast
 from pydantic import BaseModel
 
 from billcruncher.exceptions import UsageError
-from billcruncher.core import TextNormalizationError
+from billcruncher.core.text import TextNormalizationError
 from billcruncher.io.storage import FileRepo, DataRepo
 from billcruncher.parse import BaseParser, ParsingError, parse_file
 

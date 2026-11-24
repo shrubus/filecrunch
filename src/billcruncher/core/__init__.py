@@ -1,5 +1,5 @@
 """
-Public API surface for core layer: text normalization and search, path sanitization
+Public API surface for core layer: hashing, text normalization and search, path sanitization
 """
 
 # Domain utilities
@@ -17,7 +17,5 @@ __all__ = [
     "gen_id",
     "normalize_pdf_text",
     "is_word_in_text",
-    "TextNormalizationError",
     "sanitize_filesystem_name",
-    "FilesystemNameError",
 ]

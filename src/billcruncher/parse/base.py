@@ -7,7 +7,7 @@ from typing import Callable, Any
 import logging
 
 from pydantic import BaseModel, ValidationError
-from billcruncher.core import is_word_in_text
+from billcruncher.core.text import is_word_in_text
 
 from .exceptions import FieldParsingError, PostprocessError  # , ConverterError
 

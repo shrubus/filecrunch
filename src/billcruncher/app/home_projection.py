@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from billcruncher.io.services import UserHomeService
 from billcruncher.io.storage import FileRepo, DataRepo
-from billcruncher.core import FilesystemNameError
+from billcruncher.core.path import FilesystemNameError
 
 from .protocols import ProjectFile
 
