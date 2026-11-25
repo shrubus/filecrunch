@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from billcruncher.app.ingest_pipeline import _process_file
 from billcruncher.parse import load_layouts
 from billcruncher.parse.parser import MissingLayoutError
-from billcruncher.parse.pdf_extract import extract_pdf_text, PdfReadingError
+from billcruncher.core import PdfReadingError, extract_pdf_text
 from billcruncher.domain.bills import layouts
 from billcruncher.core.hash import gen_id
 from billcruncher.core.text import is_word_in_text

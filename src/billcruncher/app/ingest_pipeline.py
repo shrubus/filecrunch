@@ -7,6 +7,7 @@ from typing import Callable, cast
 from pydantic import BaseModel
 
 from billcruncher.exceptions import UsageError
+from billcruncher.core.input import PdfReadingError
 from billcruncher.core.text import TextNormalizationError
 from billcruncher.io.storage import FileRepo, DataRepo
 from billcruncher.parse import BaseParser, ParsingError, parse_file
@@ -85,6 +86,9 @@ def process_files[DataModel: BaseModel](  # pylint: disable=R0913, R0914, R0917
             )
         except ParsingError as exc:
             logger.error("Failed parsing file %s: %s", relative_path, exc)
+            continue
+        except PdfReadingError as exc:
+            logger.error("Failed reading PDF %s: %s", relative_path, exc)
             continue
         except TextNormalizationError as exc:
             logger.error("Text normalization failed %s: %s", relative_path, exc)

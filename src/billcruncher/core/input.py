@@ -1,15 +1,15 @@
-"""Utilities to extract text from bills' PDFs"""
+"""Utilities for reading input files."""
 
 from pathlib import Path
 
 import pdfplumber
 
-from billcruncher.core.text import normalize_pdf_text
+from billcruncher.exceptions import BillCruncherError
 
-from .exceptions import ParsingError
+from .text import normalize_pdf_text
 
 
-class PdfReadingError(ParsingError):
+class PdfReadingError(BillCruncherError):
     """Raised when PDF text cannot be extracted."""
 
 

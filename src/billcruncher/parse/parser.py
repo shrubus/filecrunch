@@ -4,7 +4,8 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from .pdf_extract import extract_pdf_text
+from billcruncher.core.input import extract_pdf_text
+
 from .base import BaseParser
 from .exceptions import ParsingError
 
