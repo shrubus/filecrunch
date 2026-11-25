@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from billcruncher.exceptions import UsageError
 from billcruncher.core.input import PdfReadingError
 from billcruncher.core.text import TextNormalizationError
+from billcruncher.core.hash import hash_file_content
 from billcruncher.io.storage import FileRepo, DataRepo
 from billcruncher.parse import BaseParser, ParsingError, parse_file
 
@@ -23,7 +24,6 @@ def _process_file[DataModel: BaseModel](  # pylint: disable=R0913, R0917
     file_path: Path,
     file_repo: FileRepo,
     data_repo: DataRepo[DataModel],
-    build_id: Callable[[Path], str],
     parser_registry: list[type[BaseParser]],
     reparse: bool = False,
 ) -> BaseModel:
@@ -34,7 +34,7 @@ def _process_file[DataModel: BaseModel](  # pylint: disable=R0913, R0917
     the file is re-parsed and the cache is overwritten.
     """
 
-    file_id = build_id(file_path)
+    file_id = hash_file_content(file_path)
 
     record: DataModel | None = data_repo.load(file_id)
     if record is None or reparse:
@@ -52,7 +52,6 @@ def process_files[DataModel: BaseModel](  # pylint: disable=R0913, R0914, R0917
     file_ext: str | None,
     file_repo: FileRepo,
     data_repo: DataRepo[DataModel],
-    build_id: Callable[[Path], str],
     parser_registry: list[type[BaseParser]],
     reparse: bool = False,
     on_progress: Callable[[int], Callable[[int], None]] | None = None,
@@ -80,7 +79,6 @@ def process_files[DataModel: BaseModel](  # pylint: disable=R0913, R0914, R0917
                 file_path=file_path,
                 file_repo=file_repo,
                 data_repo=data_repo,
-                build_id=build_id,
                 parser_registry=parser_registry,
                 reparse=reparse,
             )

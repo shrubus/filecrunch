@@ -10,7 +10,6 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from billcruncher.core.hash import gen_id
 from billcruncher.app.runtime import AppContext
 from billcruncher.app.ingest_pipeline import process_files
 
@@ -26,7 +25,6 @@ def process_directory[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace
             file_ext=ctx.file_ext,
             file_repo=ctx.file_repo,
             data_repo=ctx.data_repo,
-            build_id=gen_id,
             parser_registry=ctx.parser_registry,
             reparse=args.reparse,
             on_progress=make_progress_bar,

@@ -11,7 +11,7 @@ import os
 
 from pydantic import BaseModel
 
-from billcruncher.core.hash import gen_id
+from billcruncher.core.hash import hash_file_content
 from billcruncher.io.filesystem import project_directories, temporarily_writable
 from billcruncher.core.path import sanitize_filesystem_name, FilesystemNameError
 
@@ -44,7 +44,7 @@ def project_file(*, file_path: Path, home_root: Path, record: BaseModel) -> Path
 
     date_start = record.start.strftime("%Y%m%d")
     date_end = record.end.strftime("%Y%m%d")
-    file_id = gen_id(file_path)[:8]
+    file_id = hash_file_content(file_path)[:8]
 
     dirpath = project_directories(Path(f"{supplier}/acc_{acc_id}/{year}"), into=home_root)
 
