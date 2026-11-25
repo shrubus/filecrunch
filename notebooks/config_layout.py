@@ -16,19 +16,54 @@
 # %load_ext autoreload
 # %autoreload 2
 
-from billcruncher.dev.layout_config import find_no_layout_bill, search_field_context
-from billcruncher.parse.registry import load_layouts
+# pylint: disable=invalid-name
+
+from pathlib import Path
+from pprint import pp
+from IPython.display import display
+
+import billcruncher
+from billcruncher.app.runtime import DomainPlugin, RuntimeConfig, bootstrap
+from billcruncher.cli.state import (
+    resolve_cli_config_root,
+    resolve_cli_data_root,
+    resolve_cli_state_root,
+)
+from billcruncher.domain.bills import layouts, project_bill_file
+from billcruncher.domain.bills.models import InvoiceModel, InvoiceTable
+from billcruncher.io import PathMode
+
+from utils import find_no_layout_bill, search_field_context
+
+rc = RuntimeConfig(
+    app_name="billcruncher",
+    env_data_root=resolve_cli_data_root(),
+    env_config_root=resolve_cli_config_root(),
+    env_state_root=resolve_cli_state_root(),
+    user_home_path=Path.home(),
+    user_home_name="billcrunched",
+    mode=PathMode.READ,
+)
+domain_plugin = DomainPlugin(
+    model_cls=InvoiceModel,
+    table_cls=InvoiceTable,
+    file_ext="pdf",
+    layouts_pkg=layouts,
+    project_file=project_bill_file,
+)
+ctx = bootstrap(rc, domain_plugin)
 
 # %% [markdown]
 # ### Layouts available
 
 # %%
-load_layouts()
+display([parser.__name__ for parser in ctx.parser_registry])
 
 # %% [markdown]
 # ### Create generator of bills without layout
 
 # %%
+src = Path(billcruncher.__file__).resolve().parents[2] / "data" / "raw"
 suppliers = {
     "Indaqua",
     "Fidelidade",
@@ -41,6 +76,10 @@ suppliers = {
 }
 
 bill_gen = find_no_layout_bill(
+    src=src,
+    env_data_root=ctx.app_paths.data,
+    file_repo=ctx.file_repo,
+    data_repo=ctx.data_repo,
     supplier=None,
     reparse=False,
     skip_suppliers=None,
@@ -59,20 +98,16 @@ except StopIteration:
 # %%
 if bill_content:
     try:
+        from billcruncher.domain.bills.layouts import vodafone
 
-        from billcruncher.parse.layouts import repsol
-        from pprint import pp
-
-        bill_parser = repsol.RepsolInvoiceV1(bill_content, bill_path)
+        bill_parser = vodafone.VodafoneInvoiceV1(bill_content, bill_path)
         pp(bill_parser.parse())
-        print(f"Parser is the correct bill layout: ({bill_parser.is_match()}")
-
-    except ImportError:
-        print("Create new layout")
-    except Exception as e:
-        print(f"{e.__class__.__name__}: {e}")
+        print(f"Parser is the correct bill layout: {bill_parser.is_match()}")
+    except Exception as exc:  # pylint: disable = broad-exception-caught
+        print(f"{exc.__class__.__name__}: {exc}")
 
 # %%
+
 if bill_content:
     acc_id = ""
     period = ""

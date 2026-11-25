@@ -37,26 +37,29 @@ def open_file_in_vscode(path: Path) -> None:
         pass
 
 
-def load_not_bills(state_root: Path) -> set[str]:
+def load_not_bills(env_data_root: Path) -> set[str]:
     """Load the set of file paths previously marked as not utility bills."""
-    state_root.parent.mkdir(parents=True, exist_ok=True)
-    if not state_root.exists():
-        state_root.write_text("[]", encoding="utf8")
+    not_bills_file = env_data_root / "not_bills.json"
+    env_data_root.mkdir(parents=True, exist_ok=True)
+    if not not_bills_file.exists():
+        not_bills_file.write_text("[]", encoding="utf8")
         return set()
-    return set(json.loads(state_root.read_text(encoding="utf8")))
+    return set(json.loads(not_bills_file.read_text(encoding="utf8")))
 
 
-def save_not_bills(not_bills: set[str], state_root: Path) -> None:
+def save_not_bills(not_bills: set[str], env_data_root: Path) -> None:
     """Persist the set of file paths marked as not utility bills."""
-    state_root.write_text(json.dumps(sorted(not_bills), indent=2), encoding="utf8")
+    not_bills_file = env_data_root / "not_bills.json"
+    env_data_root.mkdir(parents=True, exist_ok=True)
+    not_bills_file.write_text(json.dumps(sorted(not_bills), indent=2), encoding="utf8")
 
 
-def prompt_is_bill(not_bills: set[str], pdf_path: Path, state_root: Path) -> bool:
+def prompt_is_bill(not_bills: set[str], pdf_path: Path, env_data_root: Path) -> bool:
     """Prompting user if bill should be saved in a list of PDF's that are not bills"""
     prompt = input("Is this PDF file a utility bill? (y/n)")
     if prompt.lower().startswith("n"):
         not_bills.add(str(pdf_path))
-        save_not_bills(not_bills, state_root)
+        save_not_bills(not_bills, env_data_root)
         print("Marked as not a bill")
         return False
     print()
@@ -70,7 +73,7 @@ def pprint_raw_data(raw_data: dict[str, Any]) -> None:
 
 def find_no_layout_bill[DataModel: BaseModel](  # pylint: disable=R0913, R0917
     src: Path,
-    state_root: Path,
+    env_data_root: Path,
     file_repo: FileRepo,
     data_repo: DataRepo[DataModel],
     supplier: str | None = None,
@@ -79,7 +82,7 @@ def find_no_layout_bill[DataModel: BaseModel](  # pylint: disable=R0913, R0917
 ) -> Generator[tuple[Path, str]]:
     """Yield bills missing a layout, optionally filtered by supplier."""
 
-    not_bills = load_not_bills(state_root)
+    not_bills = load_not_bills(env_data_root)
 
     if skip_suppliers is None:
         skip_suppliers = set()
@@ -91,7 +94,7 @@ def find_no_layout_bill[DataModel: BaseModel](  # pylint: disable=R0913, R0917
 
         # pass if already parsed
         bill_hash = gen_id(pdf_path)
-        bill_json = state_root / f"{bill_hash}.json"
+        bill_json = env_data_root / f"{bill_hash}.json"
         if not reparse and bill_json.exists():
             continue
 
@@ -101,7 +104,7 @@ def find_no_layout_bill[DataModel: BaseModel](  # pylint: disable=R0913, R0917
         except PdfReadingError as exc:
             print(f"{exc.__class__.__name__}: {pdf_path.relative_to(src)}")
             open_file_in_vscode(pdf_path)
-            prompt_is_bill(not_bills, pdf_path, state_root)
+            prompt_is_bill(not_bills, pdf_path, env_data_root)
             continue
 
         # read only bills that belong to the passed supplier, if any
@@ -125,14 +128,14 @@ def find_no_layout_bill[DataModel: BaseModel](  # pylint: disable=R0913, R0917
         except MissingLayoutError:
 
             open_file_in_vscode(pdf_path)
-            if not prompt_is_bill(not_bills, pdf_path, state_root):
+            if not prompt_is_bill(not_bills, pdf_path, env_data_root):
                 continue
             yield pdf_path, pdf_text
 
         except Exception as exc:  # pylint: disable=broad-exception-caught
             print(f"{exc.__class__.__name__}: {exc} ({str(pdf_path)})")
             open_file_in_vscode(pdf_path)
-            if not prompt_is_bill(not_bills, pdf_path, state_root):
+            if not prompt_is_bill(not_bills, pdf_path, env_data_root):
                 continue
             yield pdf_path, pdf_text
             continue

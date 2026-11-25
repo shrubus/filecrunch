@@ -2,7 +2,6 @@
 data/*
 !data/sample/
 !data/sample/**
-.state/*
 
 # Jupyter notebooks (VC only the jupytext paired .py file)
 *.ipynb
