@@ -2,6 +2,7 @@
 data/*
 !data/sample/
 !data/sample/**
+.test-cli/
 
 # Jupyter notebooks (VC only the jupytext paired .py file)
 *.ipynb
