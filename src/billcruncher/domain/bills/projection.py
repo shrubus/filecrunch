@@ -18,7 +18,7 @@ from billcruncher.core.path import sanitize_filesystem_name, FilesystemNameError
 from .models import InvoiceModel
 
 
-def project_bill_file(*, file_path: Path, home_root: Path, record: BaseModel) -> Path:
+def project_file(*, file_path: Path, home_root: Path, record: BaseModel) -> Path:
     """
     Store a processed bill inside the user home directory.
 
@@ -29,7 +29,7 @@ def project_bill_file(*, file_path: Path, home_root: Path, record: BaseModel) ->
     Return the full path to the stored bill.
     """
     if not isinstance(record, InvoiceModel):
-        raise TypeError(f"project_bill_file expects InvoiceModel, got {type(record).__name__}")
+        raise TypeError(f"project_file expects InvoiceModel, got {type(record).__name__}")
 
     try:
         supplier = sanitize_filesystem_name(record.supplier, replace_spaces=True)

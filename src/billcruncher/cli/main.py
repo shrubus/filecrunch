@@ -14,7 +14,6 @@ from importlib.metadata import version
 
 from billcruncher.io.filesystem import PathMode
 from billcruncher.domain import bills
-from billcruncher.domain.bills import layouts
 from billcruncher.app.runtime import RuntimeConfig, DomainPlugin, bootstrap, log_unexpected_error
 
 from .commands import admin, file, home
@@ -47,11 +46,11 @@ rc = RuntimeConfig(
 )
 
 domain_plugin = DomainPlugin(
-    model_cls=bills.models.InvoiceModel,
-    table_cls=bills.models.InvoiceTable,
+    model_cls=bills.InvoiceModel,
+    table_cls=bills.InvoiceTable,
     file_ext="pdf",
-    layouts_pkg=layouts,
-    project_file=bills.projection.project_bill_file,
+    layouts_pkg=bills.layouts,
+    project_file=bills.project_file,
 )
 
 

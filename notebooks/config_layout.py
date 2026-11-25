@@ -29,8 +29,7 @@ from billcruncher.cli.state import (
     resolve_cli_data_root,
     resolve_cli_state_root,
 )
-from billcruncher.domain.bills import layouts, project_bill_file
-from billcruncher.domain.bills.models import InvoiceModel, InvoiceTable
+from billcruncher.domain.bills import InvoiceModel, InvoiceTable, layouts, project_file
 from billcruncher.io import PathMode
 
 from utils import find_no_layout_bill, search_field_context
@@ -49,7 +48,7 @@ domain_plugin = DomainPlugin(
     table_cls=InvoiceTable,
     file_ext="pdf",
     layouts_pkg=layouts,
-    project_file=project_bill_file,
+    project_file=project_file,
 )
 ctx = bootstrap(rc, domain_plugin)
 

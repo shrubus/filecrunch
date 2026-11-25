@@ -6,9 +6,10 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, BeforeValidator
 
-from billcruncher.domain.bills.models import InvoiceModel
 from billcruncher.parse.base import BaseParser
 from billcruncher.parse.regex import pt
+
+from .. import InvoiceModel
 
 
 class SampleInvoiceModel(InvoiceModel):
