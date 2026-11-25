@@ -7,7 +7,7 @@ implementation details.
 """
 
 from .base import BaseParser
-from .parser import parse_file
+from .dispatch import parse_file
 from .registry import load_layouts
 from .exceptions import ParsingError
 
