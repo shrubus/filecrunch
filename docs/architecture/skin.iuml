@@ -1,0 +1,17 @@
+@startuml skin
+skinparam classAttributeIconSize 0
+skinparam classFontStyle plain
+skinparam classAttributeFontStyle plain
+skinparam classMethodFontStyle plain
+
+skinparam stereotypeFontColor #444444
+skinparam stereotypeFontStyle italic
+skinparam stereotypeFontSize 12
+
+skinparam packageStyle rectangle
+set namespaceSeparator none
+
+skinparam linetype ortho
+skinparam nodesep 30
+skinparam ranksep 30
+@enduml

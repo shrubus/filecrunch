@@ -1,0 +1,52 @@
+@startuml classes_filecrunch
+!include skin.iuml
+
+hide members
+hide circle
+scale 1200 width
+scale 1200 height
+top to bottom direction
+skinparam padding 15
+skinparam ArrowThickness 2
+skinparam ClassFontSize 20
+skinparam nodesep 80
+skinparam ranksep 80
+
+class "<color:red>ConfigError</color>" as filecrunch.io.config.ConfigError
+class "<color:red>ConverterError</color>" as filecrunch.parse.exceptions.ConverterError
+class "<color:red>DateConverterError</color>" as filecrunch.parse.exceptions.DateConverterError
+class "<color:red>FieldParsingError</color>" as filecrunch.parse.exceptions.FieldParsingError
+class "<color:red>FileCrunchError</color>" as filecrunch.exceptions.FileCrunchError
+class "<color:red>FilesystemNameError</color>" as filecrunch.core.path.FilesystemNameError
+class "<color:red>IngestionSourceError</color>" as filecrunch.app.ingest_pipeline.IngestionSourceError
+class "<color:red>InputReadingError</color>" as filecrunch.core.input.InputReadingError
+class "<color:red>IoError</color>" as filecrunch.io.exceptions.IoError
+class "<color:red>IoPathModeError</color>" as filecrunch.io.filesystem.IoPathModeError
+class "<color:red>IoPermissionError</color>" as filecrunch.io.filesystem.IoPermissionError
+class "<color:red>MissingLayoutError</color>" as filecrunch.parse.dispatch.MissingLayoutError
+class "<color:red>NumberConverterError</color>" as filecrunch.parse.exceptions.NumberConverterError
+class "<color:red>ParsingError</color>" as filecrunch.parse.exceptions.ParsingError
+class "<color:red>PostprocessError</color>" as filecrunch.parse.exceptions.PostprocessError
+class "<color:red>StorageError</color>" as filecrunch.io.storage.StorageError
+class "<color:red>TextNormalizationError</color>" as filecrunch.core.text.TextNormalizationError
+class "<color:red>UsageError</color>" as filecrunch.exceptions.UsageError
+class "<color:red>UserHomeDirError</color>" as filecrunch.io.services.user_home.UserHomeDirError
+filecrunch.app.ingest_pipeline.IngestionSourceError --|> filecrunch.exceptions.UsageError
+filecrunch.core.input.InputReadingError --|> filecrunch.exceptions.FileCrunchError
+filecrunch.core.path.FilesystemNameError --|> filecrunch.exceptions.FileCrunchError
+filecrunch.core.text.TextNormalizationError --|> filecrunch.exceptions.FileCrunchError
+filecrunch.exceptions.UsageError --|> filecrunch.exceptions.FileCrunchError
+filecrunch.io.config.ConfigError --|> filecrunch.io.exceptions.IoError
+filecrunch.io.exceptions.IoError --|> filecrunch.exceptions.FileCrunchError
+filecrunch.io.filesystem.IoPathModeError --|> filecrunch.io.exceptions.IoError
+filecrunch.io.filesystem.IoPermissionError --|> filecrunch.io.exceptions.IoError
+filecrunch.io.services.user_home.UserHomeDirError --|> filecrunch.exceptions.UsageError
+filecrunch.io.storage.StorageError --|> filecrunch.io.exceptions.IoError
+filecrunch.parse.dispatch.MissingLayoutError --|> filecrunch.parse.exceptions.ParsingError
+filecrunch.parse.exceptions.ConverterError --|> filecrunch.parse.exceptions.FieldParsingError
+filecrunch.parse.exceptions.DateConverterError --|> filecrunch.parse.exceptions.ConverterError
+filecrunch.parse.exceptions.FieldParsingError --|> filecrunch.parse.exceptions.ParsingError
+filecrunch.parse.exceptions.NumberConverterError --|> filecrunch.parse.exceptions.ConverterError
+filecrunch.parse.exceptions.ParsingError --|> filecrunch.exceptions.FileCrunchError
+filecrunch.parse.exceptions.PostprocessError --|> filecrunch.parse.exceptions.FieldParsingError
+@enduml
