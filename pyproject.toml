@@ -1,7 +1,9 @@
 [project]
 name = "filecrunch"
 dynamic = ["version"] 
-description = "FileCrunch: pipeline for parsing, analyzing, and organizing files"
+description = "FileCrunch: extract and analyse structured data from files with recurring layouts"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
 authors = [
     {name = "Rubus", email = "rmpdasilva@gmail.com"}
 ]
