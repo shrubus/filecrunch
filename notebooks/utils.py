@@ -9,14 +9,14 @@ from collections.abc import Generator
 
 from pydantic import BaseModel
 
-from billcruncher.app.ingest_pipeline import _process_file
-from billcruncher.parse import load_layouts
-from billcruncher.parse.dispatch import MissingLayoutError
-from billcruncher.core import PdfReadingError, extract_pdf_text
-from billcruncher.domain.bills import layouts
-from billcruncher.core.hash import hash_file_content
-from billcruncher.core.text import is_word_in_text
-from billcruncher.io.storage import FileRepo, DataRepo
+from filecrunch.app.ingest_pipeline import _process_file
+from filecrunch.parse import load_layouts
+from filecrunch.parse.dispatch import MissingLayoutError
+from filecrunch.core.input import InputReadingError, extract_pdf_text
+from filecrunch.domain.bills import layouts
+from filecrunch.core.hash import hash_file_content
+from filecrunch.core.text import is_word_in_text
+from filecrunch.io.storage import FileRepo, DataRepo
 
 
 def search_field_context(field_value: str, text: str, n_char: int = 30) -> list[str]:
@@ -101,7 +101,7 @@ def find_no_layout_bill[DataModel: BaseModel](  # pylint: disable=R0913, R0917
         # load pdf content
         try:
             pdf_text = extract_pdf_text(pdf_path)
-        except PdfReadingError as exc:
+        except InputReadingError as exc:
             print(f"{exc.__class__.__name__}: {pdf_path.relative_to(src)}")
             open_file_in_vscode(pdf_path)
             prompt_is_bill(not_bills, pdf_path, env_data_root)

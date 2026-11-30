@@ -2,7 +2,7 @@
 # GLOBALS                                                                       #
 #################################################################################
 
-PROJECT_NAME = billcruncher
+PROJECT_NAME = filecrunch
 PYTHON_VERSION = 3.13
 PYTHON_INTERPRETER = python
 
@@ -102,10 +102,10 @@ test:
 
 
 ## Run code redundancy check
-## Ignores directory: billcruncher/parse/layouts/, which, by its config nature, contains heavily repeated code.
+## Ignores directories, which, by its config nature, contains heavily repeated code.
 .PHONY: symilar
 symilar:
-	@symilar $(shell find src/ -type f ! -path '*billcruncher/parse/layouts/*')
+	@symilar $(shell find src/ -type f ! -path '*filecrunch/domain/bills/layouts/*')
 
 
 ## Generate the runtime dependency license inventory

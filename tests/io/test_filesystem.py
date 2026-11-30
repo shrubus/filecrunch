@@ -11,8 +11,8 @@ from unittest.mock import patch
 
 import pytest
 
-from billcruncher.io.exceptions import IoError
-from billcruncher.io.filesystem import (
+from filecrunch.io.exceptions import IoError
+from filecrunch.io.filesystem import (
     get_canonical_mode,
     IoPathModeError,
     temporarily_writable,

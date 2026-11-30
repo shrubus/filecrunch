@@ -22,25 +22,25 @@ from pathlib import Path
 from pprint import pp
 from IPython.display import display
 
-import billcruncher
-from billcruncher.app.runtime import DomainPlugin, RuntimeConfig, bootstrap
-from billcruncher.cli.state import (
+import filecrunch
+from filecrunch.app.runtime import DomainPlugin, RuntimeConfig, bootstrap
+from filecrunch.cli.state import (
     resolve_cli_config_root,
     resolve_cli_data_root,
     resolve_cli_state_root,
 )
-from billcruncher.domain.bills import InvoiceModel, InvoiceTable, layouts, project_file
-from billcruncher.io import PathMode
+from filecrunch.domain.bills import InvoiceModel, InvoiceTable, layouts, project_file
+from filecrunch.io import PathMode
 
 from utils import find_no_layout_bill, search_field_context
 
 rc = RuntimeConfig(
-    app_name="billcruncher",
+    app_name="filecrunch",
     env_data_root=resolve_cli_data_root(),
     env_config_root=resolve_cli_config_root(),
     env_state_root=resolve_cli_state_root(),
     user_home_path=Path.home(),
-    user_home_name="billcrunched",
+    user_home_name="filecrunch",
     mode=PathMode.READ,
 )
 domain_plugin = DomainPlugin(
@@ -62,7 +62,7 @@ display([parser.__name__ for parser in ctx.parser_registry])
 # ### Create generator of bills without layout
 
 # %%
-src = Path(billcruncher.__file__).resolve().parents[2] / "data" / "raw"
+src = Path(filecrunch.__file__).resolve().parents[2] / "data" / "raw"
 suppliers = {
     "Indaqua",
     "Fidelidade",
@@ -97,7 +97,7 @@ except StopIteration:
 # %%
 if bill_content:
     try:
-        from billcruncher.domain.bills.layouts import vodafone
+        from filecrunch.domain.bills.layouts import vodafone
 
         bill_parser = vodafone.VodafoneInvoiceV1(bill_content, bill_path)
         pp(bill_parser.parse())

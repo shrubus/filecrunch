@@ -1,7 +1,7 @@
 [project]
-name = "billcruncher"
+name = "filecrunch"
 dynamic = ["version"] 
-description = "Pipeline for parsing, analyzing and organize utility bills"
+description = "FileCrunch: pipeline for parsing, analyzing, and organizing files"
 authors = [
     {name = "Rubus", email = "rmpdasilva@gmail.com"}
 ]
@@ -17,12 +17,13 @@ dependencies = [
 ]
 
 [project.scripts]
-billcruncher = "billcruncher.cli.main:main"
+fcrunch = "filecrunch.cli.main:main"
+filecrunch = "filecrunch.cli.main:main"
 nb-uuid = "nb_uuid:main"
 
 [tool.poetry]
 packages = [
-    {include = "billcruncher", from = "src"},
+    {include = "filecrunch", from = "src"},
     {include = "nb_uuid.py", from = "scripts"}
 ]
 version = "0.0.0"

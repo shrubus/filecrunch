@@ -19,11 +19,11 @@
 import pandas as pd
 from matplotlib import pyplot as plt
 
-from billcruncher.app.ingest_pipeline import process_bills
+from filecrunch.app.ingest_pipeline import process_files
 
 # %%
 # To re-parse all bills set reparse=True
-bills: pd.DataFrame = process_bills(reparse=False)
+bills: pd.DataFrame = process_files(reparse=False)
 
 print("SUPPLIERS:")
 print(*(f"\t{s}\n" for s in bills.supplier.unique()))

@@ -56,7 +56,7 @@ ensure_environment_as_pyproject() {
 check_version_flag() {
     create_env
     block "VERSION FLAG"
-    loud billcruncher --version
+    loud filecrunch --version
 } 
 
 test_home_directory_service() {
@@ -64,27 +64,27 @@ test_home_directory_service() {
     create_env
 
     loud tree -a $HOME
-    loud billcruncher home create 
+    loud filecrunch home create
     loud tree -a $HOME
-    if loud billcruncher home create; then
+    if loud filecrunch home create; then
         echo "ERROR: duplicate home create should fail" >&2
         exit 1
     fi
-    loud billcruncher home show
-    loud billcruncher home rename bill_deranged
-    loud billcruncher home show
+    loud filecrunch home show
+    loud filecrunch home rename test_home
+    loud filecrunch home show
     mkdir -p $HOME/alt
-    loud billcruncher home move --into $HOME/alt
-    loud billcruncher home show
-    loud billcruncher home remove
+    loud filecrunch home move --into $HOME/alt
+    loud filecrunch home show
+    loud filecrunch home remove
     loud tree -a $HOME
-    if loud billcruncher home remove; then
+    if loud filecrunch home remove; then
         echo "ERROR: home remove should fail if home does not exist" >&2
         exit 1
     fi
     # Explicitly bypassing HOME defaults
     echo "\nExplicitly bypassing home service defaults.\n"
-    loud billcruncher home create --into $HOME/alt --name bill_deranged
+    loud filecrunch home create --into $HOME/alt --name test_home
     loud tree -a $HOME
 }
 
@@ -95,31 +95,31 @@ test_data_processing() {
     ### INGESTION PIPELINE ###
 
     block "TEST DATA PROCESSING: INGESTION PIPELINE"
-    loud billcruncher --debug file process ./data/raw/sample # slow
-    loud billcruncher file process ./data/raw/sample # fast
+    loud filecrunch --debug file process ./data/raw/sample # slow
+    loud filecrunch file process ./data/raw/sample # fast
 
-    count=$(find "$(billcruncher admin show --path data)/files" -type f | wc -l)
+    count=$(find "$(filecrunch admin show --path data)/files" -type f | wc -l)
     echo "\nNUMBER OF PERSISTED FILES $count\n"
     [ "$count" -eq 72 ] || { echo "ERROR: expected 72 files, got $count" >&2; exit 1; }
 
 
     ### HOME PROJECTION ###
     block "TEST DATA PROCESSING: HOME PROJECTION"
-    billcruncher home create 
-    loud billcruncher --debug home update
+    filecrunch home create
+    loud filecrunch --debug home update
 
-    count=$(find "$(billcruncher home show)" -type f | wc -l)
+    count=$(find "$(filecrunch home show)" -type f | wc -l)
     echo "\nNUMBER OF PROJECTED FILES $count\n"
     [ "$count" -eq 72 ] || { echo "ERROR: expected 72 files, got $count" >&2; exit 1; }
 }
 
 test_app_paths_reset_and_cleanup() {
     block "TEST ADMIN APP PATH RESET AND CLEAN UP"
-    loud billcruncher admin reset --data --force
-    loud billcruncher admin reset --log
-    loud billcruncher admin reset --config
+    loud filecrunch admin reset --data --force
+    loud filecrunch admin reset --log
+    loud filecrunch admin reset --config
 
-    loud billcruncher admin remove --force
+    loud filecrunch admin remove --force
 } 
 
 ######################################################################
@@ -148,9 +148,9 @@ run_data(){
 ##### RUN MODES 
 
 case "$SECTION" in
-    all) run_all ;; 
-    data) run_data ;; 
-    *) printf "Unknown section: %s\n" "$SECTION" <&2; exit 2 ;; 
+    all) run_all ;;
+    data) run_data ;;
+    *) printf "Unknown section: %s\n" "$SECTION" <&2; exit 2 ;;
 esac 
 
 ######################################################################
