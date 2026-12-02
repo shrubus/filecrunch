@@ -117,32 +117,42 @@ deps-license-scan:
 	@printf "\nAPPROVED\n\n"
 
 
+## Check all source code files have a license notice header
+.PHONY: license-notice-check
+license-notice-check:
+	@python -m scripts.license.check
+
+## Apply the license notice header to all source code files
+.PHONY: license-notice-apply
+license-notice-apply:
+	@python -m scripts.license.apply
+
 ## Pre-commit procedures
-# Soft diagnostics: run everything, never block
-.PHONY: precommit
-precommit:
-	@$(MAKE) --no-print-directory clean || true
-	@$(MAKE) --no-print-directory format || true
-	@$(MAKE) --no-print-directory lint || true
-	@$(MAKE) --no-print-directory symilar || true
-	@$(MAKE) --no-print-directory test || true
-	@$(MAKE) --no-print-directory smoke || true
-	@$(MAKE) --no-print-directory deps-license-scan || true
+# Soft diagnostics
+.PHONY: precommit-check
+precommit-check:
+	@git diff --cached --check
+	@$(MAKE) --no-print-directory license-notice-check
+	@$(MAKE) --no-print-directory format_dry_run
+	@$(MAKE) --no-print-directory symilar
+	@$(MAKE) --no-print-directory deps-license-scan
 
 ## Strict pre-commit hook: block commits on any failure
 .PHONY: git_precommit_hook
 git_precommit_hook:
 	@./scripts/git_enforce_staged.sh
+	@git diff --cached --check
+	@$(MAKE) license-notice-check
+	@$(MAKE) format_dry_run
+	@$(MAKE) symilar
+	@$(MAKE) lint
+	@$(MAKE) test
 	@$(MAKE) smoke
-	@$(MAKE) clean 
-	@$(MAKE) format_dry_run 
-	@$(MAKE) lint 
-	@$(MAKE) symilar 
-	@$(MAKE) test 
 # Enforces runtime dependencies use allowed open-source licenses:
 	@$(MAKE) deps-license-scan
 # Enforces all changes and new files are staged:
 	@./scripts/git_enforce_staged.sh
+	@$(MAKE) clean
 
 #################################################################################
 # Self Documenting Commands                                                     #
