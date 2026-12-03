@@ -7,6 +7,7 @@
 
 set -e
 export HOME=.test-cli
+SMOKE_INPUT="$HOME/smoke-input"
 
 SECTION="${1:-all}"
 
@@ -100,8 +101,10 @@ test_data_processing() {
     ### INGESTION PIPELINE ###
 
     block "TEST DATA PROCESSING: INGESTION PIPELINE"
-    loud filecrunch --debug file process ./data/raw/sample # slow
-    loud filecrunch file process ./data/raw/sample # fast
+    mkdir -p "$SMOKE_INPUT"
+    cp data/sample/fake_bills/2024-*.pdf "$SMOKE_INPUT/"
+    loud filecrunch --debug file process "$SMOKE_INPUT" # slow
+    loud filecrunch file process "$SMOKE_INPUT" # fast
 
     count=$(find "$(filecrunch admin show --path data)/files" -type f | wc -l)
     echo "\nNUMBER OF PERSISTED FILES $count\n"
