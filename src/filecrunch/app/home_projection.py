@@ -38,6 +38,7 @@ def build_home_dir[DataModel: BaseModel](  # pylint: disable=R0913, R0917
     """
 
     file_ids = data_repo.ids()
+    home_root = home_service.get_path()
 
     progress_bar = None
     if on_progress:
@@ -54,13 +55,10 @@ def build_home_dir[DataModel: BaseModel](  # pylint: disable=R0913, R0917
                 continue
             project_file(
                 file_path=file_path,
-                home_root=home_service.get_path(),
+                home_root=home_root,
                 record=record,
             )
 
         except FilesystemNameError as exc:
             logger.error("Skipping file %s: %s", file_id, exc)
-            continue
-        except Exception as exc:  # pylint: disable=broad-except
-            logger.exception("Unexpected error building the user home directory: %s", exc)
             continue
