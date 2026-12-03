@@ -22,7 +22,7 @@ from filecrunch.io.filesystem import PathMode
 from filecrunch.domain import bills
 from filecrunch.app.runtime import RuntimeConfig, DomainPlugin, bootstrap, log_unexpected_error
 
-from .commands import admin, file, home
+from .commands import admin, data, file, home
 from .state import resolve_cli_data_root, resolve_cli_config_root, resolve_cli_state_root
 
 
@@ -39,6 +39,7 @@ def build_cli_argparser() -> argparse.ArgumentParser:
     admin.register(commands)
     home.register(commands)
     file.register(commands)
+    data.register(commands)
 
     return argparser
 

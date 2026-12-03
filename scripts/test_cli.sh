@@ -116,6 +116,15 @@ test_data_processing() {
     count=$(find "$(filecrunch home show)" -type f | wc -l)
     echo "\nNUMBER OF PROJECTED FILES $count\n"
     [ "$count" -eq 72 ] || { echo "ERROR: expected 72 files, got $count" >&2; exit 1; }
+
+    ### DATA EXPORTING ###
+    block "TEST DATA EXPORTING: TO CSV FILE"
+    loud filecrunch data export --to-csv $HOME/invoices.csv
+    loud head -n 10 $HOME/invoices.csv
+
+    count=$(($(cat $HOME/invoices.csv | wc -l) -1))
+    echo "\nNUMBER OF RECORDS OUTPUT $count\n"
+    [ "$count" -eq 72 ] || { echo "ERROR: expected 72 records, got $count" >&2; exit 1; }
 }
 
 test_app_paths_reset_and_cleanup() {

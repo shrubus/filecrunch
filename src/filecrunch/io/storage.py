@@ -161,6 +161,15 @@ class DataRepo[DataModel: BaseModel]:
             data = None if record is None else self.model_cls.model_validate(record)
         return data
 
+    def records(self) -> list[DataModel]:
+        """Return all records in deterministic file-id order."""
+
+        stmt = sa.select(self.table_cls).order_by(self.table_cls.fid)
+        Session = sessionmaker(bind=self.engine)  # pylint: disable=invalid-name
+        with Session.begin() as session:  # pylint: disable=no-member
+            records = session.scalars(stmt).all()
+            return [self.model_cls.model_validate(record) for record in records]
+
     def exists(self, file_id: str) -> bool:
         """Return True if the record exists for file_id."""
 
