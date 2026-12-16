@@ -32,6 +32,14 @@ block() {
     printf '%s\n' "$right" | tr ' ' '='
 }
 
+show_tree() {
+    if command -v tree >/dev/null 2>&1; then
+        loud tree -a "$1"
+    else
+        loud find "$1"
+    fi
+}
+
 ###### Isolated test environment
 create_env() {
     echo "\nCreating isolated test environment ..."
@@ -54,9 +62,13 @@ remove_env() {
 
 ensure_environment_as_pyproject() {
     ### Ensure environment is consistent with pyproject.toml 
+    if [ "${SKIP_POETRY_BOOTSTRAP:-}" = "1" ]; then
+        echo "\nSkipping Poetry bootstrap (SKIP_POETRY_BOOTSTRAP=1).\n"
+        return 0
+    fi
     block "ENSURE POETRY ENVIRONMENT"
-    loud poetry lock 
-    loud poetry sync 
+    loud poetry lock
+    loud poetry sync
 }
 
 check_version_flag() {
@@ -69,9 +81,9 @@ test_home_directory_service() {
     block "TEST HOME DIRECTORY SERVICE"
     create_env
 
-    loud tree -a $HOME
+    show_tree "$HOME"
     loud filecrunch home create
-    loud tree -a $HOME
+    show_tree "$HOME"
     if loud filecrunch home create; then
         echo "ERROR: duplicate home create should fail" >&2
         exit 1
@@ -79,19 +91,19 @@ test_home_directory_service() {
     loud filecrunch home show
     loud filecrunch home rename test_home
     loud filecrunch home show
-    mkdir -p $HOME/alt
-    loud filecrunch home move --into $HOME/alt
+    mkdir -p "$HOME/alt"
+    loud filecrunch home move --into "$HOME/alt"
     loud filecrunch home show
     loud filecrunch home remove
-    loud tree -a $HOME
+    show_tree "$HOME"
     if loud filecrunch home remove; then
         echo "ERROR: home remove should fail if home does not exist" >&2
         exit 1
     fi
     # Explicitly bypassing HOME defaults
     echo "\nExplicitly bypassing home service defaults.\n"
-    loud filecrunch home create --into $HOME/alt --name test_home
-    loud tree -a $HOME
+    loud filecrunch home create --into "$HOME/alt" --name test_home
+    show_tree "$HOME"
 }
 
 test_data_processing() {
