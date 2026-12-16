@@ -1,11 +1,11 @@
 [project]
 name = "filecrunch"
 dynamic = ["version"] 
-description = "FileCrunch: extract and analyse structured data from files with recurring layouts"
+description = "Local-first tool for deterministic data extraction of recurring documents into validated, structured records"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 authors = [
-    {name = "Rubus", email = "rmpdasilva@gmail.com"}
+    {name = "Ricardo M. P. da Silva", email = "rmpdasilva@gmail.com"}
 ]
 readme = "README.md"
 requires-python = ">=3.13"
