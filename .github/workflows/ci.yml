@@ -1,12 +1,11 @@
 name: FileCrunch-CI
 
 on:
+  workflow_call:
   push:
-    branches:
-      - master
+    branches: [master]
   pull_request:
-    branches:
-      - master
+    branches: [master]
   workflow_dispatch: {} # adds a manual “Run workflow” button in GitHub Actions
 
 concurrency:
