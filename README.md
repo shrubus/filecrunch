@@ -41,13 +41,6 @@ pipx install --python 3.13 filecrunch
 fcrunch --version
 ```
 
-Or, from the repository root:
-
-```bash
-pipx install --python 3.13 .
-fcrunch --version
-```
-
 The package also exposes the `filecrunch` command as an alias.
 
 ### Development setup
@@ -59,18 +52,21 @@ poetry run fcrunch --help
 
 ### First run
 
-The repository includes synthetic sample PDFs under `data/sample/fake_bills`.
+Extract the bundled quickstart sample:
 
 ```bash
-fcrunch file process data/sample/fake_bills
+fcrunch data sample --into .
+fcrunch file process ./filecrunch-sample-bills
 fcrunch data export --to-csv bills.csv
 ```
+
+The repository also keeps the full synthetic dataset under `data/sample` for development and CI.
 
 Create and populate a user-facing document home:
 
 ```bash
-fcrunch home create # default: ~/filecrunch
-# equivalent: fcrunch home create --into ~ --name filecrunch
+fcrunch home create --into . --name filecrunch
+# fcrunch home create # default: ~/filecrunch
 
 fcrunch home update
 fcrunch home show
@@ -81,13 +77,13 @@ fcrunch home show
 ### Process documents
 
 ```bash
-fcrunch file process data/sample/fake_bills
+fcrunch file process ./filecrunch-sample-bills
 ```
 
 Files already present in the store are skipped by content hash. Use `--reparse` to parse them again and overwrite their records.
 
 ```bash
-fcrunch file process --reparse data/sample/fake_bills
+fcrunch file process --reparse ./filecrunch-sample-bills
 ```
 
 ### Export records
@@ -124,6 +120,7 @@ fcrunch home show
 
 ```bash
 fcrunch home remove
+fcrunch home show
 ```
 
 ### Inspect application paths
@@ -197,7 +194,7 @@ Quality checks used by these targets:
 - `pytest` for unit/integration tests
 - `mypy --strict` and `pylint` for static checks
 - `black --check` for formatting
-- CLI smoke tests (`scripts/test_cli.sh`) against `data/sample/fake_bills`
+- CLI smoke tests (`scripts/test_cli.sh`) against `data/sample/fake_bills/2024-*.pdf`
 - filesystem tests for permissions, symlinks, moves, and atomic updates (`tests/io/test_filesystem.py`; intentionally refuse to run as root)
 - SPDX license-header and runtime-dependency license checks (`scripts/license/`, `scripts/deps-license-scan.sh`)
 

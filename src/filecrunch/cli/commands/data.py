@@ -17,6 +17,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from filecrunch.app.runtime import AppContext
+from filecrunch.io import load_data_sample
 
 from ..common import SubParsersAction
 
@@ -41,6 +42,15 @@ def export_data[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> N
         _export_to_csv(ctx, args)
 
 
+def extract_sample_data[T: BaseModel](ctx: AppContext[T], args: argparse.Namespace) -> None:
+    """Copy bundled sample documents into a new directory under the given parent."""
+
+    target = load_data_sample(
+        pkg=ctx.data_sample_pkg, parent=args.into, domain_name=ctx.domain_name
+    )
+    print(f"Extracted sample data to {target}")
+
+
 def register(commands: SubParsersAction) -> None:
     """Register the `data` command group and its subcommands."""
 
@@ -56,3 +66,13 @@ def register(commands: SubParsersAction) -> None:
         help="Write the stored records to a CSV file",
     )
     export.set_defaults(func=export_data)
+
+    sample = verbs.add_parser("sample", help="Extract bundled sample documents")
+    sample.add_argument(
+        "--into",
+        type=Path,
+        required=True,
+        metavar="SRC",
+        help="Destination parent directory for the extracted sample data",
+    )
+    sample.set_defaults(func=extract_sample_data)

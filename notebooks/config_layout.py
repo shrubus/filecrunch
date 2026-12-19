@@ -49,6 +49,7 @@ rc = RuntimeConfig(
     mode=PathMode.READ,
 )
 domain_plugin = DomainPlugin(
+    name="bills",
     model_cls=InvoiceModel,
     table_cls=InvoiceTable,
     file_ext="pdf",

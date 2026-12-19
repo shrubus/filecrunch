@@ -55,11 +55,13 @@ rc = RuntimeConfig(
 )
 
 domain_plugin = DomainPlugin(
+    name="bills",
     model_cls=bills.InvoiceModel,
     table_cls=bills.InvoiceTable,
     file_ext="pdf",
     layouts_pkg=bills.layouts,
     project_file=bills.project_file,
+    data_sample_pkg=bills.sample,
 )
 
 

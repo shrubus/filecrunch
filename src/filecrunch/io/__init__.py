@@ -9,6 +9,7 @@ Public API surface for the IO layer.
 """
 
 from .config import ConfigError
+from .data_sample import load_data_sample
 from .exceptions import IoError
 from .filesystem import (
     IoPathModeError,
@@ -23,6 +24,7 @@ from .storage import DataBaseSchema, DataRepo, FileRepo, StorageError, setup_dat
 __all__ = [
     # filesystem
     "PathMode",
+    "load_data_sample",
     "project_directories",
     "temporarily_writable",
     # services

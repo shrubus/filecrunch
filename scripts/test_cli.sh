@@ -77,6 +77,18 @@ check_version_flag() {
     loud filecrunch --version
 } 
 
+test_data_sample_extraction() {
+    block "TEST DATA SAMPLE EXTRACTION"
+    create_env
+
+    loud filecrunch data sample --into "$HOME"
+
+    sample_dir="$HOME/filecrunch-sample-bills"
+    count=$(find "$sample_dir" -type f -name '*.pdf' | wc -l)
+    echo "\nNUMBER OF EXTRACTED SAMPLE FILES $count\n"
+    [ "$count" -eq 48 ] || { echo "ERROR: expected 48 sample files, got $count" >&2; exit 1; }
+}
+
 test_home_directory_service() {
     block "TEST HOME DIRECTORY SERVICE"
     create_env
@@ -157,6 +169,7 @@ test_app_paths_reset_and_cleanup() {
 run_all() {
     ensure_environment_as_pyproject
     check_version_flag
+    test_data_sample_extraction
     test_home_directory_service
     test_data_processing
     test_app_paths_reset_and_cleanup

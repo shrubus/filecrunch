@@ -54,15 +54,17 @@ class RuntimeConfig:
 class DomainPlugin[DataModel: BaseModel]:
     """Domain-specific wiring for models, storage, parsers, and projection."""
 
+    name: str
     model_cls: type[DataModel]
     table_cls: type[DataBaseSchema]
     file_ext: str | None
     layouts_pkg: ModuleType
     project_file: ProjectFile[DataModel]
+    data_sample_pkg: ModuleType | None = None
 
 
 @dataclass(frozen=True)
-class AppContext[DataModel: BaseModel]:
+class AppContext[DataModel: BaseModel]:  # pylint: disable=too-many-instance-attributes
     """Fully constructed application context shared by command handlers."""
 
     app_paths: AppPathsService
@@ -70,8 +72,10 @@ class AppContext[DataModel: BaseModel]:
     file_repo: FileRepo
     data_repo: DataRepo[DataModel]
     parser_registry: list[type[BaseParser]]
+    domain_name: str
     file_ext: str | None
     project_file: ProjectFile[DataModel]
+    data_sample_pkg: ModuleType | None = None
 
 
 def _build_app_paths(rc: RuntimeConfig) -> AppPathsService:
@@ -132,8 +136,10 @@ def _build_app_context[DataModel: BaseModel](
         file_repo=file_repo,
         data_repo=data_repo,
         parser_registry=parser_registry,
+        domain_name=domain_plugin.name,
         file_ext=domain_plugin.file_ext,
         project_file=domain_plugin.project_file,
+        data_sample_pkg=domain_plugin.data_sample_pkg,
     )
 
 
