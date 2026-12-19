@@ -26,6 +26,9 @@ filecrunch = "filecrunch.cli.main:main"
 packages = [
     {include = "filecrunch", from = "src"},
 ]
+include = [
+    {path = "src/filecrunch/domain/*/sample/*", format = ["sdist", "wheel"]},
+]
 version = "0.0.0"
 
 [tool.poetry.requires-plugins]
