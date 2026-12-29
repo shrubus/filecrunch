@@ -16,6 +16,7 @@ from datetime import datetime
 from pydantic import BaseModel
 
 import sqlalchemy as sa
+from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 from .exceptions import IoError
@@ -92,13 +93,14 @@ class FileRepo:
         target = self._path_for(file_id)
         tmp = target.with_suffix(".tmp")
 
-        file_idx = FileIndex(fid=file_id, original_path=str(path.resolve()))
+        file_idx = insert(FileIndex).values(fid=file_id, original_path=str(path.resolve()))
         Session = sessionmaker(self.engine)  # pylint: disable=invalid-name
         with Session.begin() as session:  # pylint: disable=no-member
             with temporarily_writable(self.path):
                 shutil.copy2(path, tmp)
                 os.replace(tmp, target)
-            session.add(file_idx)
+            # A restored file keeps its first import path and timestamp.
+            session.execute(file_idx.on_conflict_do_nothing(index_elements=[FileIndex.fid]))
 
     def load(self, file_id: str) -> Path | None:
         """Return the path to the stored file, or None if missing."""
